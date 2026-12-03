@@ -1,0 +1,2 @@
+SELECT DISTINCT count(CO_ENTIDADE), SG_UF FROM microdados_ed_basica_2016
+GROUP BY SG_UF

@@ -1,0 +1,21 @@
+{
+  "name": "escolas-rurais-webapp",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Web App Interativo — Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · FONT_OF_TRUTH & GitHub Pages",
+  "type": "module",
+  "scripts": {
+    "build:web": "node webapp_src/build.mjs",
+    "pipeline:github": "python agentes/orquestrador.py --mode github",
+    "pipeline:offline": "python agentes/orquestrador.py --mode offline",
+    "pipeline:firebase-mirror": "python agentes/orquestrador.py --mode webapp",
+    "preview:web": "npx --yes serve public -l 4173"
+  },
+  "dependencies": {
+    "firebase": "^12.0.0",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

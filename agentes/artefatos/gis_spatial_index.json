@@ -1,0 +1,559 @@
+{
+  "agent": "AgenteEspecialistaGIS",
+  "version": "1.0.0",
+  "processed_at": "2026-12-03T02:43:37",
+  "crs": "EPSG:4326 (WGS84)",
+  "brasil_bbox": [
+    -73.99,
+    -33.75,
+    -34.79,
+    5.27
+  ],
+  "ufs_count": 27,
+  "municipios_ibge_polygons_total": 5570,
+  "municipios_fot_matched": 4122,
+  "municipios_fot_expected": 4122,
+  "brasil_ufs_bytes": 254648,
+  "ufs": {
+    "RO": {
+      "uf_code": 11,
+      "uf": "RO",
+      "nome": "Rondônia",
+      "regiao": "Norte",
+      "bbox": [
+        -66.8103,
+        -13.693,
+        -59.7794,
+        -7.9759
+      ],
+      "centroid": [
+        -63.2091,
+        -10.834
+      ],
+      "municipios_ibge_total": 52,
+      "municipios_com_inativas_fot": 45,
+      "shard_bytes": 65212,
+      "shard_sha256": "ad6bb5999c7a9e99c6f8a92df51786922ad14aac657cc948fe486cdb16aa3146"
+    },
+    "AC": {
+      "uf_code": 12,
+      "uf": "AC",
+      "nome": "Acre",
+      "regiao": "Norte",
+      "bbox": [
+        -73.9904,
+        -11.1456,
+        -66.6269,
+        -7.1118
+      ],
+      "centroid": [
+        -70.5188,
+        -9.3359
+      ],
+      "municipios_ibge_total": 22,
+      "municipios_com_inativas_fot": 22,
+      "shard_bytes": 31828,
+      "shard_sha256": "2d6cbb0c3446ce8d8d8d257c0b18448d43b542b9d1d6601f06d1e3a73000865f"
+    },
+    "AM": {
+      "uf_code": 13,
+      "uf": "AM",
+      "nome": "Amazonas",
+      "regiao": "Norte",
+      "bbox": [
+        -73.8016,
+        -9.818,
+        -56.0976,
+        2.244
+      ],
+      "centroid": [
+        -64.7783,
+        -3.3315
+      ],
+      "municipios_ibge_total": 62,
+      "municipios_com_inativas_fot": 62,
+      "shard_bytes": 171368,
+      "shard_sha256": "615c046d95f664e2a994b47ec0d0db33edea976b901945d083a2327d8b7acd96"
+    },
+    "RR": {
+      "uf_code": 14,
+      "uf": "RR",
+      "nome": "Roraima",
+      "regiao": "Norte",
+      "bbox": [
+        -64.8219,
+        -1.579,
+        -58.8955,
+        5.2718
+      ],
+      "centroid": [
+        -61.8024,
+        2.0696
+      ],
+      "municipios_ibge_total": 15,
+      "municipios_com_inativas_fot": 13,
+      "shard_bytes": 31528,
+      "shard_sha256": "7327a3165528e998751902fdad75fe443110e4544b34c69106b72e524b4dba39"
+    },
+    "PA": {
+      "uf_code": 15,
+      "uf": "PA",
+      "nome": "Pará",
+      "regiao": "Norte",
+      "bbox": [
+        -58.8956,
+        -9.8412,
+        -46.0634,
+        2.591
+      ],
+      "centroid": [
+        -52.3234,
+        -2.8094
+      ],
+      "municipios_ibge_total": 144,
+      "municipios_com_inativas_fot": 143,
+      "shard_bytes": 206737,
+      "shard_sha256": "324ebea873e8f7810cdbffeb31071c7f4bf643f839848a5128fd8f9847f6cb84"
+    },
+    "AP": {
+      "uf_code": 16,
+      "uf": "AP",
+      "nome": "Amapá",
+      "regiao": "Norte",
+      "bbox": [
+        -54.8747,
+        -1.236,
+        -49.8758,
+        4.5088
+      ],
+      "centroid": [
+        -52.2848,
+        1.6046
+      ],
+      "municipios_ibge_total": 16,
+      "municipios_com_inativas_fot": 15,
+      "shard_bytes": 30700,
+      "shard_sha256": "03adf450e77b70c20ac48be2c594171875a327bc7a55ae16c0f5e854d48670da"
+    },
+    "TO": {
+      "uf_code": 17,
+      "uf": "TO",
+      "nome": "Tocantins",
+      "regiao": "Norte",
+      "bbox": [
+        -50.7421,
+        -13.4682,
+        -45.6993,
+        -5.1684
+      ],
+      "centroid": [
+        -48.1453,
+        -9.5859
+      ],
+      "municipios_ibge_total": 139,
+      "municipios_com_inativas_fot": 124,
+      "shard_bytes": 134440,
+      "shard_sha256": "362e17f3b75dd7eed6a6d94122a80ccdc7a0a4b4b91fb5fdb71efa8c1389820f"
+    },
+    "MA": {
+      "uf_code": 21,
+      "uf": "MA",
+      "nome": "Maranhão",
+      "regiao": "Nordeste",
+      "bbox": [
+        -48.7552,
+        -10.2507,
+        -41.7967,
+        -1.0525
+      ],
+      "centroid": [
+        -45.2323,
+        -5.1764
+      ],
+      "municipios_ibge_total": 217,
+      "municipios_com_inativas_fot": 212,
+      "shard_bytes": 169496,
+      "shard_sha256": "dcfe08fe1f6fdb7ea1a9fd12bfe70321e8476ccd5a1488c3b9c3a24f18354653"
+    },
+    "PI": {
+      "uf_code": 22,
+      "uf": "PI",
+      "nome": "Piauí",
+      "regiao": "Nordeste",
+      "bbox": [
+        -46.0282,
+        -10.9288,
+        -40.3705,
+        -2.7573
+      ],
+      "centroid": [
+        -43.0845,
+        -6.9915
+      ],
+      "municipios_ibge_total": 224,
+      "municipios_com_inativas_fot": 220,
+      "shard_bytes": 153660,
+      "shard_sha256": "a4830d10dd25b49bfa43b67a63609abae2bad172abd2222f11ae3c280d37d115"
+    },
+    "CE": {
+      "uf_code": 23,
+      "uf": "CE",
+      "nome": "Ceará",
+      "regiao": "Nordeste",
+      "bbox": [
+        -41.4144,
+        -7.8456,
+        -37.2527,
+        -2.7843
+      ],
+      "centroid": [
+        -39.4697,
+        -5.3549
+      ],
+      "municipios_ibge_total": 184,
+      "municipios_com_inativas_fot": 178,
+      "shard_bytes": 124945,
+      "shard_sha256": "9015f1caa21224dbc9c0bb6aad5dcedc31e7c51103ab9d1240b70d22b280752e"
+    },
+    "RN": {
+      "uf_code": 24,
+      "uf": "RN",
+      "nome": "Rio Grande do Norte",
+      "regiao": "Nordeste",
+      "bbox": [
+        -38.5821,
+        -6.9747,
+        -34.9685,
+        -4.8314
+      ],
+      "centroid": [
+        -36.8071,
+        -5.9845
+      ],
+      "municipios_ibge_total": 167,
+      "municipios_com_inativas_fot": 153,
+      "shard_bytes": 87717,
+      "shard_sha256": "775af0a5772dd2d26d55fd9d390ba8356553d5b41e0872d104908cb5f83023b1"
+    },
+    "PB": {
+      "uf_code": 25,
+      "uf": "PB",
+      "nome": "Paraíba",
+      "regiao": "Nordeste",
+      "bbox": [
+        -38.7652,
+        -8.303,
+        -34.7932,
+        -6.0276
+      ],
+      "centroid": [
+        -36.8725,
+        -7.1318
+      ],
+      "municipios_ibge_total": 223,
+      "municipios_com_inativas_fot": 207,
+      "shard_bytes": 117059,
+      "shard_sha256": "ef6e10e429bd5993e1fffa71f6402305308bbbc6ab71b5ed465fcc31d3f69ffc"
+    },
+    "PE": {
+      "uf_code": 26,
+      "uf": "PE",
+      "nome": "Pernambuco",
+      "regiao": "Nordeste",
+      "bbox": [
+        -41.3583,
+        -9.4829,
+        -32.4079,
+        -3.8455
+      ],
+      "centroid": [
+        -37.4652,
+        -7.4698
+      ],
+      "municipios_ibge_total": 185,
+      "municipios_com_inativas_fot": 178,
+      "shard_bytes": 109712,
+      "shard_sha256": "666379cae4085674c59ce97ffa62462cae720311eec7cb2e6fb083bbd2007a02"
+    },
+    "AL": {
+      "uf_code": 27,
+      "uf": "AL",
+      "nome": "Alagoas",
+      "regiao": "Nordeste",
+      "bbox": [
+        -38.2376,
+        -10.4986,
+        -35.1527,
+        -8.8211
+      ],
+      "centroid": [
+        -36.7001,
+        -9.558
+      ],
+      "municipios_ibge_total": 102,
+      "municipios_com_inativas_fot": 95,
+      "shard_bytes": 52431,
+      "shard_sha256": "812ffc1221a542fde0d079ae1e2edf3eb038122765d3dd15b93637c884e74472"
+    },
+    "SE": {
+      "uf_code": 28,
+      "uf": "SE",
+      "nome": "Sergipe",
+      "regiao": "Nordeste",
+      "bbox": [
+        -38.2383,
+        -11.5624,
+        -36.3959,
+        -9.515
+      ],
+      "centroid": [
+        -37.4166,
+        -10.5131
+      ],
+      "municipios_ibge_total": 75,
+      "municipios_com_inativas_fot": 68,
+      "shard_bytes": 41806,
+      "shard_sha256": "aa34277833af53b971a45a4de2b404e1f55551863afd07a85a1cf95cecb1dca5"
+    },
+    "BA": {
+      "uf_code": 29,
+      "uf": "BA",
+      "nome": "Bahia",
+      "regiao": "Nordeste",
+      "bbox": [
+        -46.5765,
+        -18.3372,
+        -37.3411,
+        -8.5328
+      ],
+      "centroid": [
+        -41.9525,
+        -12.9756
+      ],
+      "municipios_ibge_total": 417,
+      "municipios_com_inativas_fot": 407,
+      "shard_bytes": 320193,
+      "shard_sha256": "33381c91ca2451458d4d017c11afcfdfc174f338c1e0eccad0ecad21204541e3"
+    },
+    "MG": {
+      "uf_code": 31,
+      "uf": "MG",
+      "nome": "Minas Gerais",
+      "regiao": "Sudeste",
+      "bbox": [
+        -51.0461,
+        -22.9228,
+        -39.8568,
+        -14.2467
+      ],
+      "centroid": [
+        -45.3589,
+        -18.637
+      ],
+      "municipios_ibge_total": 853,
+      "municipios_com_inativas_fot": 708,
+      "shard_bytes": 608527,
+      "shard_sha256": "457948d3b57fefce19eec9f6a3cda6f14c28b0a2a95dfbab8929a5295af7e7c4"
+    },
+    "ES": {
+      "uf_code": 32,
+      "uf": "ES",
+      "nome": "Espírito Santo",
+      "regiao": "Sudeste",
+      "bbox": [
+        -41.8747,
+        -21.3011,
+        -39.6678,
+        -17.8944
+      ],
+      "centroid": [
+        -40.8466,
+        -19.657
+      ],
+      "municipios_ibge_total": 78,
+      "municipios_com_inativas_fot": 75,
+      "shard_bytes": 53668,
+      "shard_sha256": "e76dfacb33148e743a3f6ffe84d90b9b1d6577bdc32c052a7ceefb062cd1d8f0"
+    },
+    "RJ": {
+      "uf_code": 33,
+      "uf": "RJ",
+      "nome": "Rio de Janeiro",
+      "regiao": "Sudeste",
+      "bbox": [
+        -44.8893,
+        -23.3676,
+        -40.961,
+        -20.7659
+      ],
+      "centroid": [
+        -43.0571,
+        -22.2057
+      ],
+      "municipios_ibge_total": 92,
+      "municipios_com_inativas_fot": 75,
+      "shard_bytes": 59505,
+      "shard_sha256": "3ed43f4952b2d288de0e8b29729a9d09abf60dbe138073e6d080cb1346678ea9"
+    },
+    "SP": {
+      "uf_code": 35,
+      "uf": "SP",
+      "nome": "São Paulo",
+      "regiao": "Sudeste",
+      "bbox": [
+        -53.1079,
+        -25.3089,
+        -44.1656,
+        -19.7799
+      ],
+      "centroid": [
+        -48.4678,
+        -22.4581
+      ],
+      "municipios_ibge_total": 645,
+      "municipios_com_inativas_fot": 189,
+      "shard_bytes": 396136,
+      "shard_sha256": "f5371718504922f7bd56bdc9b72d4f681082cb71e4be21fe3f924be6416d53da"
+    },
+    "PR": {
+      "uf_code": 41,
+      "uf": "PR",
+      "nome": "Paraná",
+      "regiao": "Sul",
+      "bbox": [
+        -54.6191,
+        -26.7171,
+        -48.0235,
+        -22.5163
+      ],
+      "centroid": [
+        -51.3471,
+        -24.6817
+      ],
+      "municipios_ibge_total": 399,
+      "municipios_com_inativas_fot": 143,
+      "shard_bytes": 258028,
+      "shard_sha256": "1fa442e82ae7c6a3b8ad2c2668c05e67e14e026a262ef9a34037de05fdb171eb"
+    },
+    "SC": {
+      "uf_code": 42,
+      "uf": "SC",
+      "nome": "Santa Catarina",
+      "regiao": "Sul",
+      "bbox": [
+        -53.8371,
+        -29.3551,
+        -48.3736,
+        -25.9768
+      ],
+      "centroid": [
+        -51.0455,
+        -27.432
+      ],
+      "municipios_ibge_total": 295,
+      "municipios_com_inativas_fot": 198,
+      "shard_bytes": 174173,
+      "shard_sha256": "fc7e225f5e0733cbdcbacad52963d2b2a22b5c2f504b799c5825646c204d4549"
+    },
+    "RS": {
+      "uf_code": 43,
+      "uf": "RS",
+      "nome": "Rio Grande do Sul",
+      "regiao": "Sul",
+      "bbox": [
+        -57.5941,
+        -33.7439,
+        -49.7031,
+        -27.0837
+      ],
+      "centroid": [
+        -53.3628,
+        -30.1878
+      ],
+      "municipios_ibge_total": 497,
+      "municipios_com_inativas_fot": 359,
+      "shard_bytes": 323158,
+      "shard_sha256": "81249fd5d2987a68cd6424a680e10ce662d16d78823d21463371336ac51b46ab"
+    },
+    "MS": {
+      "uf_code": 50,
+      "uf": "MS",
+      "nome": "Mato Grosso do Sul",
+      "regiao": "Centro-Oeste",
+      "bbox": [
+        -58.1664,
+        -24.0682,
+        -50.9244,
+        -17.1714
+      ],
+      "centroid": [
+        -54.7162,
+        -20.4328
+      ],
+      "municipios_ibge_total": 79,
+      "municipios_com_inativas_fot": 28,
+      "shard_bytes": 100682,
+      "shard_sha256": "4e668762d48c649abd62b7a730af2558c2d26dadf9023fa13f9a52ca59807711"
+    },
+    "MT": {
+      "uf_code": 51,
+      "uf": "MT",
+      "nome": "Mato Grosso",
+      "regiao": "Centro-Oeste",
+      "bbox": [
+        -61.6279,
+        -18.0416,
+        -50.2248,
+        -7.3518
+      ],
+      "centroid": [
+        -55.9341,
+        -13.0837
+      ],
+      "municipios_ibge_total": 141,
+      "municipios_com_inativas_fot": 103,
+      "shard_bytes": 217143,
+      "shard_sha256": "543103e7ba0f7445d1b9b7beefb68959771b3c8f2b4edebbc9ce0115f1cf77e5"
+    },
+    "GO": {
+      "uf_code": 52,
+      "uf": "GO",
+      "nome": "Goiás",
+      "regiao": "Centro-Oeste",
+      "bbox": [
+        -53.2485,
+        -19.4981,
+        -45.9072,
+        -12.3954
+      ],
+      "centroid": [
+        -49.3773,
+        -15.8771
+      ],
+      "municipios_ibge_total": 246,
+      "municipios_com_inativas_fot": 101,
+      "shard_bytes": 220650,
+      "shard_sha256": "852c18828bfb927ce38b79c71c3468c6ef835d645323e5b5633800c8782ebbab"
+    },
+    "DF": {
+      "uf_code": 53,
+      "uf": "DF",
+      "nome": "Distrito Federal",
+      "regiao": "Centro-Oeste",
+      "bbox": [
+        -48.2818,
+        -16.05,
+        -47.3085,
+        -15.5018
+      ],
+      "centroid": [
+        -47.7948,
+        -15.7796
+      ],
+      "municipios_ibge_total": 1,
+      "municipios_com_inativas_fot": 1,
+      "shard_bytes": 1053,
+      "shard_sha256": "90f952bb7fc61010a25b9917fc6fb7b886617cf7bad568ad2d16daf8676242ea"
+    }
+  }
+}

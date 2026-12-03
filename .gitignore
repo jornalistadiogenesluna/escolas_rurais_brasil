@@ -1,0 +1,29 @@
+# Dependências e caches locais
+node_modules/
+.firebase/
+.env
+.env.*
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+__pycache__/
+*.pyc
+
+# Caches temporários brutos (artefatos já processados em public/data/gis/ permanecem versionados)
+agentes/artefatos/malhas_ibge_brutas/
+qgis_projeto/camada_nivel2_municipios_brasil.geojson
+
+# Bases brutas/pesadas (> 100 MB no limite padrão do GitHub sem Git LFS)
+# NOTA: Os dados originais permanecem intactos localmente como FONT_OF_TRUTH (READ_ONLY)
+bancoDados/*.db
+dadosBrutos/
+dadosFiltrados/escolasRurais*.csv
+dadosFiltrados/escolasRurais*.csv.*
+dadosFiltrados/dbEscolasRuraisInativas*.csv.*
+dadosFiltrados/escolasRuraisInativas*.json
+resultados/dashboard_censo_rural_brasil_2016_2025_COMPLETO.html
+
+# Arquivos temporários legados da raiz
+bundle_data.js
+brazil_geo_bundle.js
+reactivation_analysis.json

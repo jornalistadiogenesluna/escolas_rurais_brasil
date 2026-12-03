@@ -1,0 +1,2 @@
+SELECT * FROM microdados_ed_basica_2024
+WHERE TP_LOCALIZACAO =2

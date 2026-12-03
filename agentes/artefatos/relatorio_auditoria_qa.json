@@ -1,0 +1,124 @@
+{
+  "agent": "AgenteAuditorFidelidadeQA",
+  "version": "2.0.0",
+  "audited_at": "2026-12-03T02:43:56",
+  "html_target": "dashboard_escolas_rurais_studio.html",
+  "all_passed": true,
+  "checks": [
+    {
+      "check": "zero_web_sources",
+      "passed": true,
+      "details": {
+        "http_https_urls_found": [],
+        "protocol_relative_refs": [],
+        "css_imports": []
+      }
+    },
+    {
+      "check": "zero_google_maps_platform",
+      "passed": true,
+      "details": {
+        "hits": [],
+        "legacy_gis_journalistic_map_deleted": true
+      }
+    },
+    {
+      "check": "github_webapp_ready_zero_external_urls",
+      "passed": true,
+      "details": {
+        "missing_files": [],
+        "external_urls_in_webapp_src_or_public": [],
+        "app_bundle_js_bytes": 179090
+      }
+    },
+    {
+      "check": "embedded_payload_parseable",
+      "passed": true,
+      "details": {
+        "html_bytes": 806942
+      }
+    },
+    {
+      "check": "sqlite_views_literal_parity",
+      "passed": true,
+      "details": {
+        "view_counts_db": {
+          "vw_analise_geral_ano_uf": 271,
+          "vw_qt_escolas_rurais_uf_ano": 28,
+          "vw_qtd_escolas_sem_acumulado_ano": 28,
+          "vw_qtd_tudo_por_ano": 10,
+          "vw_variacao_entre_anos_por_uf": 27
+        },
+        "view_counts_html": {
+          "vw_analise_geral_ano_uf": 271,
+          "vw_qt_escolas_rurais_uf_ano": 28,
+          "vw_qtd_escolas_sem_acumulado_ano": 28,
+          "vw_qtd_tudo_por_ano": 10,
+          "vw_variacao_entre_anos_por_uf": 27
+        },
+        "brasil_unicas_db": [
+          50960,
+          47684,
+          3276,
+          33377,
+          1446
+        ],
+        "resumo_2016_total": 96493,
+        "resumo_2025_total": 69975
+      }
+    },
+    {
+      "check": "municipalities_literal_parity",
+      "passed": true,
+      "details": {
+        "municipios_count": 4124,
+        "voltaram_a_funcionar": 4636,
+        "paralisadas_em_2025": 17138
+      }
+    },
+    {
+      "check": "brazil_svg_map_27_ufs",
+      "passed": true,
+      "details": {
+        "ufs_count": 27,
+        "all_paths_valid": true
+      }
+    },
+    {
+      "check": "originals_immutability_sha256",
+      "passed": true,
+      "details": {
+        "verified_files": 7,
+        "diffs": []
+      }
+    },
+    {
+      "check": "qgis_project_and_ibge_3_levels",
+      "passed": true,
+      "details": {
+        "qgis_version": "3.44.15-Solothurn",
+        "qgz_bytes": 12995,
+        "uf_shards_count": 27,
+        "municipios_ibge_polygons_total": 5570,
+        "municipios_fot_matched": 4122
+      }
+    },
+    {
+      "check": "headless_dom_render",
+      "passed": true,
+      "details": {
+        "browser": "chrome.exe",
+        "default_dark_mode_active": true,
+        "has_theme_toggle_button": true,
+        "light_mode_toggle_rendered": true,
+        "tab_visao_kpis_map_chart": true,
+        "has_header_gis_button": true,
+        "tab_dinamica_rendered": true,
+        "tab_estados_rendered": true,
+        "tab_trajetorias_rendered": true,
+        "tab_municipios_rendered": true,
+        "tab_mapagis_qgis_rendered": true
+      }
+    }
+  ]
+}

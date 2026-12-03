@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Painel exploratório do banco SQLite de microdados de escolas, 2016 a 2025.">
+<title>Diagnóstico do banco de escolas | 2016–2025</title>
+<style>
+:root{--ink:#172d3a;--muted:#62727b;--paper:#f3f5f3;--card:#fff;--line:#dce4e1;--teal:#147d78;--teal2:#73aaa0;--amber:#bc7a2e;--red:#b65c4b;--navy:#234453;--pale:#e8f1ee;--shadow:0 4px 18px rgba(23,45,58,.055)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}main{max-width:1440px;margin:0 auto;padding:30px 32px 56px}.topline{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}.mark{display:inline-flex;align-items:center;gap:9px;font-weight:750;color:var(--teal)}.mark:before{content:"";width:11px;height:11px;border-radius:3px;background:var(--teal);display:inline-block}.heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:20px}.heading h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.04em;margin:0 0 9px;font-weight:760}.heading p{margin:0;color:var(--muted);max-width:760px}.period-chip{flex-shrink:0;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#fff;color:var(--navy);font-weight:650;font-size:13px}.warning{display:flex;gap:12px;padding:14px 17px;border:1px solid #ead5b7;background:#fff8ed;border-radius:12px;color:#66451d;margin:22px 0 20px}.warning b{display:block;margin-bottom:2px}.warning .symbol{font-size:19px;line-height:1.25}.filters{display:flex;flex-wrap:wrap;align-items:end;gap:14px;padding:16px 18px;background:#e9efed;border:1px solid #dce6e2;border-radius:13px;margin-bottom:20px}.field{display:flex;flex-direction:column;gap:5px;min-width:178px}.field label{font-size:11px;font-weight:750;color:#52636b;text-transform:uppercase;letter-spacing:.06em}.field select{padding:10px 34px 10px 12px;border-radius:8px;border:1px solid #cbd8d3;background:#fff;color:var(--ink);font:inherit;min-width:180px}.filter-note{font-size:12px;color:var(--muted);margin-left:auto;max-width:350px}.button{border:1px solid #bfd0ca;border-radius:8px;padding:10px 13px;background:#fff;color:var(--navy);font-weight:650;cursor:pointer}.button:hover{border-color:var(--teal);color:var(--teal)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px 19px;box-shadow:var(--shadow);min-height:126px}.kpi-label{color:var(--muted);font-size:12px;font-weight:650;margin-bottom:9px}.kpi-value{font-size:clamp(24px,3vw,32px);line-height:1.05;font-weight:760;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.kpi-foot{font-size:12px;color:var(--muted);margin-top:10px}.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:15px;margin:30px 0 12px}.section-title h2{font-size:19px;letter-spacing:-.02em;margin:0}.section-title span{font-size:12px;color:var(--muted)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}.panel h3{margin:0 0 4px;font-size:15px;letter-spacing:-.01em}.sub{margin:0 0 13px;color:var(--muted);font-size:12px}.chart{width:100%;min-height:250px;overflow:hidden}.chart svg{width:100%;height:auto;display:block;overflow:visible}.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:11px;margin-top:6px}.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:9px;height:9px;display:inline-block;border-radius:2px}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.data-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}.data-table th{background:#f0f4f2;color:#596a71;text-align:right;padding:10px 11px;font-size:10px;text-transform:uppercase;letter-spacing:.05em}.data-table th:first-child,.data-table td:first-child{text-align:left}.data-table td{padding:9px 11px;border-top:1px solid #edf0ee;text-align:right;font-variant-numeric:tabular-nums}.data-table tbody tr:hover{background:#f7faf8}.data-table .emph{font-weight:750;color:var(--teal)}.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.mini{padding:15px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb}.mini strong{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.mini span{display:block;color:var(--muted);font-size:11px;margin-top:6px}.note{font-size:12px;color:var(--muted);margin:10px 0 0}.source-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.source-link{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);text-decoration:none;font-size:12px;font-weight:650}.source-link:hover{border-color:var(--teal);color:var(--teal)}.details{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.details summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:13px}.details p{font-size:12px;color:var(--muted);max-width:1000px}.footer{margin-top:32px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.smallcaps{font-size:10px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:900px){main{padding:22px 18px 40px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.heading{align-items:start;flex-direction:column}.period-chip{align-self:start}.filter-note{margin-left:0}}
+@media(max-width:520px){main{padding:18px 12px 32px}.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:13px;min-height:116px}.kpi-value{font-size:23px}.filters{padding:13px}.field,.field select{width:100%}.mini-grid{grid-template-columns:1fr 1fr}.topline{align-items:flex-start;flex-direction:column;gap:5px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topline"><div class="mark">Diagnóstico de dados · SQLite</div><div>Base local · Censo Escolar · execução registrada em 27 nov 2026</div></div>
+  <header class="heading">
+    <div><h1>Diagnóstico do banco de escolas</h1><p>Estrutura, distribuição dos registros e continuidade dos códigos de entidade no período de 2016 a 2025.</p></div>
+    <div class="period-chip">2016 — 2025</div>
+  </header>
+  <div class="warning"><div class="symbol">⚑</div><div><b>Os códigos categóricos estão apresentados sem decodificação semântica.</b>Os valores de <code>TP_LOCALIZACAO</code> e <code>TP_SITUACAO_FUNCIONAMENTO</code> são exibidos como códigos 1, 2 e 3. A associação desses códigos a categorias como rural, urbana, ativa ou inativa deve ser confirmada no dicionário da edição correspondente do Censo Escolar.</div></div>
+  <section class="filters" aria-label="Filtros do painel">
+    <div class="field"><label for="locFilter">TP_LOCALIZACAO</label><select id="locFilter"><option value="all">Todas as categorias</option><option value="1">Código 1</option><option value="2">Código 2</option></select></div>
+    <div class="field"><label for="statusFilter">TP_SITUACAO_FUNCIONAMENTO</label><select id="statusFilter"><option value="all">Todas as categorias</option><option value="1">Código 1</option><option value="2">Código 2</option><option value="3">Código 3</option></select></div>
+    <button class="button" id="resetFilters" type="button">Limpar filtros</button>
+    <div class="filter-note">Os filtros cruzam localização e situação nos gráficos e nos indicadores dinâmicos.</div>
+  </section>
+  <section class="kpis" aria-label="Indicadores principais">
+    <article class="kpi"><div class="kpi-label">Registros em 2025 · filtros ativos</div><div class="kpi-value" id="kpiLatest">—</div><div class="kpi-foot" id="kpiLatestFoot">Tabela de 2025</div></article>
+    <article class="kpi"><div class="kpi-label">Variação entre 2016 e 2025</div><div class="kpi-value" id="kpiDelta">—</div><div class="kpi-foot" id="kpiDeltaFoot">Mesmos filtros aplicados aos dois anos</div></article>
+    <article class="kpi"><div class="kpi-label">Código de localização 2 em 2025</div><div class="kpi-value" id="kpiLoc2">—</div><div class="kpi-foot" id="kpiLoc2Foot">Com o filtro de situação selecionado</div></article>
+    <article class="kpi"><div class="kpi-label">CO_ENTIDADE distintos no período</div><div class="kpi-value" id="kpiEntities">—</div><div class="kpi-foot" id="kpiEntitiesFoot">Identificadores observados em pelo menos um ano</div></article>
+  </section>
+
+  <div class="section-title"><h2>Distribuição ao longo do tempo</h2><span>Contagens de registros por ano do Censo</span></div>
+  <section class="grid2">
+    <article class="panel"><h3>Registros por ano · filtros ativos</h3><p class="sub">Contagem de combinações observadas de CO_ENTIDADE e ano.</p><div class="chart" id="lineChart"></div><p class="note" id="lineNote"></p></article>
+    <article class="panel"><h3>Situação por ano · localização selecionada</h3><p class="sub">Composição por código bruto de TP_SITUACAO_FUNCIONAMENTO.</p><div class="chart" id="statusChart"></div><div class="legend" id="statusLegend"></div></article>
+    <article class="panel"><h3>Localização por ano · situação selecionada</h3><p class="sub">Composição por código bruto de TP_LOCALIZACAO.</p><div class="chart" id="locChart"></div><div class="legend" id="locLegend"></div></article>
+    <article class="panel"><h3>Presença dos códigos no período</h3><p class="sub">Quantidade de anos em que cada CO_ENTIDADE aparece nas tabelas analisadas.</p><div class="chart" id="durationChart"></div><p class="note">A frequência de aparição não equivale a situação de funcionamento contínuo; ausência em um ano não prova encerramento.</p></article>
+  </section>
+
+  <div class="section-title"><h2>Série anual completa</h2><span>Valores brutos, sem filtros</span></div>
+  <section class="panel">
+    <div class="table-wrap"><table class="data-table" id="annualTable"><thead><tr><th>Ano Censo</th><th>Registros</th><th>Localiz. cód. 1</th><th>Localiz. cód. 2</th><th>Part. cód. 2</th><th>Situação cód. 1</th><th>Situação cód. 2</th><th>Situação cód. 3</th><th>Tabela de origem</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">A tabela de origem de 2025 é <code>Tabela_Escola_2025_V2</code>; o ano apresentado foi obtido do campo <code>NU_ANO_CENSO</code> no painel entidade-ano.</p>
+  </section>
+
+  <div class="section-title"><h2>Detalhe de 2025 · localização código 2</h2><span>Contagens por código de situação</span></div>
+  <section class="panel">
+    <div class="mini-grid" id="ruralBreakdown"></div>
+    <p class="note" id="ruralBreakdownNote"></p>
+  </section>
+
+  <div class="section-title"><h2>Qualidade e comparabilidade estrutural</h2><span>Verificações registradas no diagnóstico</span></div>
+  <section class="panel">
+    <div class="mini-grid" id="qualityGrid"></div>
+    <p class="note">Os campos-chave avaliados foram NU_ANO_CENSO, CO_ENTIDADE, TP_LOCALIZACAO e TP_SITUACAO_FUNCIONAMENTO em cada uma das dez tabelas. A verificação de nulos/vazios não comprova, isoladamente, validade semântica de todos os valores.</p>
+    <div class="details"><details><summary>O que as diferenças de esquema mostram</summary><p id="schemaText"></p><p>O comparativo considera presença de campos e tipos declarados no SQLite. Divergência de tipo declarado não demonstra, por si só, que os valores são incompatíveis; campos ausentes também não devem ser tratados automaticamente como zero ou como categoria equivalente.</p><div class="source-list"><a class="source-link" href="dados/comparacao_esquemas.csv" download>Baixar comparação dos 507 campos</a><a class="source-link" href="dados/esquema_campos.csv" download>Baixar esquema completo</a></div></details></div>
+  </section>
+
+  <div class="section-title"><h2>Arquivos e rastreabilidade</h2><span>Saídas do diagnóstico local</span></div>
+  <section class="panel">
+    <p class="sub">A execução registrada abriu o banco em modo somente leitura e exportou o painel longitudinal linha a linha.</p>
+    <div class="source-list">
+      <a class="source-link" href="dados/painel_entidade_ano.csv" download>Baixar painel entidade-ano (2,26 milhões de linhas)</a>
+      <a class="source-link" href="dados/resumo_tabelas.csv" download>Resumo das tabelas</a>
+      <a class="source-link" href="dados/distribuicao_categorias.csv" download>Distribuição dos códigos</a>
+      <a class="source-link" href="dados/qualidade_campos_chave.csv" download>Qualidade dos campos-chave</a>
+      <a class="source-link" href="dados/duplicidades_co_entidade.csv" download>Duplicidades de CO_ENTIDADE</a>
+      <a class="source-link" href="dados/diagnostico_execucao.txt" download>Log de execução</a>
+      <button class="button" id="exportFiltered" type="button">Exportar série filtrada (CSV)</button>
+    </div>
+    <div class="details"><details><summary>Limites de interpretação</summary><p>1. O painel agrupa registros por CO_ENTIDADE e NU_ANO_CENSO e conserva o número de registros encontrados em cada agrupamento. 2. Neste diagnóstico, todos os agrupamentos observados têm uma linha de origem. 3. Os códigos categóricos não foram decodificados. 4. A ausência de um código em um ano não foi classificada como fechamento, e as contagens anuais não foram ajustadas para mudanças de esquema. 5. A evolução do total de registros não demonstra, por si só, abertura, fechamento ou reclassificação de escolas.</p><p>Fonte: banco SQLite local <code>escolasRurais.sqlite</code>, conforme o log de execução anexado. Não foram incorporadas fontes externas.</p></details></div>
+  </section>
+  <footer class="footer"><span>Fonte de dados: inventário e diagnóstico enviados nesta conversa.</span><span id="footerMeta"></span></footer>
+</main>
+<script>
+const D={"metadata":{"database":"C:\\AnaliseSQLite\\data\\original\\escolasRurais.sqlite","generated_at":"2026-11-27 14:27","period":"2016–2025","tables_examined":10,"panel_rows":2256348,"unique_entities_period":268863,"entities_10_years":185048,"all_entity_year_rows_single":true,"rural_code2_delta":-26518,"rural_code2_delta_pct":-27.481786243561707,"rural_code2_share_delta_pp":-7.9583178289999665,"null_checks":40,"null_total":0,"missing_entity_codes":0,"duplicate_codes":0,"duplicate_excess_rows":0,"schema_unique_fields":507,"schema_fields_all10":210,"schema_fields_one_table":38,"schema_type_divergences":341,"row_sum":2256348,"code_meanings_decoded":false},"annual":[{"year":2016,"total":237506,"distinct_ids":237506,"loc1":141013,"loc2":96493,"loc2_share":40.62760519734238,"status1":187891,"status2":45583,"status3":4032,"loc2_status1":63116,"loc2_status2":31050,"loc2_status3":2327,"source":"microdados_ed_basica_2016","all_entity_year_rows_single":true},{"year":2017,"total":236481,"distinct_ids":236481,"loc1":142145,"loc2":94336,"loc2_share":39.891576913155816,"status1":185925,"status2":46883,"status3":3673,"loc2_status1":60770,"loc2_status2":31425,"loc2_status3":2141,"source":"microdados_ed_basica_2017","all_entity_year_rows_single":true},{"year":2018,"total":236460,"distinct_ids":236460,"loc1":143812,"loc2":92648,"loc2_share":39.181256872198254,"status1":183746,"status2":42505,"status3":10209,"loc2_status1":57664,"loc2_status2":27492,"loc2_status3":7492,"source":"microdados_ed_basica_2018","all_entity_year_rows_single":true},{"year":2019,"total":228521,"distinct_ids":228521,"loc1":143197,"loc2":85324,"loc2_share":37.33748758319804,"status1":182468,"status2":40468,"status3":5585,"loc2_status1":55391,"loc2_status2":26172,"loc2_status3":3761,"source":"microdados_ed_basica_2019","all_entity_year_rows_single":true},{"year":2020,"total":224229,"distinct_ids":224229,"loc1":142615,"loc2":81614,"loc2_share":36.39761137051853,"status1":181279,"status2":36838,"status3":6112,"loc2_status1":54446,"loc2_status2":23114,"loc2_status3":4054,"source":"microdados_ed_basica_2020","all_entity_year_rows_single":true},{"year":2021,"total":221140,"distinct_ids":221140,"loc1":143252,"loc2":77888,"loc2_share":35.22112688794429,"status1":180057,"status2":36502,"status3":4581,"loc2_status1":53612,"loc2_status2":21407,"loc2_status3":2869,"source":"microdados_ed_basica_2021","all_entity_year_rows_single":true},{"year":2022,"total":224649,"distinct_ids":224649,"loc1":148926,"loc2":75723,"loc2_share":33.70724997663021,"status1":184332,"status2":36526,"status3":3791,"loc2_status1":52856,"loc2_status2":20653,"loc2_status3":2214,"source":"microdados_ed_basica_2022","all_entity_year_rows_single":true},{"year":2023,"total":217625,"distinct_ids":217625,"loc1":144162,"loc2":73463,"loc2_share":33.756691556576676,"status1":180230,"status2":32083,"status3":5312,"loc2_status1":51889,"loc2_status2":18811,"loc2_status3":2763,"source":"microdados_ed_basica_2023","all_entity_year_rows_single":true},{"year":2024,"total":215545,"distinct_ids":215545,"loc1":144456,"loc2":71089,"loc2_share":32.981048041012315,"status1":181065,"status2":31321,"status3":3159,"loc2_status1":51303,"loc2_status2":18201,"loc2_status3":1585,"source":"microdados_ed_basica_2024","all_entity_year_rows_single":true},{"year":2025,"total":214192,"distinct_ids":214192,"loc1":144217,"loc2":69975,"loc2_share":32.66928736834242,"status1":180540,"status2":29780,"status3":3872,"loc2_status1":50763,"loc2_status2":17138,"loc2_status3":2074,"source":"Tabela_Escola_2025_V2","all_entity_year_rows_single":true}],"duration":[{"years_present":1,"entities":10003},{"years_present":2,"entities":7891},{"years_present":3,"entities":13821},{"years_present":4,"entities":9187},{"years_present":5,"entities":9184},{"years_present":6,"entities":7791},{"years_present":7,"entities":7664},{"years_present":8,"entities":8908},{"years_present":9,"entities":9366},{"years_present":10,"entities":185048}],"source_tables":[{"table":"Tabela_Escola_2025_V2","label_year":"Tabela_Escola_2025_V2","rows":214192,"columns":290},{"table":"microdados_ed_basica_2016","label_year":"2016","rows":237506,"columns":370},{"table":"microdados_ed_basica_2017","label_year":"2017","rows":236481,"columns":370},{"table":"microdados_ed_basica_2018","label_year":"2018","rows":236460,"columns":370},{"table":"microdados_ed_basica_2019","label_year":"2019","rows":228521,"columns":370},{"table":"microdados_ed_basica_2020","label_year":"2020","rows":224229,"columns":370},{"table":"microdados_ed_basica_2021","label_year":"2021","rows":221140,"columns":370},{"table":"microdados_ed_basica_2022","label_year":"2022","rows":224649,"columns":385},{"table":"microdados_ed_basica_2023","label_year":"2023","rows":217625,"columns":408},{"table":"microdados_ed_basica_2024","label_year":"2024","rows":215545,"columns":426}],"schema_presence":[{"tables_with_field":1,"fields":38},{"tables_with_field":2,"fields":68},{"tables_with_field":3,"fields":19},{"tables_with_field":4,"fields":12},{"tables_with_field":7,"fields":45},{"tables_with_field":9,"fields":115},{"tables_with_field":10,"fields":210}]};
+const fmt=n=>new Intl.NumberFormat('pt-BR').format(n);
+const pct=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n)+'%';
+const pp=n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' p.p.';
+const years=D.annual.map(x=>x.year);
+const COLORS={s1:'#147d78',s2:'#bc7a2e',s3:'#b65c4b',loc1:'#365e75',loc2:'#7ba99f',muted:'#9ba9a7',grid:'#e5ebe8',text:'#64747a'};
+const locSel=document.getElementById('locFilter'), statusSel=document.getElementById('statusFilter');
+function filteredCount(a, loc='all', status='all'){
+ if(loc==='all'&&status==='all')return a.total;
+ if(loc==='all')return a.status[status]||0;
+ if(status==='all')return a.loc[loc]||0;
+ return a.loc_status[loc][status]||0;
+}
+function selectedStatusCount(a, status='all'){
+ if(status==='all')return a.loc['2'];
+ return a.loc_status['2'][status]||0;
+}
+// Reconstruct compact cross-tabulation from the verified annual aggregate.
+const fullAnnual=D.annual.map(a=>({
+ year:a.year,total:a.total,
+ loc:{'1':a.loc1,'2':a.loc2},
+ status:{'1':a.status1,'2':a.status2,'3':a.status3},
+ loc_status:{'1':{'1':a.status1-(a.loc2?0:0),'2':0,'3':0},'2':{'1':a.loc2_status1,'2':a.loc2_status2,'3':a.loc2_status3}}
+}));
+// The precise location/status cross-tabulation is embedded from the panel via a second compact payload.
+const annualDetailed=[{"year":2016,"total":237506,"loc":{"1":141013,"2":96493},"status":{"1":187891,"2":45583,"3":4032},"loc_status":{"1":{"1":124775,"2":14533,"3":1705},"2":{"1":63116,"2":31050,"3":2327}}},{"year":2017,"total":236481,"loc":{"1":142145,"2":94336},"status":{"1":185925,"2":46883,"3":3673},"loc_status":{"1":{"1":125155,"2":15458,"3":1532},"2":{"1":60770,"2":31425,"3":2141}}},{"year":2018,"total":236460,"loc":{"1":143812,"2":92648},"status":{"1":183746,"2":42505,"3":10209},"loc_status":{"1":{"1":126082,"2":15013,"3":2717},"2":{"1":57664,"2":27492,"3":7492}}},{"year":2019,"total":228521,"loc":{"1":143197,"2":85324},"status":{"1":182468,"2":40468,"3":5585},"loc_status":{"1":{"1":127077,"2":14296,"3":1824},"2":{"1":55391,"2":26172,"3":3761}}},{"year":2020,"total":224229,"loc":{"1":142615,"2":81614},"status":{"1":181279,"2":36838,"3":6112},"loc_status":{"1":{"1":126833,"2":13724,"3":2058},"2":{"1":54446,"2":23114,"3":4054}}},{"year":2021,"total":221140,"loc":{"1":143252,"2":77888},"status":{"1":180057,"2":36502,"3":4581},"loc_status":{"1":{"1":126445,"2":15095,"3":1712},"2":{"1":53612,"2":21407,"3":2869}}},{"year":2022,"total":224649,"loc":{"1":148926,"2":75723},"status":{"1":184332,"2":36526,"3":3791},"loc_status":{"1":{"1":131476,"2":15873,"3":1577},"2":{"1":52856,"2":20653,"3":2214}}},{"year":2023,"total":217625,"loc":{"1":144162,"2":73463},"status":{"1":180230,"2":32083,"3":5312},"loc_status":{"1":{"1":128341,"2":13272,"3":2549},"2":{"1":51889,"2":18811,"3":2763}}},{"year":2024,"total":215545,"loc":{"1":144456,"2":71089},"status":{"1":181065,"2":31321,"3":3159},"loc_status":{"1":{"1":129762,"2":13120,"3":1574},"2":{"1":51303,"2":18201,"3":1585}}},{"year":2025,"total":214192,"loc":{"1":144217,"2":69975},"status":{"1":180540,"2":29780,"3":3872},"loc_status":{"1":{"1":129777,"2":12642,"3":1798},"2":{"1":50763,"2":17138,"3":2074}}}];
+function fCount(a,loc,status){
+ if(loc==='all'&&status==='all')return a.total;
+ if(loc==='all')return a.status[status]||0;
+ if(status==='all')return a.loc[loc]||0;
+ return (a.loc_status[loc]||{})[status]||0;
+}
+function svgWrap(w,h,body){return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfico quantitativo">${body}</svg>`}
+function renderLine(){
+ const loc=locSel.value,st=statusSel.value; const vals=annualDetailed.map(a=>fCount(a,loc,st));
+ const max=Math.max(1,...vals)*1.14,w=640,h=260,L=54,R=18,T=18,B=36,pw=w-L-R,ph=h-T-B;
+ let body='';
+ for(let i=0;i<=4;i++){let y=T+ph*i/4,v=max*(1-i/4);body+=`<line x1="${L}" y1="${y}" x2="${w-R}" y2="${y}" stroke="${COLORS.grid}"/><text x="${L-9}" y="${y+4}" text-anchor="end" font-size="10" fill="${COLORS.text}">${fmt(Math.round(v))}</text>`}
+ const pts=vals.map((v,i)=>[L+pw*i/(vals.length-1),T+ph-(v/max)*ph]);
+ body+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COLORS.s1}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+ pts.forEach((p,i)=>{body+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="${COLORS.s1}" stroke-width="2"><title>${years[i]}: ${fmt(vals[i])}</title></circle><text x="${p[0]}" y="${h-12}" text-anchor="middle" font-size="10" fill="${COLORS.text}">${years[i]}</text>`});
+ document.getElementById('lineChart').innerHTML=svgWrap(w,h,body);
+ document.getElementById('lineNote').textContent=`2016: ${fmt(vals[0])} · 2025: ${fmt(vals.at(-1))} · escala de registros; sem ajuste por alterações de esquema.`;
+}
+function renderStacked(target, dimension){
+ const isStatus=dimension==='status'; const sel=isStatus?locSel.value:statusSel.value;
+ const keys=isStatus?['1','2','3']:['1','2'];
+ const colors=isStatus?[COLORS.s1,COLORS.s2,COLORS.s3]:[COLORS.loc1,COLORS.loc2];
+ const vals=annualDetailed.map(a=>keys.map(k=>{
+   if(sel==='all') return a[dimension][k]||0;
+   return (a.loc_status[dimension==='status'?sel:k]||{})[dimension==='status'?k:sel]||0;
+ }));
+ const totals=vals.map(v=>v.reduce((s,x)=>s+x,0)); const max=Math.max(1,...totals)*1.15;
+ const w=640,h=260,L=42,R=14,T=18,B=36,pw=w-L-R,ph=h-T-B,barW=30,gap=(pw-vals.length*barW)/(vals.length-1);
+ let body='';
+ for(let i=0;i<=4;i++){let y=T+ph*i/4,v=max*(1-i/4);body+=`<line x1="${L}" y1="${y}" x2="${w-R}" y2="${y}" stroke="${COLORS.grid}"/><text x="${L-7}" y="${y+4}" text-anchor="end" font-size="10" fill="${COLORS.text}">${fmt(Math.round(v))}</text>`}
+ vals.forEach((row,i)=>{let x=L+i*(barW+gap),yBase=T+ph;row.forEach((v,j)=>{let bh=(v/max)*ph;yBase-=bh;body+=`<rect x="${x}" y="${yBase}" width="${barW}" height="${Math.max(0,bh)}" rx="2" fill="${colors[j]}"><title>${years[i]} · código ${keys[j]}: ${fmt(v)}</title></rect>`});body+=`<text x="${x+barW/2}" y="${h-12}" text-anchor="middle" font-size="10" fill="${COLORS.text}">${years[i]}</text>`});
+ document.getElementById(target).innerHTML=svgWrap(w,h,body);
+ const legendId=isStatus?'statusLegend':'locLegend';
+ document.getElementById(legendId).innerHTML=keys.map((k,i)=>`<span><i class="swatch" style="background:${colors[i]}"></i>Código ${k}</span>`).join('');
+}
+function renderDuration(){
+ const vals=D.duration.map(d=>d.entities),max=Math.max(...vals)*1.12,w=640,h=260,L=42,R=14,T=17,B=38,pw=w-L-R,ph=h-T-B,barW=34,gap=(pw-10*barW)/9;let body='';
+ for(let i=0;i<=4;i++){let y=T+ph*i/4,v=max*(1-i/4);body+=`<line x1="${L}" y1="${y}" x2="${w-R}" y2="${y}" stroke="${COLORS.grid}"/><text x="${L-7}" y="${y+4}" text-anchor="end" font-size="10" fill="${COLORS.text}">${fmt(Math.round(v))}</text>`}
+ vals.forEach((v,i)=>{let bh=v/max*ph,x=L+i*(barW+gap),y=T+ph-bh;body+=`<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${i===9?COLORS.s1:COLORS.loc2}"><title>${i+1} ano(s): ${fmt(v)} códigos</title></rect><text x="${x+barW/2}" y="${h-12}" text-anchor="middle" font-size="10" fill="${COLORS.text}">${i+1}</text>`});
+ document.getElementById('durationChart').innerHTML=svgWrap(w,h,body);
+}
+function renderKPIs(){
+ const loc=locSel.value,st=statusSel.value,first=annualDetailed[0],last=annualDetailed.at(-1);
+ const n0=fCount(first,loc,st),n1=fCount(last,loc,st),delta=n1-n0,change=n0?delta/n0*100:0;
+ document.getElementById('kpiLatest').textContent=fmt(n1);
+ document.getElementById('kpiLatestFoot').textContent=`${loc==='all'?'Todas as localizações':'Localização código '+loc} · ${st==='all'?'todas as situações':'situação código '+st}`;
+ document.getElementById('kpiDelta').textContent=(delta>0?'+':'')+pct(change);
+ document.getElementById('kpiDeltaFoot').textContent=`${fmt(n0)} em 2016 → ${fmt(n1)} em 2025 (${delta>0?'+':''}${fmt(delta)} registros)`;
+ document.getElementById('kpiLoc2').textContent=fmt(selectedStatusCount(last,st));
+ document.getElementById('kpiLoc2Foot').textContent=`Localização código 2 · ${st==='all'?'todas as situações':'situação código '+st}`;
+ document.getElementById('kpiEntities').textContent=fmt(D.metadata.unique_entities_period);
+ document.getElementById('kpiEntitiesFoot').textContent=`${fmt(D.metadata.entities_10_years)} aparecem nos dez anos`;
+}
+function renderAnnualTable(){
+ const tbody=document.querySelector('#annualTable tbody');
+ tbody.innerHTML=D.annual.map(a=>`<tr><td>${a.year}</td><td>${fmt(a.total)}</td><td>${fmt(a.loc1)}</td><td class="emph">${fmt(a.loc2)}</td><td>${pct(a.loc2_share)}</td><td>${fmt(a.status1)}</td><td>${fmt(a.status2)}</td><td>${fmt(a.status3)}</td><td>${a.source}</td></tr>`).join('');
+}
+function renderBreakdown(){
+ const a=D.annual.at(-1), total=a.loc2, other=a.loc2_status2+a.loc2_status3;
+ const items=[['Localização cód. 2',total],['Situação cód. 1',a.loc2_status1],['Situação cód. 2',a.loc2_status2],['Situação cód. 3',a.loc2_status3]];
+ document.getElementById('ruralBreakdown').innerHTML=items.map(x=>`<div class="mini"><strong>${fmt(x[1])}</strong><span>${x[0]}</span></div>`).join('');
+ document.getElementById('ruralBreakdownNote').textContent=`Dentro dos ${fmt(total)} registros com TP_LOCALIZACAO código 2 em 2025, os códigos 2 e 3 de TP_SITUACAO_FUNCIONAMENTO somam ${fmt(other)} (${pct(other/total*100)}). Os rótulos são códigos brutos, não classificações substantivas.`;
+}
+function renderQuality(){
+ const m=D.metadata;
+ const entries=[
+  [fmt(m.panel_rows),'Linhas no painel entidade-ano'],
+  [fmt(m.unique_entities_period),'CO_ENTIDADE distintos no período'],
+  [fmt(m.entities_10_years),'Códigos presentes nos 10 anos'],
+  [fmt(m.null_total),'Nulos/vazios nos campos-chave'],
+  [fmt(m.duplicate_codes),'Códigos repetidos dentro de tabela'],
+  [fmt(m.schema_unique_fields),'Campos únicos no conjunto de tabelas'],
+  [fmt(m.schema_fields_all10),'Campos presentes nas 10 tabelas'],
+  [fmt(m.schema_type_divergences),'Campos com tipos declarados divergentes']
+ ];
+ document.getElementById('qualityGrid').innerHTML=entries.map(x=>`<div class="mini"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join('');
+ document.getElementById('schemaText').textContent=`Foram identificados ${fmt(m.schema_unique_fields)} nomes de campo no conjunto das dez tabelas. ${fmt(m.schema_fields_all10)} aparecem nas dez tabelas; ${fmt(m.schema_fields_one_table)} aparecem em apenas uma. Em ${fmt(m.schema_type_divergences)} campos, os tipos declarados no SQLite divergem entre tabelas. A quantidade de colunas por tabela varia de 290 a 426.`;
+}
+function render(){renderKPIs();renderLine();renderStacked('statusChart','status');renderStacked('locChart','loc');}
+locSel.addEventListener('change',render);statusSel.addEventListener('change',render);
+document.getElementById('resetFilters').addEventListener('click',()=>{locSel.value='all';statusSel.value='all';render()});
+document.getElementById('exportFiltered').addEventListener('click',()=>{
+ const loc=locSel.value,st=statusSel.value;
+ const rows=[['ano','registros_filtro','localizacao_codigo_1','localizacao_codigo_2','situacao_codigo_1','situacao_codigo_2','situacao_codigo_3']];
+ for(const a of annualDetailed){
+  let l1=loc==='all'?(st==='all'?a.loc['1']:a.loc_status['1'][st]):(loc==='1'?(st==='all'?a.loc['1']:a.loc_status['1'][st]):0);
+  let l2=loc==='all'?(st==='all'?a.loc['2']:a.loc_status['2'][st]):(loc==='2'?(st==='all'?a.loc['2']:a.loc_status['2'][st]):0);
+  let s1=st==='all'?(loc==='all'?a.status['1']:a.loc_status[loc]['1']):(st==='1'?fCount(a,loc,st):0);
+  let s2=st==='all'?(loc==='all'?a.status['2']:a.loc_status[loc]['2']):(st==='2'?fCount(a,loc,st):0);
+  let s3=st==='all'?(loc==='all'?a.status['3']:a.loc_status[loc]['3']):(st==='3'?fCount(a,loc,st):0);
+  rows.push([a.year,fCount(a,loc,st),l1,l2,s1,s2,s3]);
+ }
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='serie_anual_filtrada.csv';a.click();URL.revokeObjectURL(url);
+});
+renderAnnualTable();renderBreakdown();renderQuality();renderDuration();render();
+document.getElementById('footerMeta').textContent=`${fmt(D.metadata.tables_examined)} tabelas · ${fmt(D.metadata.panel_rows)} linhas · log de ${D.metadata.generated_at}`;
+</script>
+</body></html>

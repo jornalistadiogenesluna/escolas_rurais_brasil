@@ -1,0 +1,212 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for the Rural Schools Analytical Dashboard (FONT_OF_TRUTH):
+//
+// Collection: fot_core
+// Document ID: {docId} in ['metadata_mapa', 'views_nacionais', 'views_uf', 'preliminares']
+// Fields:
+//   - docId: string (required, immutable, 1..40 chars, matches {docId}) - partition identifier
+//   - schemaVersion: string (required, 1..16 chars) - bundle schema version
+//   - bundleSha256: string (required, 64 hex chars) - SHA-256 digest of source bundle
+//   - payloadJson: string (required, 2..900000 chars) - serialized read-only analytical slice
+//   - updatedAt: timestamp (required) - server publication timestamp
+//   - authorUid: string (required, immutable, 1..128 chars) - publisher UID
+//
+// Collection: fot_municipios_uf
+// Document ID: {ufSigla} (2-letter uppercase UF code, e.g., 'AC'..'TO')
+// Fields:
+//   - uf: string (required, immutable, exact 2 uppercase chars, matches {ufSigla}) - state code
+//   - regiao: string (required, immutable, enum of 5 Brazilian macro-regions) - region name
+//   - count: int (required, 1..1000) - number of municipalities in shard
+//   - bundleSha256: string (required, 64 hex chars) - SHA-256 digest of source bundle
+//   - rowsJson: string (required, 2..250000 chars) - serialized municipality trajectories array
+//   - updatedAt: timestamp (required) - server publication timestamp
+//   - authorUid: string (required, immutable, 1..128 chars) - publisher UID
+//
+// Collection: fot_cloud_registry
+// Document ID: {assetId} (1..64 chars, e.g., 'sqlite_escolas_rurais_db')
+// Fields:
+//   - assetId: string (required, immutable, 1..64 chars, matches {assetId}) - asset identifier
+//   - bucket: string (required, 3..100 chars) - Cloud Storage bucket name
+//   - objectPath: string (required, 1..256 chars) - object key in bucket
+//   - sha256: string (required, 64 hex chars) - SHA-256 integrity hash of archived file
+//   - sizeBytes: int (required, 0..5368709120) - byte size of archived artifact
+//   - storageClass: string (required, enum ['STANDARD', 'NEARLINE', 'COLDLINE', 'ARCHIVE'])
+//   - location: string (required, 2..32 chars) - bucket region
+//   - updatedAt: timestamp (required) - publication timestamp
+//   - authorUid: string (required, immutable, 1..128 chars) - publisher UID
+//
+// Zero PII is stored in any collection (aggregate INEP School Census statistics only).
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true ||
+        (request.auth.token.email == 'diogenesdeluna@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.authorUid;
+    }
+
+    function uidUnchanged() {
+      return ('authorUid' in request.resource.data) &&
+        request.resource.data.authorUid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return ('authorUid' in request.resource.data) &&
+        request.resource.data.authorUid == resource.data.authorUid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isSha256Hex(val) {
+      return val is string &&
+        val.size() == 64 &&
+        val.matches("^[0-9a-f]{64}$");
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidFotCoreDoc(data, docId) {
+      let allowedDocIds = ['metadata_mapa', 'views_nacionais', 'views_uf', 'preliminares'];
+      let fields = ['docId', 'schemaVersion', 'bundleSha256', 'payloadJson', 'updatedAt', 'authorUid'];
+      return docId in allowedDocIds &&
+        hasRequiredFields(fields) &&
+        hasOnlyAllowedFields(fields) &&
+        data.docId is string &&
+        data.docId == docId &&
+        validStringLength('schemaVersion', 1, 16) &&
+        isSha256Hex(data.bundleSha256) &&
+        validStringLength('payloadJson', 2, 900000) &&
+        isRecent(data.updatedAt) &&
+        validStringLength('authorUid', 1, 128);
+    }
+
+    function isValidFotMunicipioUfDoc(data, ufSigla) {
+      let validRegions = ['Norte', 'Nordeste', 'Sudeste', 'Sul', 'Centro-Oeste'];
+      let fields = ['uf', 'regiao', 'count', 'bundleSha256', 'rowsJson', 'updatedAt', 'authorUid'];
+      return ufSigla.size() == 2 &&
+        ufSigla.matches("^[A-Z]{2}$") &&
+        hasRequiredFields(fields) &&
+        hasOnlyAllowedFields(fields) &&
+        data.uf is string &&
+        data.uf == ufSigla &&
+        data.regiao is string &&
+        data.regiao in validRegions &&
+        data.count is int &&
+        data.count >= 1 &&
+        data.count <= 1000 &&
+        isSha256Hex(data.bundleSha256) &&
+        validStringLength('rowsJson', 2, 250000) &&
+        isRecent(data.updatedAt) &&
+        validStringLength('authorUid', 1, 128);
+    }
+
+    function isValidCloudRegistryDoc(data, assetId) {
+      let validClasses = ['STANDARD', 'NEARLINE', 'COLDLINE', 'ARCHIVE'];
+      let fields = ['assetId', 'bucket', 'objectPath', 'sha256', 'sizeBytes', 'storageClass', 'location', 'updatedAt', 'authorUid'];
+      return assetId.size() >= 1 &&
+        assetId.size() <= 64 &&
+        hasRequiredFields(fields) &&
+        hasOnlyAllowedFields(fields) &&
+        data.assetId is string &&
+        data.assetId == assetId &&
+        validStringLength('bucket', 3, 100) &&
+        validStringLength('objectPath', 1, 256) &&
+        !data.objectPath.matches(".*\\.\\..*") &&
+        isSha256Hex(data.sha256) &&
+        data.sizeBytes is int &&
+        data.sizeBytes >= 0 &&
+        data.sizeBytes <= 5368709120 &&
+        data.storageClass is string &&
+        data.storageClass in validClasses &&
+        validStringLength('location', 2, 32) &&
+        isRecent(data.updatedAt) &&
+        validStringLength('authorUid', 1, 128);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /fot_core/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && uidUnchanged() && isValidFotCoreDoc(request.resource.data, docId);
+      allow update: if isAdmin() && isDocOwner() && uidNotModified() &&
+        areImmutableFieldsUnchanged(['docId', 'authorUid']) &&
+        isValidFotCoreDoc(request.resource.data, docId);
+      allow delete: if isAdmin() && isDocOwner();
+    }
+
+    match /fot_municipios_uf/{ufSigla} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && uidUnchanged() && isValidFotMunicipioUfDoc(request.resource.data, ufSigla);
+      allow update: if isAdmin() && isDocOwner() && uidNotModified() &&
+        areImmutableFieldsUnchanged(['uf', 'regiao', 'authorUid']) &&
+        isValidFotMunicipioUfDoc(request.resource.data, ufSigla);
+      allow delete: if isAdmin() && isDocOwner();
+    }
+
+    match /fot_cloud_registry/{assetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && uidUnchanged() && isValidCloudRegistryDoc(request.resource.data, assetId);
+      allow update: if isAdmin() && isDocOwner() && uidNotModified() &&
+        areImmutableFieldsUnchanged(['assetId', 'authorUid']) &&
+        isValidCloudRegistryDoc(request.resource.data, assetId);
+      allow delete: if isAdmin() && isDocOwner();
+    }
+
+    // Default deny on all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
