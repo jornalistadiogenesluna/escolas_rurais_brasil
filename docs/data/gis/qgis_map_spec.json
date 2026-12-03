@@ -1,0 +1,109 @@
+{
+  "agent": "AgenteQGISMCP",
+  "version": "1.0.0",
+  "generated_at": "2026-12-03T02:43:45",
+  "gis_engine": "QGIS + Leaflet Open Cartography (Zero Google Maps Platform)",
+  "qgis_version": "3.44.15-Solothurn",
+  "crs": "EPSG:4326",
+  "qgz_project_path": "qgis_projeto/atlas_escolas_rurais_ibge.qgz",
+  "qgz_size_bytes": 12995,
+  "uf_feature_count": 27,
+  "mun_feature_count": 5570,
+  "mcp_plugin_bridge": {
+    "active": false,
+    "host": "localhost",
+    "port": 9876
+  },
+  "basemaps_open": [
+    {
+      "id": "qgis_dark",
+      "label": "QGIS Slate Escuro (Canvas Vetorial Local)",
+      "bg": "#09111e",
+      "attribution": "Cartografia Vetorial Local · Camadas QGIS 3.44 / Malha IBGE Local"
+    },
+    {
+      "id": "qgis_light",
+      "label": "QGIS Papel Mineral (Canvas Vetorial Local)",
+      "bg": "#eef2ee",
+      "attribution": "Cartografia Vetorial Local · Camadas QGIS 3.44 / Malha IBGE Local"
+    },
+    {
+      "id": "high_contrast",
+      "label": "QGIS Alto Contraste (Canvas Vetorial Local)",
+      "bg": "#020617",
+      "attribution": "Alto Contraste Vetorial · Camadas QGIS 3.44 / Malha IBGE Local"
+    }
+  ],
+  "qgis_graduated_classes": {
+    "nivel_1_uf_inat_2025": [
+      {
+        "lower": 5.0,
+        "upper": 128.8,
+        "label": "5 - 128,8",
+        "color": "#fef3c7"
+      },
+      {
+        "lower": 128.8,
+        "upper": 317.0,
+        "label": "128,8 - 317",
+        "color": "#eccb98"
+      },
+      {
+        "lower": 317.0,
+        "upper": 542.6,
+        "label": "317 - 542,6",
+        "color": "#d9a368"
+      },
+      {
+        "lower": 542.6,
+        "upper": 1096.4,
+        "label": "542,6 - 1.096,4",
+        "color": "#c77b39"
+      },
+      {
+        "lower": 1096.4,
+        "upper": 4115.0,
+        "label": "1.096,4 - 4.115",
+        "color": "#b45309"
+      }
+    ],
+    "nivel_2_mun_par_2025": [
+      {
+        "lower": 0.0,
+        "upper": 19.83,
+        "label": "0 - 19,8333",
+        "color": "#fde68a"
+      },
+      {
+        "lower": 19.83,
+        "upper": 39.67,
+        "label": "19,8333 - 39,6667",
+        "color": "#e9bd74"
+      },
+      {
+        "lower": 39.67,
+        "upper": 59.5,
+        "label": "39,6667 - 59,5",
+        "color": "#d5955e"
+      },
+      {
+        "lower": 59.5,
+        "upper": 79.33,
+        "label": "59,5 - 79,3333",
+        "color": "#c16c47"
+      },
+      {
+        "lower": 79.33,
+        "upper": 99.17,
+        "label": "79,3333 - 99,1667",
+        "color": "#ad4431"
+      },
+      {
+        "lower": 99.17,
+        "upper": 119.0,
+        "label": "99,1667 - 119",
+        "color": "#991b1b"
+      }
+    ]
+  }
+}

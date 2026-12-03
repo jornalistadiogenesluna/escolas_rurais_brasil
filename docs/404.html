@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Web App Interativo — Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · FONT_OF_TRUTH SQLite Views, Dados Filtrados & Cartografia QGIS 3 Níveis." />
+  <title>Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · Web App</title>
+  <link rel="stylesheet" href="./assets/app.bundle.css" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="cloud-boot-overlay" id="cloudBootOverlay" role="status" aria-live="polite">
+    <div class="cloud-spinner" aria-hidden="true"></div>
+    <div class="cloud-boot-title">Atlas Analítico das Escolas Rurais (2016–2025)</div>
+    <div class="cloud-boot-status" id="cloudBootStatus">Carregando pacote local imutável FONT_OF_TRUTH...</div>
+  </div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="eyebrow-row">
+        <span class="badge badge-truth"><span class="dot-live"></span>FONT_OF_TRUTH · Somente Leitura</span>
+        <span class="badge">SQLite Views + Dados Filtrados (2016–2025)</span>
+        <span class="badge badge-scope" id="headerScopeBadge">Escopo: Brasil (27 UFs)</span>
+      </div>
+      <h1>Atlas Analítico das Escolas Rurais no Brasil (2016–2025)</h1>
+      <p class="topbar-sub">
+        Painel interativo consolidado exclusivamente a partir das views de <code>escolasRuraisFiltradas.db</code>,
+        séries municipais filtradas e trajetórias longitudinais preliminares — arquitetura autônoma sem dependências externas.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-gis" id="btnOpenJournalisticMap" type="button" title="Abrir Mapa Jornalístico Interativo em 3 Níveis (Brasil → UF → Município)">
+        🗺️ Mapa Interativo (3 Níveis)
+      </button>
+      <button class="btn" id="btnThemeToggle" type="button" title="Alternar entre Tema Escuro (padrão) e Tema Claro Editorial">
+        <span id="themeIcon">◐</span> <span id="themeLabel">Tema Claro</span>
+      </button>
+      <button class="btn" id="btnPrint" type="button" title="Imprimir ou salvar relatório em PDF">Imprimir / PDF</button>
+      <button class="btn btn-primary" id="btnExportScopeCsv" type="button">Exportar Recorte (CSV)</button>
+    </div>
+  </div>
+</header>
+
+<nav class="control-ribbon" aria-label="Navegação e filtros globais">
+  <div class="ribbon-inner">
+    <div class="ribbon-top">
+      <div class="tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="visao" role="tab" aria-selected="true">1. Visão Executiva &amp; Mapa</button>
+        <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false">2. Dinâmica &amp; Dependência</button>
+        <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false">3. Panorama Estadual <span class="tab-count">27 UFs</span></button>
+        <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false">4. Trajetórias &amp; Retorno <span class="tab-count">50.960</span></button>
+        <button class="tab-btn" data-tab="municipios" role="tab" aria-selected="false">5. Municípios <span class="tab-count">4.124</span> &amp; Views</button>
+        <button class="tab-btn" data-tab="mapagis" role="tab" aria-selected="false">6. Mapa Jornalístico <span class="tab-count">3 Níveis</span></button>
+      </div>
+
+      <div class="filters-bar">
+        <div class="filter-field">
+          <label for="fRegiao">Região</label>
+          <select id="fRegiao">
+            <option value="TODAS">Todas as Regiões</option>
+            <option value="Norte">Norte</option>
+            <option value="Nordeste">Nordeste</option>
+            <option value="Sudeste">Sudeste</option>
+            <option value="Sul">Sul</option>
+            <option value="Centro-Oeste">Centro-Oeste</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="fUF">UF</label>
+          <select id="fUF">
+            <option value="BRASIL">Brasil (Consolidado Nacional)</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="fAnoIni">De</label>
+          <select id="fAnoIni"></select>
+        </div>
+        <div class="filter-field">
+          <label for="fAnoFim">Até</label>
+          <select id="fAnoFim"></select>
+        </div>
+        <button class="btn btn-sm" id="btnResetFilters" type="button">Resetar</button>
+      </div>
+    </div>
+
+    <div class="scope-chip-row">
+      <div id="activeScopePills"></div>
+      <span id="truthNoteInline" class="num"></span>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- Strip de KPIs Executivos com Micro-Sparklines -->
+  <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores executivos"></section>
+
+  <!-- Contexto Estrutural Preliminar -->
+  <section class="context-banner" id="structuralContextBar"></section>
+
+  <!-- ABA 1: VISÃO EXECUTIVA & MAPA -->
+  <section class="tab-panel active" id="tab-visao" role="tabpanel">
+    <div class="grid-12">
+      <article class="card col-7">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Trajetória Histórica da Rede Rural (<span id="lblSpanMain">2016–2025</span>)</h2>
+            <p class="card-sub">Passe o cursor sobre qualquer ano para leitura simultânea; rótulos diretos destacam o último ano</p>
+          </div>
+          <div class="seg-group" id="segMainChartMode">
+            <button class="seg-btn active" data-mode="status" type="button">Total / Ativas / Inativas</button>
+            <button class="seg-btn" data-mode="inat_split" type="button">Paralisadas vs. Extintas</button>
+            <button class="seg-btn" data-mode="pct" type="button">% Inatividade</button>
+          </div>
+        </div>
+        <div class="chart-box" id="chartMainSeries"></div>
+        <div class="legend-row" id="legendMainSeries"></div>
+      </article>
+
+      <article class="card col-5">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Mapa Interativo por UF (27 Estados)</h2>
+            <p class="card-sub">Clique em qualquer estado para filtrar todo o painel instantaneamente</p>
+          </div>
+          <select id="mapMetricSelect" aria-label="Métrica do mapa">
+            <option value="inativas_fim">Inativas no Ano Final</option>
+            <option value="pct_inat_fim">Taxa de Inatividade (%)</option>
+            <option value="total_fim">Total de Escolas Rurais</option>
+            <option value="saldo_inat">Saldo de Inativas (Ini → Fim)</option>
+            <option value="unicas_inat">Únicas Inativas (2016–2025)</option>
+          </select>
+        </div>
+        <div class="map-wrap">
+          <div class="chart-box" id="chartBrazilMap"></div>
+          <div class="map-legend" id="mapLegend"></div>
+        </div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Linha do Tempo Interativa: Inspeção de Marcos Anuais</h2>
+            <p class="card-sub">Clique em qualquer marco da série para inspecionar o balanço completo e a variação YoY daquele ano</p>
+          </div>
+          <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
+        </div>
+        <div class="timeline-rail" id="timelineRail"></div>
+        <div class="year-detail-grid" id="yearDetailGrid"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABA 2: DINÂMICA & DEPENDÊNCIA -->
+  <section class="tab-panel" id="tab-dinamica" role="tabpanel">
+    <div class="grid-12">
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Variação Percentual Ano a Ano (YoY %)</h2>
+            <p class="card-sub">Oscilação relativa anual de escolas ativas, inativas e matrículas rurais</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartYoYDiverging"></div>
+        <div class="legend-row" id="legendYoY"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Composição da Inatividade: Paralisadas vs. Extintas</h2>
+            <p class="card-sub">Código 2 (suspensão temporária) vs. Códigos 3 e 4 (baixa por extinção)</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartInatComposition"></div>
+        <div class="legend-row" id="legendInatComp"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Matrículas vs. Corpo Docente Rural (Eixo Duplo)</h2>
+            <p class="card-sub">Série histórica de QT_MAT_BAS (eixo esquerdo) e QT_DOC_BAS (eixo direito)</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartMatDocDual"></div>
+        <div class="legend-row" id="legendMatDoc"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Dependência Administrativa (TP_DEPENDENCIA)</h2>
+            <p class="card-sub" id="depSubLabel">Distribuição anual entre Municipal, Estadual, Privada e Federal</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <div class="seg-group" id="segDepUniverse">
+              <button class="seg-btn active" data-univ="todas" type="button">Todas Rurais</button>
+              <button class="seg-btn" data-univ="inativas" type="button">Inativas (BR)</button>
+            </div>
+            <div class="seg-group" id="segDepScale">
+              <button class="seg-btn active" data-scale="abs" type="button">Absoluto</button>
+              <button class="seg-btn" data-scale="pct" type="button">100%</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box" id="chartDependency"></div>
+        <div class="legend-row" id="legendDependency"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABA 3: PANORAMA ESTADUAL (27 UFs) -->
+  <section class="tab-panel" id="tab-estados" role="tabpanel">
+    <div class="grid-12">
+      <article class="card col-7">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Balanço Comparativo por UF (Ano Inicial vs. Ano Final)</h2>
+            <p class="card-sub">Gráfico Dumbbell: círculo vazado = início da janela, círculo sólido = fim da janela (clique na UF para filtrar)</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <div class="seg-group" id="segDumbbellMetric">
+              <button class="seg-btn active" data-metric="inativas" type="button">Inativas</button>
+              <button class="seg-btn" data-metric="total" type="button">Total Rural</button>
+              <button class="seg-btn" data-metric="ativas" type="button">Ativas</button>
+            </div>
+            <select id="selDumbbellSort" aria-label="Ordenação Dumbbell">
+              <option value="delta_abs">Maior Variação</option>
+              <option value="end_desc">Maior Volume Final</option>
+              <option value="pct_abs">Maior Variação (%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-box" id="chartDumbbellUF"></div>
+      </article>
+
+      <article class="card col-5">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Participação por Grande Região</h2>
+            <p class="card-sub">Distribuição regional consolidada por ano (2016–2025)</p>
+          </div>
+          <div class="seg-group" id="segRegionMetric">
+            <button class="seg-btn active" data-reg="inativas" type="button">Inativas</button>
+            <button class="seg-btn" data-reg="ativas" type="button">Ativas</button>
+            <button class="seg-btn" data-reg="total" type="button">Total</button>
+          </div>
+        </div>
+        <div class="chart-box" id="chartRegionalStack"></div>
+        <div class="legend-row" id="legendRegional"></div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Matriz de Calor Espácio-Temporal (27 UFs × 10 Anos)</h2>
+            <p class="card-sub">Identificação imediata de choques anuais (ex.: BA 2018→2019) e estoques persistentes (ex.: MG)</p>
+          </div>
+          <div class="seg-group" id="segHeatmapMetric">
+            <button class="seg-btn active" data-hm="inat" type="button">Inativas / Ano</button>
+            <button class="seg-btn" data-hm="yoy_inat" type="button">Variação Anual (Inativas)</button>
+            <button class="seg-btn" data-hm="total" type="button">Total Rural / Ano</button>
+            <button class="seg-btn" data-hm="novas" type="button">1ª Inativação (Únicas)</button>
+          </div>
+        </div>
+        <div class="chart-box" id="chartHeatmapUF"></div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Consolidado Decenal das 27 Unidades da Federação (2016–2025)</h2>
+            <p class="card-sub">Integração literal de <code>totais_por_uf.csv</code>, <code>vw_qtd_escolas_sem_acumulado_ano</code> e <code>vw_variacao_entre_anos_por_uf</code>. Clique em uma linha para filtrar.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tableUFs">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="NO_UF">UF / Região</th>
+                <th class="sortable" data-sort="escolas_unicas_2016_2025">Únicas Rurais</th>
+                <th class="sortable" data-sort="unicas_inativas">Únicas Inativas</th>
+                <th class="sortable" data-sort="registros_ativas">Reg. Ativas</th>
+                <th class="sortable" data-sort="registros_inativas">Reg. Inativas</th>
+                <th class="sortable" data-sort="pct_inat">% Inat.</th>
+                <th class="sortable" data-sort="inat_2016">Inat. 2016</th>
+                <th class="sortable" data-sort="inat_2025">Inat. 2025</th>
+                <th class="sortable" data-sort="saldo_inat">Saldo Inat.</th>
+                <th class="sortable" data-sort="soma_matriculas_periodo">Matrículas (Década)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUFs"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABA 4: TRAJETÓRIAS & RETORNO -->
+  <section class="tab-panel" id="tab-trajetorias" role="tabpanel">
+    <div class="kpi-grid" id="trajKpiGrid"></div>
+
+    <div class="grid-12">
+      <article class="card col-7">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Fluxo Longitudinal das Escolas Rurais Inativas (2016–2025)</h2>
+            <p class="card-sub">Mapeamento completo das escolas únicas por código INEP (<code>CO_ENTIDADE</code>): origem na coorte e destino final observado</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartLongitudinalFlow"></div>
+      </article>
+
+      <article class="card col-5">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Duração Contínua da Paralisação em 2025 &amp; Reincidência</h2>
+            <p class="card-sub">Distribuição das escolas paralisadas em 2025 por tempo ininterrupto e desfecho das que voltaram a funcionar</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartDurationBands"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Fluxo Anual de Transições na Base de Inativas (Brasil)</h2>
+            <p class="card-sub">Saídas anuais, novas entradas (1ª ocorrência) e retornos após hiato ativo (<code>resultados/dashboard_escolas_rurais_inativas.html</code>)</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartTransitionsAnnual"></div>
+        <div class="legend-row" id="legendTransitions"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top 12 Estados por Destino Longitudinal das Escolas Únicas</h2>
+            <p class="card-sub">Comparativo de saídas após extinção, permanência paralisada até 2025 e casos de retorno</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartTrajByUF"></div>
+        <div class="legend-row" id="legendTrajUF"></div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Amostra de 300 Escolas)</h2>
+            <p class="card-sub">Histórico nominal ano a ano extraído de <code>resultados/dashboard_escolas_rurais_inativas.html</code></p>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <select id="fTrajTipo">
+              <option value="TODAS">Todas as Trajetórias</option>
+              <option value="Reativada temporariamente (hiato) e reinativada">Reativada (hiato) e reinativada</option>
+              <option value="Deixou de constar após Paralisada (provável reativação)">Saída pós-paralisada (provável reativação)</option>
+              <option value="Permanece Paralisada até 2025">Permanece Paralisada até 2025</option>
+              <option value="Permanece inativa até 2025 (Paralisada -> Extinta)">Paralisada → Extinta (até 2025)</option>
+              <option value="Deixou de constar após Extinta (baixa definitiva / reativação rara)">Saída após Extinta</option>
+              <option value="Permanece Extinta até 2025">Permanece Extinta até 2025</option>
+            </select>
+            <input type="text" id="txtSearchSchool" placeholder="Buscar escola, código INEP ou município..." style="min-width:260px" />
+          </div>
+          <span class="mono" id="schoolSampleCount" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div class="table-wrap" style="max-height:380px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cód. INEP</th>
+                <th style="text-align:left">Escola</th>
+                <th style="text-align:left">Município / UF</th>
+                <th style="text-align:left">Rede</th>
+                <th style="text-align:left">Trajetória Longitudinal</th>
+                <th style="text-align:left">Histórico nas Bases Inativas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySchools"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABA 5: MUNICÍPIOS (4.124) & VIEWS SQLITE -->
+  <section class="tab-panel" id="tab-municipios" role="tabpanel">
+    <div class="grid-12">
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Granularidade Municipal Completa (4.124 Municípios com Inativas Rurais)</h2>
+            <p class="card-sub">Fonte direta: <code>dadosFiltrados/municipios_trajetorias_rurais_brasil.csv</code> — sincronizado com o filtro global de Região/UF</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Exportar Municípios Filtrados (CSV)</button>
+        </div>
+        <div class="table-toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <input type="text" id="txtSearchMun" placeholder="Buscar município ou código IBGE..." style="min-width:250px" />
+            <select id="selMunSort">
+              <option value="par_2025">Ordenar: Paralisadas em 2025</option>
+              <option value="unicas">Ordenar: Escolas Únicas Inativas</option>
+              <option value="tempo_medio">Ordenar: Maior Tempo Médio Paralisada</option>
+              <option value="ext_total">Ordenar: Total Extintas</option>
+              <option value="voltou">Ordenar: Voltaram a Funcionar</option>
+              <option value="f10">Ordenar: Paralisadas há 10 Anos</option>
+            </select>
+          </div>
+          <span class="mono" id="munMatchSummary" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Município / UF (IBGE)</th>
+                <th>Únicas Inat.</th>
+                <th>Ext. Total</th>
+                <th>Ext. Direta</th>
+                <th>Paral. → Ext.</th>
+                <th>Voltaram</th>
+                <th>Ativas 2025</th>
+                <th>Reincid.</th>
+                <th>Paral. 2025</th>
+                <th>Tempo Médio</th>
+                <th>Faixas (1–2 | 3–5 | 6–9 | 10a)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMun"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="munPageInfo"></span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="btnMunPrev" type="button">← Anterior</button>
+            <button class="btn btn-sm" id="btnMunNext" type="button">Próxima →</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Série Analítica das Views SQLite (Recorte Selecionado)</h2>
+            <p class="card-sub">Registros literais de <code>resumo_anual_mat_doc_esc.csv</code> (Brasil) e <code>vw_analise_geral_ano_uf</code> (UFs)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Total Rurais</th>
+                <th>Ativas (1)</th>
+                <th>Inativas (2,3,4)</th>
+                <th>Paralisadas (2)</th>
+                <th>Extintas (3,4)</th>
+                <th>Municipais</th>
+                <th>Estaduais</th>
+                <th>Privadas</th>
+                <th>Federais</th>
+                <th>Matrículas</th>
+                <th>Docentes</th>
+                <th>Var. Total (%)</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRawAnnual"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Manifesto de Rastreabilidade &amp; Governança (FONT_OF_TRUTH)</h2>
+            <p class="card-sub">Todas as fontes originais permanecem intactas (READ_ONLY), sem revisões, sem novas análises e sem requisições web externas</p>
+          </div>
+        </div>
+        <div class="manifesto-grid" id="manifestoGrid"></div>
+      </article>
+    </div>
+  </section>
+  
+  <!-- ABA 6: MAPA JORNALÍSTICO INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + MALHA MUNICIPAL IBGE) -->
+  <section class="tab-panel" id="tab-mapagis" role="tabpanel">
+    <div class="gis-toolbar" role="region" aria-label="Controles do Mapa Jornalístico QGIS em 3 Níveis">
+      <div class="gis-nav-group">
+        <button class="btn-gis-back" id="btnGisBackLevel" type="button" disabled title="Retornar ao nível geográfico anterior">
+          ← Voltar ao Nível Anterior
+        </button>
+        <nav class="gis-breadcrumb" id="gisBreadcrumb" aria-label="Hierarquia geográfica">
+          <button class="gis-crumb active" data-target-level="1" type="button">Nível 1 · Brasil (27 UFs)</button>
+        </nav>
+      </div>
+
+      <div class="gis-controls-right">
+        <div class="filter-field">
+          <label for="gisMetricSelect">Camada Coroplética QGIS</label>
+          <select id="gisMetricSelect" aria-label="Métrica coroplética do mapa"></select>
+        </div>
+
+        <div class="seg-group" id="segGisBasemap" role="group" aria-label="Fundo cartográfico vetorial local">
+          <button class="seg-btn active" data-maptype="auto" type="button">Editorial (Auto)</button>
+          <button class="seg-btn" data-maptype="qgis_dark" type="button">Slate Escuro</button>
+          <button class="seg-btn" data-maptype="qgis_light" type="button">Papel Mineral</button>
+          <button class="seg-btn" data-maptype="high_contrast" type="button">Alto Contraste</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gis-stage">
+      <div class="gis-map-card">
+        <div class="gis-floating-hud hidden" id="gisFloatingHud" role="status" aria-live="polite"></div>
+        <div class="gis-loading-pill hidden" id="gisLoadingPill">Carregando camada municipal QGIS / IBGE...</div>
+        <div class="gis-canvas" id="qgisMapCanvas" aria-label="Mapa interativo QGIS em 3 níveis com malha IBGE"></div>
+        <div class="gis-legend-bar" id="gisLegendBar"></div>
+      </div>
+
+      <aside class="gis-dossier" id="gisDossierPanel" aria-label="Dossiê territorial e detalhes granulares"></aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span>FONT_OF_TRUTH: <code>bancoDados/escolasRuraisFiltradas.db</code> (5 views) · <code>dadosFiltrados/</code> · <code>resultados/</code></span>
+  <span>Arquitetura Multi-Agente Standalone · Zero Fontes da Web · Dados Imutáveis</span>
+</footer>
+
+<div class="hud-tooltip" id="hudTooltip" role="status" aria-live="polite"></div>
+
+  <script src="./assets/viz_engine.js"></script>
+  <script type="module" src="./assets/app.bundle.js"></script>
+</body>
+</html>
