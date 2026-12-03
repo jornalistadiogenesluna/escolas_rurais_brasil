@@ -179,4 +179,10 @@ class AgenteConstrutorHTML:
         (public_dir / "index.html").write_text(index_html, encoding="utf-8")
         # Gera 404.html idêntico ao index.html para suporte nativo a rotas SPA no GitHub Pages
         (public_dir / "404.html").write_text(index_html, encoding="utf-8")
+
+        # Espelha automaticamente em docs/ para publicação nativa no GitHub Pages ("Deploy from a branch -> /docs")
+        docs_dir = self.root / "docs"
+        if docs_dir.exists():
+            shutil.rmtree(docs_dir)
+        shutil.copytree(public_dir, docs_dir)
         return public_dir
