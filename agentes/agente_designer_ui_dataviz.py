@@ -1224,8 +1224,8 @@ footer.site-footer {
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Amostra de 300 Escolas)</h2>
-            <p class="card-sub">Histórico nominal ano a ano extraído de <code>resultados/dashboard_escolas_rurais_inativas.html</code></p>
+            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Todas as 50.960 Escolas Únicas)</h2>
+            <p class="card-sub">Histórico nominal ano a ano extraído diretamente de <code>bancoDados/escolasRuraisFiltradas.db</code> (2016–2025)</p>
           </div>
         </div>
         <div class="table-toolbar">
@@ -1257,6 +1257,13 @@ footer.site-footer {
             </thead>
             <tbody id="tbodySchools"></tbody>
           </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="schoolPageInfo"></span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="btnSchoolPrev" type="button">← Anterior</button>
+            <button class="btn btn-sm" id="btnSchoolNext" type="button">Próxima →</button>
+          </div>
         </div>
       </article>
     </div>
@@ -2966,12 +2973,44 @@ footer.site-footer {
     });
   }
 
+  let SCHOOL_PAGE = 1;
+  let ALL_SCHOOLS_CACHE = null;
+  let ALL_SCHOOLS_LOADING = false;
+
+  function ensureAllSchoolsLoaded() {
+    if (ALL_SCHOOLS_CACHE || ALL_SCHOOLS_LOADING) return;
+    if (window.location.protocol === "file:") return;
+    ALL_SCHOOLS_LOADING = true;
+    fetch("./data/escolas_trajetorias_50960.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(payload => {
+        if (payload && Array.isArray(payload.rows)) {
+          const tLabels = payload.traj_labels || [];
+          const dLabels = payload.dep_labels || {};
+          ALL_SCHOOLS_CACHE = payload.rows.map(r => ({
+            cod: r[0],
+            nome: r[1],
+            municipio: r[2],
+            uf: r[3],
+            dep: dLabels[String(r[4])] || dLabels[r[4]] || "Municipal",
+            trajetoria: tLabels[r[5]] || "",
+            historico: r[6]
+          }));
+          if (STATE.tab === "trajetorias") renderSchoolSamples();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { ALL_SCHOOLS_LOADING = false; });
+  }
+
   function renderSchoolSamples() {
+    ensureAllSchoolsLoaded();
     const activeSiglas = getActiveSiglaSet();
     const tipo = document.getElementById("fTrajTipo").value;
     const q = document.getElementById("txtSearchSchool").value.toLowerCase().trim();
+    const sourceList = ALL_SCHOOLS_CACHE || PRELIM.longitudinal_inativas.samples;
 
-    const filtered = PRELIM.longitudinal_inativas.samples.filter(s => {
+    const filtered = sourceList.filter(s => {
       if (activeSiglas && !activeSiglas.has(s.uf)) return false;
       if (tipo !== "TODAS" && s.trajetoria !== tipo) return false;
       if (q) {
@@ -2981,12 +3020,27 @@ footer.site-footer {
       return true;
     });
 
-    const slice = filtered.slice(0, 60);
-    document.getElementById("schoolSampleCount").textContent = `Exibindo ${slice.length} de ${filtered.length} escolas na amostra auditável`;
+    const perPage = 60;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (SCHOOL_PAGE > totalPages) SCHOOL_PAGE = totalPages;
+    if (SCHOOL_PAGE < 1) SCHOOL_PAGE = 1;
+    const start = (SCHOOL_PAGE - 1) * perPage;
+    const slice = filtered.slice(start, start + perPage);
+
+    const statusTag = ALL_SCHOOLS_CACHE
+      ? `base completa (${fmtInt(filtered.length)} escolas)`
+      : (ALL_SCHOOLS_LOADING ? `carregando todas as 50.960 escolas...` : `amostra offline (${fmtInt(filtered.length)} escolas)`);
+    document.getElementById("schoolSampleCount").textContent = `Exibindo ${slice.length} de ${fmtInt(filtered.length)} · ${statusTag}`;
+    const pageInfoEl = document.getElementById("schoolPageInfo");
+    if (pageInfoEl) pageInfoEl.textContent = `Página ${SCHOOL_PAGE} de ${fmtInt(totalPages)} (${fmtInt(filtered.length)} escolas)`;
+    const prevBtn = document.getElementById("btnSchoolPrev");
+    const nextBtn = document.getElementById("btnSchoolNext");
+    if (prevBtn) prevBtn.disabled = SCHOOL_PAGE <= 1;
+    if (nextBtn) nextBtn.disabled = SCHOOL_PAGE >= totalPages;
 
     const tbody = document.getElementById("tbodySchools");
     if (!slice.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Nenhuma escola encontrada na amostra para os filtros ativos.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Nenhuma escola encontrada para os filtros ativos.</td></tr>`;
       return;
     }
 
@@ -3385,8 +3439,12 @@ footer.site-footer {
     });
 
     // Trajectory samples & Municipios search/pagination
-    document.getElementById("fTrajTipo").addEventListener("change", renderSchoolSamples);
-    document.getElementById("txtSearchSchool").addEventListener("input", renderSchoolSamples);
+    document.getElementById("fTrajTipo").addEventListener("change", () => { SCHOOL_PAGE = 1; renderSchoolSamples(); });
+    document.getElementById("txtSearchSchool").addEventListener("input", () => { SCHOOL_PAGE = 1; renderSchoolSamples(); });
+    const btnSchPrev = document.getElementById("btnSchoolPrev");
+    const btnSchNext = document.getElementById("btnSchoolNext");
+    if (btnSchPrev) btnSchPrev.addEventListener("click", () => { if (SCHOOL_PAGE > 1) { SCHOOL_PAGE--; renderSchoolSamples(); } });
+    if (btnSchNext) btnSchNext.addEventListener("click", () => { SCHOOL_PAGE++; renderSchoolSamples(); });
     document.getElementById("txtSearchMun").addEventListener("input", () => { STATE.munPage = 1; renderMunicipiosTable(); });
     document.getElementById("selMunSort").addEventListener("change", () => { STATE.munPage = 1; renderMunicipiosTable(); });
     document.getElementById("btnMunPrev").addEventListener("click", () => { if (STATE.munPage > 1) { STATE.munPage--; renderMunicipiosTable(); } });

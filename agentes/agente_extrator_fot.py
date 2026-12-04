@@ -444,11 +444,72 @@ class AgenteExtratorFontOfTruth:
             "states": states_svg,
         }
 
+    def extrair_todas_escolas_inativas(self) -> Path:
+        """Extrai todas as 50.960 escolas únicas inativas (2016–2025) diretamente do SQLite READ_ONLY."""
+        conn = self._connect_readonly()
+        schools: dict[int, list[Any]] = {}
+        for ano in range(2016, 2026):
+            for cod, nome, mun, uf, dep, sit in conn.execute(
+                f"SELECT CO_ENTIDADE, NO_ENTIDADE, NO_MUNICIPIO, SG_UF, TP_DEPENDENCIA, TP_SITUACAO_FUNCIONAMENTO "
+                f"FROM escolasRurais{ano} WHERE TP_SITUACAO_FUNCIONAMENTO IN (2,3,4)"
+            ):
+                s = schools.get(cod)
+                if s is None:
+                    schools[cod] = [cod, nome or "", mun or "", uf or "", dep or 3, [(ano, sit)]]
+                else:
+                    if nome:
+                        s[1] = nome
+                    s[5].append((ano, sit))
+        conn.close()
+
+        traj_labels = [
+            "Reativada temporariamente (hiato) e reinativada",
+            "Deixou de constar após Paralisada (provável reativação)",
+            "Permanece Paralisada até 2025",
+            "Permanece inativa até 2025 (Paralisada -> Extinta)",
+            "Deixou de constar após Extinta (baixa definitiva / reativação rara)",
+            "Permanece Extinta até 2025",
+        ]
+        dep_labels = {1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada"}
+        sit_labels = {2: "Paralisada", 3: "Extinta", 4: "Extinta"}
+
+        compact_rows: list[list[Any]] = []
+        for cod in sorted(schools.keys()):
+            _, nome, mun, uf, dep, seq = schools[cod]
+            anos = [a for a, _ in seq]
+            has_gap = any(anos[i + 1] - anos[i] > 1 for i in range(len(anos) - 1))
+            last_ano, last_sit = seq[-1]
+            has_par = any(s == 2 for _, s in seq)
+            has_ext = any(s in (3, 4) for _, s in seq)
+
+            if has_gap:
+                t_idx = 0
+            elif last_ano < 2025:
+                t_idx = 1 if last_sit == 2 else 4
+            else:
+                if last_sit == 2:
+                    t_idx = 2
+                elif has_par and has_ext:
+                    t_idx = 3
+                else:
+                    t_idx = 5
+
+            hist = " → ".join(f"{a}:{sit_labels.get(s, 'Inativa')}" for a, s in seq)
+            compact_rows.append([cod, nome, mun, uf, int(dep), t_idx, hist])
+
+        out_file = self.output_dir / "escolas_trajetorias_50960.json"
+        out_file.write_text(
+            json.dumps({"traj_labels": traj_labels, "dep_labels": dep_labels, "rows": compact_rows}, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        return out_file
+
     def executar(self) -> Path:
         views = self.extrair_views_sqlite()
         filtrados = self.extrair_dados_filtrados()
         preliminares = self.extrair_resultados_preliminares()
         mapa_svg = self.construir_malha_svg_brasil()
+        self.extrair_todas_escolas_inativas()
 
         # Enriquece vw_analise_geral_ano_uf com SG_UF e regiao apenas para chaveamento de UI (mantendo os números intactos)
         analise_uf_ano = []

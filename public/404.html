@@ -347,8 +347,8 @@
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Amostra de 300 Escolas)</h2>
-            <p class="card-sub">Histórico nominal ano a ano extraído de <code>resultados/dashboard_escolas_rurais_inativas.html</code></p>
+            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Todas as 50.960 Escolas Únicas)</h2>
+            <p class="card-sub">Histórico nominal ano a ano extraído diretamente de <code>bancoDados/escolasRuraisFiltradas.db</code> (2016–2025)</p>
           </div>
         </div>
         <div class="table-toolbar">
@@ -380,6 +380,13 @@
             </thead>
             <tbody id="tbodySchools"></tbody>
           </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="schoolPageInfo"></span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" id="btnSchoolPrev" type="button">← Anterior</button>
+            <button class="btn btn-sm" id="btnSchoolNext" type="button">Próxima →</button>
+          </div>
         </div>
       </article>
     </div>

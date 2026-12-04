@@ -139,6 +139,9 @@ class AgenteConstrutorHTML:
 
         # Pacote FONT_OF_TRUTH estático no diretório de publicação do GitHub Pages
         shutil.copy2(bundle_path, data_dir / "font_of_truth_bundle.json")
+        full_schools_path = self.root / "agentes" / "artefatos" / "escolas_trajetorias_50960.json"
+        if full_schools_path.exists():
+            shutil.copy2(full_schools_path, data_dir / "escolas_trajetorias_50960.json")
 
         # Empacota Leaflet + Camadas QGIS + Bootstrapper via esbuild
         node_dir = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "nodejs"
