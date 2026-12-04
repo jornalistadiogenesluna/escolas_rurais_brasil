@@ -1,7 +1,7 @@
 {
   "agent": "AgenteEspecialistaGIS",
   "version": "1.0.0",
-  "processed_at": "2026-12-04T02:53:53",
+  "processed_at": "2026-12-04T07:49:54",
   "crs": "EPSG:4326 (WGS84)",
   "brasil_bbox": [
     -73.99,

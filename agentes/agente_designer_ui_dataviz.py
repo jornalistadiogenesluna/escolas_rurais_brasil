@@ -3208,6 +3208,7 @@ footer.site-footer {
     const period = sel ? sel.value : "saldo_2016_2025";
     const absKey = `var_${period}`;
     const pctKey = `var_pct_${period}`;
+    const [yIni, yFim] = period === "saldo_2016_2025" ? ["2016", "2025"] : period.split("_");
 
     const rows = VIEWS.vw_qtd_escolas_sem_acumulado_ano || [];
     const br = rows.find(r => r.SG_UF === "BRASIL");
@@ -3217,52 +3218,74 @@ footer.site-footer {
       .map(r => ({
         uf: r.SG_UF,
         nome: r.NO_UF || UF_NAME_BY_SIGLA[r.SG_UF] || r.SG_UF,
+        vIni: r[`total_${yIni}`] || 0,
+        vFim: r[`total_${yFim}`] || 0,
         abs: r[absKey] || 0,
-        pct: r[pctKey]
+        pct: r[pctKey] ?? 0
       }))
-      .sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0));
+      .sort((a, b) => a.pct - b.pct);
 
-    const maxAbsPct = Math.max(10, ...ufs.map(u => Math.abs(u.pct || 0)));
-    const w = 960, barMid = 340, halfW = 240, rowH = 23, topPad = 42, botPad = 16;
-    const h = topPad + ufs.length * rowH + botPad;
+    const maxAbsPct = Math.max(10, ...ufs.map(u => Math.abs(u.pct)));
+    const minUf = ufs[0];
+    const maxUf = ufs[ufs.length - 1];
 
     const cNeg = getCssVar("--c-active");
     const cPos = getCssVar("--c-ext");
     const cMuted = getCssVar("--muted");
     const cInk = getCssVar("--ink");
     const cGrid = getCssVar("--c-grid");
+    const cSubtle = getCssVar("--bg-subtle");
 
-    const brBadge = br
-      ? `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px">
-           <span class="badge badge-scope">Brasil: <strong>${(br[absKey] || 0) >= 0 ? "+" : ""}${fmtInt(br[absKey])}</strong> (${fmtPct(br[pctKey])})</span>
-         </div>`
-      : "";
+    const summaryHtml = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px">
+        ${br ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">Consolidado Brasil (${yIni} → ${yFim})</div>
+          <div style="font-size:18px;font-weight:800;color:${(br[pctKey] ?? 0) <= 0 ? cNeg : cPos};margin-top:2px" class="mono">${fmtPct(br[pctKey])}</div>
+          <div style="font-size:11px;color:${cMuted}" class="num">${(br[absKey] || 0) >= 0 ? "+" : ""}${fmtInt(br[absKey])} escolas (${fmtInt(br[`total_${yIni}`])} → ${fmtInt(br[`total_${yFim}`])})</div>
+        </div>` : ""}
+        ${minUf ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">Maior Retração (%)</div>
+          <div style="font-size:18px;font-weight:800;color:${cNeg};margin-top:2px" class="mono">${escHtml(minUf.uf)} · ${fmtPct(minUf.pct)}</div>
+          <div style="font-size:11px;color:${cMuted}" class="num">${fmtInt(minUf.vIni)} → ${fmtInt(minUf.vFim)} (${minUf.abs >= 0 ? "+" : ""}${fmtInt(minUf.abs)})</div>
+        </div>` : ""}
+        ${maxUf ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">Maior Alta / Menor Queda (%)</div>
+          <div style="font-size:18px;font-weight:800;color:${maxUf.pct <= 0 ? cNeg : cPos};margin-top:2px" class="mono">${escHtml(maxUf.uf)} · ${fmtPct(maxUf.pct)}</div>
+          <div style="font-size:11px;color:${cMuted}" class="num">${fmtInt(maxUf.vIni)} → ${fmtInt(maxUf.vFim)} (${maxUf.abs >= 0 ? "+" : ""}${fmtInt(maxUf.abs)})</div>
+        </div>` : ""}
+      </div>`;
+
+    const w = 960, barMid = 430, halfW = 220, rowH = 25, topPad = 36, botPad = 14;
+    const h = topPad + ufs.length * rowH + botPad;
 
     let svgRows = "";
     ufs.forEach((u, i) => {
       const y = topPad + i * rowH;
-      const pctVal = u.pct ?? 0;
-      const barW = Math.min(halfW, (Math.abs(pctVal) / maxAbsPct) * halfW);
-      const xBar = pctVal < 0 ? barMid - barW : barMid;
-      const col = pctVal <= 0 ? cNeg : cPos;
+      const cy = y + rowH / 2;
+      const barW = Math.min(halfW, (Math.abs(u.pct) / maxAbsPct) * halfW);
+      const xEnd = u.pct < 0 ? barMid - barW : barMid + barW;
+      const col = u.pct <= 0 ? cNeg : cPos;
       const absTxt = `${u.abs >= 0 ? "+" : ""}${fmtInt(u.abs)}`;
       const pctTxt = fmtPct(u.pct);
+      const isSel = STATE.uf === u.nome;
 
       svgRows += `
         <g class="uf-var-row" data-uf-nome="${escHtml(u.nome)}" style="cursor:pointer">
-          <rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent"></rect>
-          <text x="12" y="${y + 15}" font-size="11.5" font-weight="700" fill="${cInk}">${escHtml(u.uf)} · ${escHtml(u.nome)}</text>
-          <rect x="${xBar.toFixed(1)}" y="${y + 4}" width="${Math.max(2, barW).toFixed(1)}" height="14" rx="3" fill="${col}" opacity="0.88"></rect>
-          <text x="${barMid + halfW + 18}" y="${y + 15}" font-size="11.5" font-weight="700" class="mono" fill="${col}">${pctTxt}</text>
-          <text x="${barMid + halfW + 115}" y="${y + 15}" font-size="11" class="mono" fill="${cMuted}">(${absTxt} escolas)</text>
+          <rect x="4" y="${y + 1}" width="${w - 8}" height="${rowH - 2}" rx="6" fill="${isSel ? cSubtle : "transparent"}"></rect>
+          <text x="16" y="${cy + 4}" font-size="11.5" font-weight="${isSel ? "800" : "650"}" fill="${cInk}">${escHtml(u.uf)}</text>
+          <text x="46" y="${cy + 4}" font-size="11.5" font-weight="${isSel ? "750" : "500"}" fill="${cMuted}">${escHtml(u.nome)}</text>
+          <line x1="${barMid}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${cy}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity="0.85"></line>
+          <circle cx="${xEnd.toFixed(1)}" cy="${cy}" r="4.5" fill="${col}"></circle>
+          <text x="${barMid + halfW + 24}" y="${cy + 4}" font-size="11.5" font-weight="750" class="mono" fill="${col}">${pctTxt}</text>
+          <text x="${barMid + halfW + 118}" y="${cy + 4}" font-size="11" class="mono" fill="${cMuted}">${absTxt} (${fmtInt(u.vIni)} → ${fmtInt(u.vFim)})</text>
         </g>`;
     });
 
-    box.innerHTML = `${brBadge}<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
-      <line x1="${barMid}" y1="24" x2="${barMid}" y2="${h - 8}" stroke="${cGrid}" stroke-width="1.5"></line>
-      <text x="${barMid}" y="16" font-size="10.5" font-weight="700" text-anchor="middle" fill="${cMuted}">0%</text>
-      <text x="${barMid + halfW + 18}" y="16" font-size="10.5" font-weight="700" fill="${cMuted}">Variação (%)</text>
-      <text x="${barMid + halfW + 115}" y="16" font-size="10.5" font-weight="700" fill="${cMuted}">Saldo Absoluto</text>
+    box.innerHTML = `${summaryHtml}<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+      <line x1="${barMid}" y1="22" x2="${barMid}" y2="${h - 6}" stroke="${cGrid}" stroke-width="1.5" stroke-dasharray="3,3"></line>
+      <text x="${barMid}" y="14" font-size="10.5" font-weight="750" text-anchor="middle" fill="${cMuted}">0%</text>
+      <text x="${barMid + halfW + 24}" y="14" font-size="10.5" font-weight="750" fill="${cMuted}">Variação (%)</text>
+      <text x="${barMid + halfW + 118}" y="14" font-size="10.5" font-weight="750" fill="${cMuted}">Saldo (${yIni} → ${yFim})</text>
       ${svgRows}
     </svg>`;
 
