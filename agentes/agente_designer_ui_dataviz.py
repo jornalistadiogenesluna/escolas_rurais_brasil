@@ -895,16 +895,8 @@ footer.site-footer {
 <header class="topbar">
   <div class="topbar-inner">
     <div>
-      <div class="eyebrow-row">
-        <span class="badge badge-truth"><span class="dot-live"></span>FONT_OF_TRUTH · Somente Leitura</span>
-        <span class="badge">SQLite Views + Dados Filtrados (2016–2025)</span>
-        <span class="badge badge-scope" id="headerScopeBadge">Escopo: Brasil (27 UFs)</span>
-      </div>
+      <div class="eyebrow-row"></div>
       <h1>Atlas Analítico das Escolas Rurais no Brasil (2016–2025)</h1>
-      <p class="topbar-sub">
-        Painel interativo consolidado exclusivamente a partir das views de <code>escolasRuraisFiltradas.db</code>,
-        séries municipais filtradas e trajetórias longitudinais preliminares — arquitetura autônoma sem dependências externas.
-      </p>
     </div>
     <div class="header-actions">
       <button class="btn btn-gis" id="btnOpenJournalisticMap" type="button" title="Abrir Mapa Jornalístico Interativo em 3 Níveis (Brasil → UF → Município)">
@@ -960,20 +952,12 @@ footer.site-footer {
         <button class="btn btn-sm" id="btnResetFilters" type="button">Resetar</button>
       </div>
     </div>
-
-    <div class="scope-chip-row">
-      <div id="activeScopePills"></div>
-      <span id="truthNoteInline" class="num"></span>
-    </div>
   </div>
 </nav>
 
 <main class="container">
   <!-- Strip de KPIs Executivos com Micro-Sparklines -->
   <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores executivos"></section>
-
-  <!-- Contexto Estrutural Preliminar -->
-  <section class="context-banner" id="structuralContextBar"></section>
 
   <!-- ABA 1: VISÃO EXECUTIVA & MAPA -->
   <section class="tab-panel active" id="tab-visao" role="tabpanel">
@@ -1018,7 +1002,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Linha do Tempo Interativa: Inspeção de Marcos Anuais</h2>
-            <p class="card-sub">Clique em qualquer marco da série para inspecionar o balanço completo e a variação YoY daquele ano</p>
+            <p class="card-sub">Clique em qualquer marco da série para inspecionar o balanço completo</p>
           </div>
           <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
         </div>
@@ -1057,7 +1041,6 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Matrículas vs. Corpo Docente Rural (Eixo Duplo)</h2>
-            <p class="card-sub">Série histórica de QT_MAT_BAS (eixo esquerdo) e QT_DOC_BAS (eixo direito)</p>
           </div>
         </div>
         <div class="chart-box" id="chartMatDocDual"></div>
@@ -1148,7 +1131,6 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Consolidado Decenal das 27 Unidades da Federação (2016–2025)</h2>
-            <p class="card-sub">Integração literal de <code>totais_por_uf.csv</code>, <code>vw_qtd_escolas_sem_acumulado_ano</code> e <code>vw_variacao_entre_anos_por_uf</code>. Clique em uma linha para filtrar.</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -1179,17 +1161,7 @@ footer.site-footer {
     <div class="kpi-grid" id="trajKpiGrid"></div>
 
     <div class="grid-12">
-      <article class="card col-7">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Fluxo Longitudinal das Escolas Rurais Inativas (2016–2025)</h2>
-            <p class="card-sub">Mapeamento completo das escolas únicas por código INEP (<code>CO_ENTIDADE</code>): origem na coorte e destino final observado</p>
-          </div>
-        </div>
-        <div class="chart-box" id="chartLongitudinalFlow"></div>
-      </article>
-
-      <article class="card col-5">
+      <article class="card col-12">
         <div class="card-head">
           <div>
             <h2 class="card-title">Duração Contínua da Paralisação em 2025 &amp; Reincidência</h2>
@@ -1225,7 +1197,6 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Todas as 50.960 Escolas Únicas)</h2>
-            <p class="card-sub">Histórico nominal ano a ano extraído diretamente de <code>bancoDados/escolasRuraisFiltradas.db</code> (2016–2025)</p>
           </div>
         </div>
         <div class="table-toolbar">
@@ -1276,7 +1247,6 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Granularidade Municipal Completa (4.124 Municípios com Inativas Rurais)</h2>
-            <p class="card-sub">Fonte direta: <code>dadosFiltrados/municipios_trajetorias_rurais_brasil.csv</code> — sincronizado com o filtro global de Região/UF</p>
           </div>
           <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Exportar Municípios Filtrados (CSV)</button>
         </div>
@@ -1327,7 +1297,6 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Série Analítica das Views SQLite (Recorte Selecionado)</h2>
-            <p class="card-sub">Registros literais de <code>resumo_anual_mat_doc_esc.csv</code> (Brasil) e <code>vw_analise_geral_ano_uf</code> (UFs)</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -1358,7 +1327,6 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Estoque Anual, Novas Escolas Únicas (Sem Dupla Contagem) &amp; Acumulados</h2>
-            <p class="card-sub">Fonte direta: <code>vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados</code> (Brasil) e <code>vw_comAcumuladoRegional</code> (UF / Região)</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -1378,24 +1346,13 @@ footer.site-footer {
           </table>
         </div>
       </article>
-
-      <article class="card col-12">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Manifesto de Rastreabilidade &amp; Governança (FONT_OF_TRUTH)</h2>
-            <p class="card-sub">Todas as fontes originais permanecem intactas (READ_ONLY), sem revisões, sem novas análises e sem requisições web externas</p>
-          </div>
-        </div>
-        <div class="manifesto-grid" id="manifestoGrid"></div>
-      </article>
     </div>
   </section>
   <!-- __GIS_PANEL_SLOT__ -->
 </main>
 
 <footer class="site-footer">
-  <span>FONT_OF_TRUTH: <code>bancoDados/escolasRuraisFiltradas.db</code> (5 views) · <code>dadosFiltrados/</code> · <code>resultados/</code></span>
-  <span>Arquitetura Multi-Agente Standalone · Zero Fontes da Web · Dados Imutáveis</span>
+  <span>Atlas Analítico das Escolas Rurais no Brasil (2016–2025)</span>
 </footer>
 
 <div class="hud-tooltip" id="hudTooltip" role="status" aria-live="polite"></div>
@@ -1667,6 +1624,7 @@ footer.site-footer {
   }
 
   function renderContextBanner() {
+    if (!document.getElementById("structuralContextBar")) return;
     const diag = PRELIM.diagnostico_estrutural || {};
     const traj = PRELIM.longitudinal_inativas.traj_counts;
     const retTotal = (traj["Reativada temporariamente (hiato) e reinativada"] || 0) + (traj["Deixou de constar após Paralisada (provável reativação)"] || 0);
@@ -1693,6 +1651,7 @@ footer.site-footer {
   }
 
   function renderScopePills() {
+    if (!document.getElementById("activeScopePills")) return;
     const pills = [];
     pills.push(`<span class="active-pill">Escopo KPIs: ${escHtml(getScopeLabel())}</span>`);
     if (STATE.munVm) {
@@ -2299,7 +2258,7 @@ footer.site-footer {
         priv: r.escolas_rurais_privadas,
         fed: r.escolas_rurais_federais
       }));
-      subEl.textContent = `Todas as escolas rurais de ${getScopeLabel()} por dependência administrativa (vw_analise_geral_ano_uf)`;
+      subEl.textContent = `Distribuição anual por dependência administrativa (${getScopeLabel()})`;
     }
 
     const keys = [
@@ -2765,7 +2724,7 @@ footer.site-footer {
     `).join("");
 
     // 1. Diagrama de Fluxo Longitudinal SVG (Origem -> Coorte Única -> 6 Desfechos)
-    const flowEl = document.getElementById("chartLongitudinalFlow");
+    const flowEl = document.getElementById("chartLongitudinalFlow") || { innerHTML: "" };
     const w = 720, h = 320;
     const total = s.unicasMun || 1;
     const xL = 18, wL = 132, xM = 285, wM = 110, xR = 500, wR = 200;
@@ -3153,6 +3112,7 @@ footer.site-footer {
   }
 
   function renderManifesto() {
+    if (!document.getElementById("manifestoGrid")) return;
     const items = FOT.metadata.manifesto || [];
     document.getElementById("manifestoGrid").innerHTML = items.map(m => `
       <div class="manifesto-item">

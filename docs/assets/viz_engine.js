@@ -264,6 +264,7 @@ window.__mountDashboardEngine = function() {
   }
 
   function renderContextBanner() {
+    if (!document.getElementById("structuralContextBar")) return;
     const diag = PRELIM.diagnostico_estrutural || {};
     const traj = PRELIM.longitudinal_inativas.traj_counts;
     const retTotal = (traj["Reativada temporariamente (hiato) e reinativada"] || 0) + (traj["Deixou de constar após Paralisada (provável reativação)"] || 0);
@@ -290,6 +291,7 @@ window.__mountDashboardEngine = function() {
   }
 
   function renderScopePills() {
+    if (!document.getElementById("activeScopePills")) return;
     const pills = [];
     pills.push(`<span class="active-pill">Escopo KPIs: ${escHtml(getScopeLabel())}</span>`);
     if (STATE.munVm) {
@@ -896,7 +898,7 @@ window.__mountDashboardEngine = function() {
         priv: r.escolas_rurais_privadas,
         fed: r.escolas_rurais_federais
       }));
-      subEl.textContent = `Todas as escolas rurais de ${getScopeLabel()} por dependência administrativa (vw_analise_geral_ano_uf)`;
+      subEl.textContent = `Distribuição anual por dependência administrativa (${getScopeLabel()})`;
     }
 
     const keys = [
@@ -1362,7 +1364,7 @@ window.__mountDashboardEngine = function() {
     `).join("");
 
     // 1. Diagrama de Fluxo Longitudinal SVG (Origem -> Coorte Única -> 6 Desfechos)
-    const flowEl = document.getElementById("chartLongitudinalFlow");
+    const flowEl = document.getElementById("chartLongitudinalFlow") || { innerHTML: "" };
     const w = 720, h = 320;
     const total = s.unicasMun || 1;
     const xL = 18, wL = 132, xM = 285, wM = 110, xR = 500, wR = 200;
@@ -1750,6 +1752,7 @@ window.__mountDashboardEngine = function() {
   }
 
   function renderManifesto() {
+    if (!document.getElementById("manifestoGrid")) return;
     const items = FOT.metadata.manifesto || [];
     document.getElementById("manifestoGrid").innerHTML = items.map(m => `
       <div class="manifesto-item">

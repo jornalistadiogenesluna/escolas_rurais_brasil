@@ -128,7 +128,6 @@ async function bootstrapGitHubWebApp() {
   if (cached && cached.bundle) {
     window.__FONT_OF_TRUTH__ = cached.bundle;
     mountOnce(overlay);
-    updateGitHubHeaderBadge("⚡ CACHE LOCAL VERIFICADO · GitHub Web App");
   }
 
   // 2. Carregamento do pacote estático local ./data/font_of_truth_bundle.json (mesma origem GitHub Pages)
@@ -147,7 +146,6 @@ async function bootstrapGitHubWebApp() {
       await idbSet("bundle_latest", { sha256, bundle: freshBundle });
       mountOnce(overlay);
     }
-    updateGitHubHeaderBadge("📦 GITHUB WEB APP · Zero Fontes Externas");
   } catch (err) {
     if (!window.__dashboardMounted) {
       setBootStatus(
