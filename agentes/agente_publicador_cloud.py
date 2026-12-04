@@ -133,6 +133,7 @@ class AgentePublicadorCloud:
             },
             "views_nacionais": {
                 "views": {
+                    "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados": bundle["views"]["vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados"],
                     "vw_qt_escolas_rurais_uf_ano": bundle["views"]["vw_qt_escolas_rurais_uf_ano"],
                     "vw_qtd_escolas_sem_acumulado_ano": bundle["views"]["vw_qtd_escolas_sem_acumulado_ano"],
                     "vw_qtd_tudo_por_ano": bundle["views"]["vw_qtd_tudo_por_ano"],
@@ -146,6 +147,7 @@ class AgentePublicadorCloud:
             },
             "views_uf": {
                 "vw_analise_geral_ano_uf": bundle["views"]["vw_analise_geral_ano_uf"],
+                "vw_comAcumuladoRegional": bundle["views"]["vw_comAcumuladoRegional"],
             },
             "preliminares": bundle["resultados_preliminares"],
         }

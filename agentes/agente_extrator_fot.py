@@ -175,7 +175,9 @@ class AgenteExtratorFontOfTruth:
         cur = conn.cursor()
 
         views_esperadas = [
+            "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados",
             "vw_analise_geral_ano_uf",
+            "vw_comAcumuladoRegional",
             "vw_qt_escolas_rurais_uf_ano",
             "vw_qtd_escolas_sem_acumulado_ano",
             "vw_qtd_tudo_por_ano",
@@ -535,7 +537,9 @@ class AgenteExtratorFontOfTruth:
                 "manifesto": fontes_manifesto,
             },
             "views": {
+                "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados": views["vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados"],
                 "vw_analise_geral_ano_uf": analise_uf_ano,
+                "vw_comAcumuladoRegional": _enriquecer_uf_sigla(views["vw_comAcumuladoRegional"]),
                 "vw_qt_escolas_rurais_uf_ano": _enriquecer_uf_sigla(views["vw_qt_escolas_rurais_uf_ano"]),
                 "vw_qtd_escolas_sem_acumulado_ano": _enriquecer_uf_sigla(views["vw_qtd_escolas_sem_acumulado_ano"]),
                 "vw_qtd_tudo_por_ano": views["vw_qtd_tudo_por_ano"],

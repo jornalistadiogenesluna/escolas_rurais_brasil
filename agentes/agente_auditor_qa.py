@@ -153,7 +153,7 @@ class AgenteAuditorFidelidadeQA:
             "details": {"html_bytes": html_path.stat().st_size},
         })
 
-        # 4. Paridade com todas as 5 views de escolasRuraisFiltradas.db (READ_ONLY)
+        # 4. Paridade com todas as 7 views de escolasRuraisFiltradas.db (READ_ONLY)
         db_path = self.root / "bancoDados" / "escolasRuraisFiltradas.db"
         uri = f"file:{db_path.as_posix()}?mode=ro&immutable=1"
         conn = sqlite3.connect(uri, uri=True)
@@ -162,7 +162,9 @@ class AgenteAuditorFidelidadeQA:
         view_counts_db = {
             v: cur.execute(f'SELECT COUNT(*) FROM "{v}"').fetchone()[0]
             for v in [
+                "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados",
                 "vw_analise_geral_ano_uf",
+                "vw_comAcumuladoRegional",
                 "vw_qt_escolas_rurais_uf_ano",
                 "vw_qtd_escolas_sem_acumulado_ano",
                 "vw_qtd_tudo_por_ano",

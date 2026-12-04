@@ -1350,6 +1350,31 @@ footer.site-footer {
       <article class="card col-12">
         <div class="card-head">
           <div>
+            <h2 class="card-title">Estoque Anual, Novas Escolas Únicas (Sem Dupla Contagem) &amp; Acumulados</h2>
+            <p class="card-sub">Fonte direta: <code>vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados</code> (Brasil) e <code>vw_comAcumuladoRegional</code> (UF / Região)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Ativas no Ano</th>
+                <th>Inativas no Ano</th>
+                <th>Novas Únicas Ativas</th>
+                <th>Novas Únicas Inativas</th>
+                <th>Acum. Únicas Ativas</th>
+                <th>Acum. Únicas Inativas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUnicasAcumulados"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
             <h2 class="card-title">Manifesto de Rastreabilidade &amp; Governança (FONT_OF_TRUTH)</h2>
             <p class="card-sub">Todas as fontes originais permanecem intactas (READ_ONLY), sem revisões, sem novas análises e sem requisições web externas</p>
           </div>
@@ -3141,6 +3166,67 @@ footer.site-footer {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function renderUnicasAcumuladosTable() {
+    const tbody = document.getElementById("tbodyUnicasAcumulados");
+    if (!tbody) return;
+    let rows = [];
+    if (STATE.uf === "BRASIL" && STATE.regiao === "TODAS") {
+      rows = (VIEWS.vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados || [])
+        .filter(r => r.ano >= STATE.anoIni && r.ano <= STATE.anoFim)
+        .map(r => ({
+          ano: r.ano,
+          ativas_no_ano: r.ativas_no_ano,
+          inativas_no_ano: r.inativas_no_ano,
+          novas_unicas_ativas: r.novas_unicas_ativas,
+          novas_unicas_inativas: r.novas_unicas_inativas,
+          acum_unicas_ativas: r.acum_unicas_ativas,
+          acum_unicas_inativas: r.acum_unicas_inativas
+        }));
+    } else {
+      const targetUfSigla = STATE.uf !== "BRASIL" ? UF_SIGLA_BY_NAME[STATE.uf] : null;
+      const raw = (VIEWS.vw_comAcumuladoRegional || []).filter(r => {
+        if (r.ano < STATE.anoIni || r.ano > STATE.anoFim) return false;
+        if (targetUfSigla) return r.SG_UF === targetUfSigla;
+        if (STATE.regiao !== "TODAS") return r.regiao === STATE.regiao;
+        return true;
+      });
+      const byYear = {};
+      raw.forEach(r => {
+        if (!byYear[r.ano]) {
+          byYear[r.ano] = {
+            ano: r.ano,
+            ativas_no_ano: 0,
+            inativas_no_ano: 0,
+            novas_unicas_ativas: 0,
+            novas_unicas_inativas: 0,
+            acum_unicas_ativas: 0,
+            acum_unicas_inativas: 0
+          };
+        }
+        const a = byYear[r.ano];
+        a.ativas_no_ano += r.ativas_no_ano || 0;
+        a.inativas_no_ano += r.inativas_no_ano || 0;
+        a.novas_unicas_ativas += r.novas_unicas_ativas || 0;
+        a.novas_unicas_inativas += r.novas_unicas_inativas || 0;
+        a.acum_unicas_ativas += r.acum_unicas_ativas_uf || 0;
+        a.acum_unicas_inativas += r.acum_unicas_inativas_uf || 0;
+      });
+      rows = Object.values(byYear).sort((a, b) => a.ano - b.ano);
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td class="mono" style="font-weight:700">${r.ano}</td>
+        <td class="num" style="color:var(--c-active);font-weight:650">${fmtInt(r.ativas_no_ano)}</td>
+        <td class="num" style="color:var(--c-par);font-weight:650">${fmtInt(r.inativas_no_ano)}</td>
+        <td class="num">${fmtInt(r.novas_unicas_ativas)}</td>
+        <td class="num">${fmtInt(r.novas_unicas_inativas)}</td>
+        <td class="num" style="font-weight:700">${fmtInt(r.acum_unicas_ativas)}</td>
+        <td class="num" style="font-weight:700">${fmtInt(r.acum_unicas_inativas)}</td>
+      </tr>
+    `).join("");
+  }
+
   function updateAll() {
     const data = getAnnualSeriesFiltered();
     renderScopePills();
@@ -3166,6 +3252,7 @@ footer.site-footer {
     } else if (STATE.tab === "municipios") {
       renderMunicipiosTable();
       renderRawAnnualTable(data);
+      renderUnicasAcumuladosTable();
       renderManifesto();
     } else if (STATE.tab === "mapagis") {
       if (typeof window.__onActivateGisTab === "function") {

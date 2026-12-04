@@ -1,7 +1,7 @@
 {
   "agent": "AgenteAuditorFidelidadeQA",
   "version": "2.0.0",
-  "audited_at": "2026-12-03T02:43:56",
+  "audited_at": "2026-12-04T00:49:44",
   "html_target": "dashboard_escolas_rurais_studio.html",
   "all_passed": true,
   "checks": [
@@ -35,7 +35,7 @@
       "check": "embedded_payload_parseable",
       "passed": true,
       "details": {
-        "html_bytes": 806942
+        "html_bytes": 872967
       }
     },
     {
@@ -43,14 +43,18 @@
       "passed": true,
       "details": {
         "view_counts_db": {
+          "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados": 10,
           "vw_analise_geral_ano_uf": 271,
+          "vw_comAcumuladoRegional": 270,
           "vw_qt_escolas_rurais_uf_ano": 28,
           "vw_qtd_escolas_sem_acumulado_ano": 28,
           "vw_qtd_tudo_por_ano": 10,
           "vw_variacao_entre_anos_por_uf": 27
         },
         "view_counts_html": {
+          "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados": 10,
           "vw_analise_geral_ano_uf": 271,
+          "vw_comAcumuladoRegional": 270,
           "vw_qt_escolas_rurais_uf_ano": 28,
           "vw_qtd_escolas_sem_acumulado_ano": 28,
           "vw_qtd_tudo_por_ano": 10,
@@ -97,7 +101,7 @@
       "passed": true,
       "details": {
         "qgis_version": "3.44.15-Solothurn",
-        "qgz_bytes": 12995,
+        "qgz_bytes": 12990,
         "uf_shards_count": 27,
         "municipios_ibge_polygons_total": 5570,
         "municipios_fot_matched": 4122

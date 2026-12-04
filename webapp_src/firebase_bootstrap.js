@@ -169,7 +169,10 @@ async function fetchFromFirestoreEnterprise(db, preloadedCache) {
     metadata: metaPayload.metadata,
     mapa_svg_brasil: metaPayload.mapa_svg_brasil,
     views: {
+      vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados:
+        nac.views.vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados || [],
       vw_analise_geral_ano_uf: ufViews.vw_analise_geral_ano_uf,
+      vw_comAcumuladoRegional: ufViews.vw_comAcumuladoRegional || [],
       vw_qt_escolas_rurais_uf_ano: nac.views.vw_qt_escolas_rurais_uf_ano,
       vw_qtd_escolas_sem_acumulado_ano: nac.views.vw_qtd_escolas_sem_acumulado_ano,
       vw_qtd_tudo_por_ano: nac.views.vw_qtd_tudo_por_ano,
