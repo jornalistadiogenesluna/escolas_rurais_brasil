@@ -331,9 +331,9 @@ class AgenteAuditorFidelidadeQA:
 
         base_url = html_path.resolve().as_uri()
 
-        # Aba 1 (padrão — deve iniciar em data-theme="dark" com botão de modo claro/escuro!)
+        # Aba 1 (padrão — deve iniciar em data-theme="light" com botão de modo claro/escuro!)
         rc1, dom1 = self._dump_dom(browser, base_url)
-        starts_in_dark = 'data-theme="dark"' in dom1
+        starts_in_dark = 'data-theme="light"' in dom1
         has_theme_toggle = 'id="btnThemeToggle"' in dom1
         has_kpis = "69.975" in dom1 and "50.763" in dom1 and "19.212" in dom1
         has_svg_map = 'class="uf-shape' in dom1 and 'data-uf="BA"' in dom1 and 'data-uf="DF"' in dom1

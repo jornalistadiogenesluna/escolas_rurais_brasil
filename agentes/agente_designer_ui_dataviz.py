@@ -28,7 +28,7 @@ from typing import Any
 class DesignTokens:
     agent_id: str = "AgenteDesignerInterfaceVisualizacao"
     version: str = "2.1.0"
-    theme_default: str = "dark"
+    theme_default: str = "light"
     palette: dict[str, str] = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
@@ -902,8 +902,8 @@ footer.site-footer {
       <button class="btn btn-gis" id="btnOpenJournalisticMap" type="button" title="Abrir Mapa Jornalístico Interativo em 3 Níveis (Brasil → UF → Município)">
         🗺️ Mapa Interativo (3 Níveis)
       </button>
-      <button class="btn" id="btnThemeToggle" type="button" title="Alternar entre Tema Escuro (padrão) e Tema Claro Editorial">
-        <span id="themeIcon">◐</span> <span id="themeLabel">Tema Claro</span>
+      <button class="btn" id="btnThemeToggle" type="button" title="Alternar entre Tema Claro (padrão) e Tema Escuro">
+        <span id="themeIcon">◐</span> <span id="themeLabel">Tema Escuro</span>
       </button>
       <button class="btn" id="btnPrint" type="button" title="Imprimir ou salvar relatório em PDF">Imprimir / PDF</button>
       <button class="btn btn-primary" id="btnExportScopeCsv" type="button">Exportar Recorte (CSV)</button>
@@ -1419,7 +1419,7 @@ footer.site-footer {
     munPage: 1,
     munPerPage: 50,
     munVm: null,
-    theme: "dark"
+    theme: "light"
   };
 
   // Helpers de formatação pt-BR

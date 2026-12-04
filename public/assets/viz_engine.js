@@ -38,7 +38,7 @@ window.__mountDashboardEngine = function() {
     munPage: 1,
     munPerPage: 50,
     munVm: null,
-    theme: "dark"
+    theme: "light"
   };
 
   // Helpers de formatação pt-BR
