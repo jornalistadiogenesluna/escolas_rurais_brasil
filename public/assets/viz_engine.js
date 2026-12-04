@@ -1820,6 +1820,81 @@ window.__mountDashboardEngine = function() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function renderVarSemAcumInfographic() {
+    const box = document.getElementById("chartVarSemAcumUF");
+    if (!box) return;
+    const sel = document.getElementById("selVarSemAcumPeriodo");
+    const period = sel ? sel.value : "saldo_2016_2025";
+    const absKey = `var_${period}`;
+    const pctKey = `var_pct_${period}`;
+
+    const rows = VIEWS.vw_qtd_escolas_sem_acumulado_ano || [];
+    const br = rows.find(r => r.SG_UF === "BRASIL");
+    const activeSiglas = getActiveSiglaSet();
+    const ufs = rows
+      .filter(r => r.SG_UF && r.SG_UF !== "BRASIL" && (!activeSiglas || activeSiglas.has(r.SG_UF)))
+      .map(r => ({
+        uf: r.SG_UF,
+        nome: r.NO_UF || UF_NAME_BY_SIGLA[r.SG_UF] || r.SG_UF,
+        abs: r[absKey] || 0,
+        pct: r[pctKey]
+      }))
+      .sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0));
+
+    const maxAbsPct = Math.max(10, ...ufs.map(u => Math.abs(u.pct || 0)));
+    const w = 960, barMid = 340, halfW = 240, rowH = 23, topPad = 42, botPad = 16;
+    const h = topPad + ufs.length * rowH + botPad;
+
+    const cNeg = getCssVar("--c-active");
+    const cPos = getCssVar("--c-ext");
+    const cMuted = getCssVar("--muted");
+    const cInk = getCssVar("--ink");
+    const cGrid = getCssVar("--c-grid");
+
+    const brBadge = br
+      ? `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px">
+           <span class="badge badge-scope">Brasil: <strong>${(br[absKey] || 0) >= 0 ? "+" : ""}${fmtInt(br[absKey])}</strong> (${fmtPct(br[pctKey])})</span>
+         </div>`
+      : "";
+
+    let svgRows = "";
+    ufs.forEach((u, i) => {
+      const y = topPad + i * rowH;
+      const pctVal = u.pct ?? 0;
+      const barW = Math.min(halfW, (Math.abs(pctVal) / maxAbsPct) * halfW);
+      const xBar = pctVal < 0 ? barMid - barW : barMid;
+      const col = pctVal <= 0 ? cNeg : cPos;
+      const absTxt = `${u.abs >= 0 ? "+" : ""}${fmtInt(u.abs)}`;
+      const pctTxt = fmtPct(u.pct);
+
+      svgRows += `
+        <g class="uf-var-row" data-uf-nome="${escHtml(u.nome)}" style="cursor:pointer">
+          <rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent"></rect>
+          <text x="12" y="${y + 15}" font-size="11.5" font-weight="700" fill="${cInk}">${escHtml(u.uf)} · ${escHtml(u.nome)}</text>
+          <rect x="${xBar.toFixed(1)}" y="${y + 4}" width="${Math.max(2, barW).toFixed(1)}" height="14" rx="3" fill="${col}" opacity="0.88"></rect>
+          <text x="${barMid + halfW + 18}" y="${y + 15}" font-size="11.5" font-weight="700" class="mono" fill="${col}">${pctTxt}</text>
+          <text x="${barMid + halfW + 115}" y="${y + 15}" font-size="11" class="mono" fill="${cMuted}">(${absTxt} escolas)</text>
+        </g>`;
+    });
+
+    box.innerHTML = `${brBadge}<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
+      <line x1="${barMid}" y1="24" x2="${barMid}" y2="${h - 8}" stroke="${cGrid}" stroke-width="1.5"></line>
+      <text x="${barMid}" y="16" font-size="10.5" font-weight="700" text-anchor="middle" fill="${cMuted}">0%</text>
+      <text x="${barMid + halfW + 18}" y="16" font-size="10.5" font-weight="700" fill="${cMuted}">Variação (%)</text>
+      <text x="${barMid + halfW + 115}" y="16" font-size="10.5" font-weight="700" fill="${cMuted}">Saldo Absoluto</text>
+      ${svgRows}
+    </svg>`;
+
+    box.querySelectorAll(".uf-var-row").forEach(el => {
+      el.addEventListener("click", () => {
+        const nome = el.getAttribute("data-uf-nome");
+        if (nome && window.__DASHBOARD_API__) {
+          window.__DASHBOARD_API__.setScopeUF(STATE.uf === nome ? "BRASIL" : nome, null);
+        }
+      });
+    });
+  }
+
   function renderUnicasAcumuladosTable() {
     const tbody = document.getElementById("tbodyUnicasAcumulados");
     if (!tbody) return;
@@ -1900,6 +1975,7 @@ window.__mountDashboardEngine = function() {
       renderDumbbellUF();
       renderRegionalStackChart();
       renderHeatmapUF();
+      renderVarSemAcumInfographic();
       renderUFTable();
     } else if (STATE.tab === "trajetorias") {
       renderTrajetoriasTab();
@@ -2015,6 +2091,8 @@ window.__mountDashboardEngine = function() {
       STATE.dumbbellSort = e.target.value;
       renderDumbbellUF();
     });
+    const selVarSemAcum = document.getElementById("selVarSemAcumPeriodo");
+    if (selVarSemAcum) selVarSemAcum.addEventListener("change", renderVarSemAcumInfographic);
     document.querySelectorAll("#segRegionMetric .seg-btn").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("#segRegionMetric .seg-btn").forEach(x => x.classList.remove("active"));
       b.classList.add("active");

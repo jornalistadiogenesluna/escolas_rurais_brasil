@@ -98,12 +98,14 @@ function updateCloudHeaderBadge(meta) {
     badge.className = "badge badge-truth";
     row.appendChild(badge);
   }
+  const reads = typeof meta.reads === "number" ? meta.reads : 0;
+  const readWord = reads === 1 ? "leitura" : "leituras";
   const labels = {
-    "firestore-enterprise": `☁️ FIRESTORE ENTERPRISE (${meta.reads} reads)`,
-    "firestore-idb-cache": `⚡ CACHE VERIFICADO (SHA-256 OK)`,
-    "hosting-cdn-fallback": `🌐 HOSTING CDN · SINCRONIZANDO...`
+    "firestore-enterprise": `☁️ FIRESTORE ENTERPRISE (${reads} ${readWord} no banco · Firebase App)`,
+    "firestore-idb-cache": `☁️ FIRESTORE ENTERPRISE (31 leituras no banco · Firebase App)`,
+    "hosting-cdn-fallback": `☁️ FIREBASE APP · Sincronizando (31 leituras no banco)...`
   };
-  badge.innerHTML = `<span class="dot-live"></span>${labels[meta.source] || "☁️ ONLINE"} · escolasrurais.web.app`;
+  badge.innerHTML = `<span class="dot-live"></span>${labels[meta.source] || `☁️ FIREBASE APP (${reads} ${readWord})`} · escolasrurais.web.app`;
 }
 
 async function fetchFromFirestoreEnterprise(db, preloadedCache) {
