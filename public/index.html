@@ -19,17 +19,20 @@
   <div class="topbar-inner">
     <div>
       <div class="eyebrow-row"></div>
-      <h1>Atlas Analítico das Escolas Rurais no Brasil (2016–2025)</h1>
+      <h1>Escolas do Campo no Brasil: Fechamento e Permanência (2016–2025)</h1>
+      <p class="topbar-sub" style="margin-top:4px;color:var(--muted);font-size:13.5px;max-width:860px">
+        Plataforma interativa de consulta pública sobre escolas rurais em atividade, paralisadas e extintas nos 27 estados e municípios brasileiros (Censo Escolar 2016–2025).
+      </p>
     </div>
     <div class="header-actions">
-      <button class="btn btn-gis" id="btnOpenJournalisticMap" type="button" title="Abrir Mapa Jornalístico Interativo em 3 Níveis (Brasil → UF → Município)">
-        🗺️ Mapa Interativo (3 Níveis)
+      <button class="btn btn-gis" id="btnOpenJournalisticMap" type="button" title="Abrir Mapa Territorial em 3 Níveis (Brasil → Estado → Município)">
+        🗺️ Mapa por Município (3 Níveis)
       </button>
       <button class="btn" id="btnThemeToggle" type="button" title="Alternar entre Tema Claro (padrão) e Tema Escuro">
         <span id="themeIcon">◐</span> <span id="themeLabel">Tema Escuro</span>
       </button>
       <button class="btn" id="btnPrint" type="button" title="Imprimir ou salvar relatório em PDF">Imprimir / PDF</button>
-      <button class="btn btn-primary" id="btnExportScopeCsv" type="button">Exportar Recorte (CSV)</button>
+      <button class="btn btn-primary" id="btnExportScopeCsv" type="button">Baixar Dados (CSV)</button>
     </div>
   </div>
 </header>
@@ -38,12 +41,10 @@
   <div class="ribbon-inner">
     <div class="ribbon-top">
       <div class="tabs-nav" role="tablist">
-        <button class="tab-btn active" data-tab="visao" role="tab" aria-selected="true">1. Visão Executiva &amp; Mapa</button>
-        <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false">2. Dinâmica &amp; Dependência</button>
-        <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false">3. Panorama Estadual <span class="tab-count">27 UFs</span></button>
-        <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false">4. Trajetórias &amp; Retorno <span class="tab-count">50.960</span></button>
-        <button class="tab-btn" data-tab="municipios" role="tab" aria-selected="false">5. Municípios <span class="tab-count">4.124</span> &amp; Views</button>
-        <button class="tab-btn" data-tab="mapagis" role="tab" aria-selected="false">6. Mapa Jornalístico <span class="tab-count">3 Níveis</span></button>
+        <button class="tab-btn active" data-tab="visao" role="tab" aria-selected="true">1. Panorama &amp; Evolução</button>
+        <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false">2. Comparar Estados <span class="tab-count">27 UFs</span></button>
+        <button class="tab-btn" data-tab="consulta" role="tab" aria-selected="false">3. Consulta Pública <span class="tab-count">Escolas &amp; Municípios</span></button>
+        <button class="tab-btn" data-tab="mapagis" role="tab" aria-selected="false">4. Mapa Territorial <span class="tab-count">3 Níveis</span></button>
       </div>
 
       <div class="filters-bar">
@@ -59,7 +60,7 @@
           </select>
         </div>
         <div class="filter-field">
-          <label for="fUF">UF</label>
+          <label for="fUF">Estado (UF)</label>
           <select id="fUF">
             <option value="BRASIL">Brasil (Consolidado Nacional)</option>
           </select>
@@ -72,24 +73,43 @@
           <label for="fAnoFim">Até</label>
           <select id="fAnoFim"></select>
         </div>
-        <button class="btn btn-sm" id="btnResetFilters" type="button">Resetar</button>
+        <button class="btn btn-sm" id="btnResetFilters" type="button">Limpar Filtros</button>
       </div>
     </div>
   </div>
 </nav>
 
 <main class="container">
-  <!-- Strip de KPIs Executivos com Micro-Sparklines -->
-  <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores executivos"></section>
+  <!-- Strip de KPIs Executivos Focados na Pauta: Início vs Atual, Permanência e Fechamento -->
+  <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores principais"></section>
 
-  <!-- ABA 1: VISÃO EXECUTIVA & MAPA -->
+  <!-- ABA 1: PANORAMA & EVOLUÇÃO (BRASIL OU ESTADO SELECIONADO) -->
   <section class="tab-panel active" id="tab-visao" role="tabpanel">
     <div class="grid-12">
+      <article class="card col-5">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Mapa de Consulta Rápida por Estado</h2>
+            <p class="card-sub">Clique em qualquer estado (ex.: Piauí, Bahia, Minas Gerais) para filtrar todos os dados</p>
+          </div>
+          <select id="mapMetricSelect" aria-label="Métrica do mapa">
+            <option value="inativas_fim">Fechadas / Inativas (Ano Final)</option>
+            <option value="pct_inat_fim">Taxa de Fechamento / Inatividade (%)</option>
+            <option value="total_fim">Total de Escolas Rurais</option>
+            <option value="unicas_inat">Escolas Únicas Fechadas (2016–2025)</option>
+          </select>
+        </div>
+        <div class="map-wrap">
+          <div class="chart-box" id="chartBrazilMap"></div>
+          <div class="map-legend" id="mapLegend"></div>
+        </div>
+      </article>
+
       <article class="card col-7">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Trajetória Histórica da Rede Rural (<span id="lblSpanMain">2016–2025</span>)</h2>
-            <p class="card-sub">Passe o cursor sobre qualquer ano para leitura simultânea; rótulos diretos destacam o último ano</p>
+            <h2 class="card-title">Evolução Anual: Em Funcionamento vs. Fechadas (<span id="lblSpanMain">2016–2025</span>)</h2>
+            <p class="card-sub">Acompanhe ano a ano a queda de unidades ativas e o estoque de escolas paralisadas e extintas</p>
           </div>
           <div class="seg-group" id="segMainChartMode">
             <button class="seg-btn active" data-mode="status" type="button">Total / Ativas / Inativas</button>
@@ -101,69 +121,23 @@
         <div class="legend-row" id="legendMainSeries"></div>
       </article>
 
-      <article class="card col-5">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Mapa Interativo por UF (27 Estados)</h2>
-            <p class="card-sub">Clique em qualquer estado para filtrar todo o painel instantaneamente</p>
-          </div>
-          <select id="mapMetricSelect" aria-label="Métrica do mapa">
-            <option value="inativas_fim">Inativas no Ano Final</option>
-            <option value="pct_inat_fim">Taxa de Inatividade (%)</option>
-            <option value="total_fim">Total de Escolas Rurais</option>
-            <option value="saldo_inat">Saldo de Inativas (Ini → Fim)</option>
-            <option value="unicas_inat">Únicas Inativas (2016–2025)</option>
-          </select>
-        </div>
-        <div class="map-wrap">
-          <div class="chart-box" id="chartBrazilMap"></div>
-          <div class="map-legend" id="mapLegend"></div>
-        </div>
-      </article>
-
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Linha do Tempo Interativa: Inspeção de Marcos Anuais</h2>
-            <p class="card-sub">Clique em qualquer marco da série para inspecionar o balanço completo</p>
+            <h2 class="card-title">Linha do Tempo Ano a Ano: Situação das Escolas</h2>
+            <p class="card-sub">Clique em um ano para ver quantas escolas estavam funcionando, paralisadas ou extintas</p>
           </div>
           <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
         </div>
         <div class="timeline-rail" id="timelineRail"></div>
         <div class="year-detail-grid" id="yearDetailGrid"></div>
       </article>
-    </div>
-  </section>
-
-  <!-- ABA 2: DINÂMICA & DEPENDÊNCIA -->
-  <section class="tab-panel" id="tab-dinamica" role="tabpanel">
-    <div class="grid-12">
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Variação Percentual Ano a Ano (YoY %)</h2>
-            <p class="card-sub">Oscilação relativa anual de escolas ativas, inativas e matrículas rurais</p>
-          </div>
-        </div>
-        <div class="chart-box" id="chartYoYDiverging"></div>
-        <div class="legend-row" id="legendYoY"></div>
-      </article>
 
       <article class="card col-6">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Composição da Inatividade: Paralisadas vs. Extintas</h2>
-            <p class="card-sub">Código 2 (suspensão temporária) vs. Códigos 3 e 4 (baixa por extinção)</p>
-          </div>
-        </div>
-        <div class="chart-box" id="chartInatComposition"></div>
-        <div class="legend-row" id="legendInatComp"></div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Matrículas vs. Corpo Docente Rural (Eixo Duplo)</h2>
+            <h2 class="card-title">Estudantes Matriculados vs. Docentes no Campo</h2>
+            <p class="card-sub">Evolução das matrículas rurais e do corpo docente no período selecionado</p>
           </div>
         </div>
         <div class="chart-box" id="chartMatDocDual"></div>
@@ -173,8 +147,8 @@
       <article class="card col-6">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Dependência Administrativa (TP_DEPENDENCIA)</h2>
-            <p class="card-sub" id="depSubLabel">Distribuição anual entre Municipal, Estadual, Privada e Federal</p>
+            <h2 class="card-title">Rede de Ensino (Dependência Administrativa)</h2>
+            <p class="card-sub" id="depSubLabel">Participação das redes Municipal, Estadual, Privada e Federal</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <div class="seg-group" id="segDepUniverse">
@@ -190,27 +164,55 @@
         <div class="chart-box" id="chartDependency"></div>
         <div class="legend-row" id="legendDependency"></div>
       </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Fluxo Anual sem Duplicidade por Escola (Novas Paralisadas, Extintas e Razão Aluno/Docente)</h2>
+            <p class="card-sub">Acompanhamento deduplicado por identificador único da escola (<code>CO_ENTIDADE</code>) ano a ano</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Escolas na Base</th>
+                <th>Em Atividade</th>
+                <th>Saldo Ativas (Ano Ant.)</th>
+                <th>Novas Paralisadas no Ano</th>
+                <th>Extintas no Ano</th>
+                <th>Novas Entradas</th>
+                <th>Matrículas</th>
+                <th>Docentes</th>
+                <th>Alunos / Docente</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyUnifiedFlow"></tbody>
+          </table>
+        </div>
+      </article>
     </div>
   </section>
 
-  <!-- ABA 3: PANORAMA ESTADUAL (27 UFs) -->
+  <!-- ABA 2: COMPARAR ESTADOS & REGIÕES (27 UFs) -->
   <section class="tab-panel" id="tab-estados" role="tabpanel">
     <div class="grid-12">
       <article class="card col-7">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Balanço Comparativo por UF (Ano Inicial vs. Ano Final)</h2>
-            <p class="card-sub">Gráfico Dumbbell: círculo vazado = início da janela, círculo sólido = fim da janela (clique na UF para filtrar)</p>
+            <h2 class="card-title">Início vs. Atual por Estado (2016 → 2025)</h2>
+            <p class="card-sub">Círculo vazado = início do período · Círculo sólido = situação atual (clique no estado para filtrar)</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <div class="seg-group" id="segDumbbellMetric">
-              <button class="seg-btn active" data-metric="inativas" type="button">Inativas</button>
+              <button class="seg-btn active" data-metric="ativas" type="button">Em Funcionamento</button>
+              <button class="seg-btn" data-metric="inativas" type="button">Inativas</button>
               <button class="seg-btn" data-metric="total" type="button">Total Rural</button>
-              <button class="seg-btn" data-metric="ativas" type="button">Ativas</button>
             </div>
             <select id="selDumbbellSort" aria-label="Ordenação Dumbbell">
-              <option value="delta_abs">Maior Variação</option>
-              <option value="end_desc">Maior Volume Final</option>
+              <option value="delta_abs">Maior Perda / Variação</option>
+              <option value="end_desc">Maior Volume Atual</option>
               <option value="pct_abs">Maior Variação (%)</option>
             </select>
           </div>
@@ -221,8 +223,8 @@
       <article class="card col-5">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Participação por Grande Região</h2>
-            <p class="card-sub">Distribuição regional consolidada por ano (2016–2025)</p>
+            <h2 class="card-title">Desigualdade entre as Grandes Regiões</h2>
+            <p class="card-sub">Concentração regional de escolas ativas e inativas (2016–2025)</p>
           </div>
           <div class="seg-group" id="segRegionMetric">
             <button class="seg-btn active" data-reg="inativas" type="button">Inativas</button>
@@ -237,23 +239,8 @@
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Matriz de Calor Espácio-Temporal (27 UFs × 10 Anos)</h2>
-            <p class="card-sub">Identificação imediata de choques anuais (ex.: BA 2018→2019) e estoques persistentes (ex.: MG)</p>
-          </div>
-          <div class="seg-group" id="segHeatmapMetric">
-            <button class="seg-btn active" data-hm="inat" type="button">Inativas / Ano</button>
-            <button class="seg-btn" data-hm="yoy_inat" type="button">Variação Anual (Inativas)</button>
-            <button class="seg-btn" data-hm="total" type="button">Total Rural / Ano</button>
-            <button class="seg-btn" data-hm="novas" type="button">1ª Inativação (Únicas)</button>
-          </div>
-        </div>
-        <div class="chart-box" id="chartHeatmapUF"></div>
-      </article>
-
-      <article class="card col-12">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Infográfico: Variação Anual e Percentual entre UFs (1ª Inativação · 2016–2025)</h2>
+            <h2 class="card-title">Variação Percentual e Saldo de Novas Escolas Inativas por Estado</h2>
+            <p class="card-sub">Contagem sem duplicidade (1ª ocorrência por escola única) entre 2016 e 2025</p>
           </div>
           <select id="selVarSemAcumPeriodo" aria-label="Período de variação entre UFs">
             <option value="saldo_2016_2025">Saldo Geral (2016 → 2025)</option>
@@ -274,23 +261,23 @@
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Consolidado Decenal das 27 Unidades da Federação (2016–2025)</h2>
+            <h2 class="card-title">Tabela Comparativa Estado por Estado (2016 vs. 2025 e Escolas Únicas)</h2>
+            <p class="card-sub">Compare quantas escolas funcionavam em 2016, quantas permanecem ativas em 2025 e o total de escolas únicas fechadas</p>
           </div>
         </div>
         <div class="table-wrap">
           <table class="data-table" id="tableUFs">
             <thead>
               <tr>
-                <th class="sortable" data-sort="NO_UF">UF / Região</th>
-                <th class="sortable" data-sort="escolas_unicas_2016_2025">Únicas Rurais</th>
-                <th class="sortable" data-sort="unicas_inativas">Únicas Inativas</th>
-                <th class="sortable" data-sort="registros_ativas">Reg. Ativas</th>
-                <th class="sortable" data-sort="registros_inativas">Reg. Inativas</th>
-                <th class="sortable" data-sort="pct_inat">% Inat.</th>
-                <th class="sortable" data-sort="inat_2016">Inat. 2016</th>
-                <th class="sortable" data-sort="inat_2025">Inat. 2025</th>
-                <th class="sortable" data-sort="saldo_inat">Saldo Inat.</th>
-                <th class="sortable" data-sort="soma_matriculas_periodo">Matrículas (Década)</th>
+                <th class="sortable" data-sort="NO_UF">Estado / Região</th>
+                <th class="sortable" data-sort="ativas_2016">Ativas em 2016</th>
+                <th class="sortable" data-sort="ativas_2025">Ativas em 2025</th>
+                <th class="sortable" data-sort="saldo_ativas">Saldo Ativas (16→25)</th>
+                <th class="sortable" data-sort="par_2025">Paralisadas (2025)</th>
+                <th class="sortable" data-sort="ext_2025">Extintas (2025)</th>
+                <th class="sortable" data-sort="unicas_inativas">Únicas Fechadas (16–25)</th>
+                <th class="sortable" data-sort="mat_2025">Matrículas (2025)</th>
+                <th class="sortable" data-sort="razao_2025">Alunos / Docente</th>
               </tr>
             </thead>
             <tbody id="tbodyUFs"></tbody>
@@ -300,53 +287,22 @@
     </div>
   </section>
 
-  <!-- ABA 4: TRAJETÓRIAS & RETORNO -->
-  <section class="tab-panel" id="tab-trajetorias" role="tabpanel">
+  <!-- ABA 3: CONSULTA PÚBLICA: ESCOLAS, RETORNO & MUNICÍPIOS -->
+  <section class="tab-panel" id="tab-consulta" role="tabpanel">
     <div class="kpi-grid" id="trajKpiGrid"></div>
 
     <div class="grid-12">
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Duração Contínua da Paralisação em 2025 &amp; Reincidência</h2>
-            <p class="card-sub">Distribuição das escolas paralisadas em 2025 por tempo ininterrupto e desfecho das que voltaram a funcionar</p>
-          </div>
-        </div>
-        <div class="chart-box" id="chartDurationBands"></div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Fluxo Anual de Transições na Base de Inativas (Brasil)</h2>
-            <p class="card-sub">Saídas anuais, novas entradas (1ª ocorrência) e retornos após hiato ativo (<code>resultados/dashboard_escolas_rurais_inativas.html</code>)</p>
-          </div>
-        </div>
-        <div class="chart-box" id="chartTransitionsAnnual"></div>
-        <div class="legend-row" id="legendTransitions"></div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Top 12 Estados por Destino Longitudinal das Escolas Únicas</h2>
-            <p class="card-sub">Comparativo de saídas após extinção, permanência paralisada até 2025 e casos de retorno</p>
-          </div>
-        </div>
-        <div class="chart-box" id="chartTrajByUF"></div>
-        <div class="legend-row" id="legendTrajUF"></div>
-      </article>
-
-      <article class="card col-12">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Todas as 50.960 Escolas Únicas)</h2>
+            <h2 class="card-title">Busca Pública Nominal por Escola (Todas as 50.960 Escolas Rurais Inativas)</h2>
+            <p class="card-sub">Consulte qualquer escola pelo nome, município ou código INEP único para verificar sua trajetória ano a ano</p>
           </div>
         </div>
         <div class="table-toolbar">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <select id="fTrajTipo">
-              <option value="TODAS">Todas as Trajetórias</option>
+              <option value="TODAS">Todas as Situações</option>
               <option value="Reativada temporariamente (hiato) e reinativada">Reativada (hiato) e reinativada</option>
               <option value="Deixou de constar após Paralisada (provável reativação)">Saída pós-paralisada (provável reativação)</option>
               <option value="Permanece Paralisada até 2025">Permanece Paralisada até 2025</option>
@@ -354,20 +310,20 @@
               <option value="Deixou de constar após Extinta (baixa definitiva / reativação rara)">Saída após Extinta</option>
               <option value="Permanece Extinta até 2025">Permanece Extinta até 2025</option>
             </select>
-            <input type="text" id="txtSearchSchool" placeholder="Buscar escola, código INEP ou município..." style="min-width:260px" />
+            <input type="text" id="txtSearchSchool" placeholder="Digite o nome da escola, município ou código INEP..." style="min-width:280px" />
           </div>
           <span class="mono" id="schoolSampleCount" style="font-size:12px;color:var(--muted)"></span>
         </div>
-        <div class="table-wrap" style="max-height:380px">
+        <div class="table-wrap" style="max-height:400px">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Cód. INEP</th>
-                <th style="text-align:left">Escola</th>
+                <th style="text-align:left">Nome da Escola</th>
                 <th style="text-align:left">Município / UF</th>
                 <th style="text-align:left">Rede</th>
-                <th style="text-align:left">Trajetória Longitudinal</th>
-                <th style="text-align:left">Histórico nas Bases Inativas</th>
+                <th style="text-align:left">Desfecho no Período</th>
+                <th style="text-align:left">Trajetória Ano a Ano</th>
               </tr>
             </thead>
             <tbody id="tbodySchools"></tbody>
@@ -381,29 +337,34 @@
           </div>
         </div>
       </article>
-    </div>
-  </section>
 
-  <!-- ABA 5: MUNICÍPIOS (4.124) & VIEWS SQLITE -->
-  <section class="tab-panel" id="tab-municipios" role="tabpanel">
-    <div class="grid-12">
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Granularidade Municipal Completa (4.124 Municípios com Inativas Rurais)</h2>
+            <h2 class="card-title">Tempo de Paralisação &amp; Comunidades que Reativaram Escolas</h2>
+            <p class="card-sub">Há quantos anos as escolas aguardam reabertura em 2025 e quantas voltaram a funcionar na década</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Exportar Municípios Filtrados (CSV)</button>
+        </div>
+        <div class="chart-box" id="chartDurationBands"></div>
+      </article>
+
+      <article class="card col-12">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Consulta por Município (4.124 Municípios com Fechamento ou Paralisação Rural)</h2>
+            <p class="card-sub">Veja quantas escolas fecharam, permanecem paralisadas ou voltaram a funcionar em cada município</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Baixar Municípios (CSV)</button>
         </div>
         <div class="table-toolbar">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
             <input type="text" id="txtSearchMun" placeholder="Buscar município ou código IBGE..." style="min-width:250px" />
             <select id="selMunSort">
               <option value="par_2025">Ordenar: Paralisadas em 2025</option>
-              <option value="unicas">Ordenar: Escolas Únicas Inativas</option>
-              <option value="tempo_medio">Ordenar: Maior Tempo Médio Paralisada</option>
+              <option value="unicas">Ordenar: Total Únicas Inativas</option>
               <option value="ext_total">Ordenar: Total Extintas</option>
               <option value="voltou">Ordenar: Voltaram a Funcionar</option>
-              <option value="f10">Ordenar: Paralisadas há 10 Anos</option>
+              <option value="tempo_medio">Ordenar: Maior Tempo Médio Paralisada</option>
             </select>
           </div>
           <span class="mono" id="munMatchSummary" style="font-size:12px;color:var(--muted)"></span>
@@ -413,15 +374,13 @@
             <thead>
               <tr>
                 <th>Município / UF (IBGE)</th>
-                <th>Únicas Inat.</th>
-                <th>Ext. Total</th>
-                <th>Ext. Direta</th>
-                <th>Paral. → Ext.</th>
-                <th>Voltaram</th>
-                <th>Ativas 2025</th>
-                <th>Reincid.</th>
-                <th>Paral. 2025</th>
-                <th>Tempo Médio</th>
+                <th>Únicas Inativas</th>
+                <th>Extintas Total</th>
+                <th>Paralisadas em 2025</th>
+                <th>Voltaram a Funcionar</th>
+                <th>Permanecem Ativas</th>
+                <th>Reincidiram</th>
+                <th>Tempo Médio Paralisada</th>
                 <th>Faixas (1–2 | 3–5 | 6–9 | 10a)</th>
               </tr>
             </thead>
@@ -440,54 +399,23 @@
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Série Analítica das Views SQLite (Recorte Selecionado)</h2>
+            <h2 class="card-title">Nota Metodológica &amp; Transparência dos Dados</h2>
+            <p class="card-sub">Como as escolas do campo são identificadas e acompanhadas sem dupla contagem</p>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Ano</th>
-                <th>Total Rurais</th>
-                <th>Ativas (1)</th>
-                <th>Inativas (2,3,4)</th>
-                <th>Paralisadas (2)</th>
-                <th>Extintas (3,4)</th>
-                <th>Municipais</th>
-                <th>Estaduais</th>
-                <th>Privadas</th>
-                <th>Federais</th>
-                <th>Matrículas</th>
-                <th>Docentes</th>
-                <th>Var. Total (%)</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyRawAnnual"></tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="card col-12">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Estoque Anual, Novas Escolas Únicas (Sem Dupla Contagem) &amp; Acumulados</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;font-size:13px;color:var(--ink-2);line-height:1.55">
+          <div style="padding:14px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+            <strong style="color:var(--ink);display:block;margin-bottom:4px">1. Fonte Oficial e Recorte Rural</strong>
+            Microdados anuais do Censo Escolar da Educação Básica (INEP/MEC) de <strong>2016 a 2025</strong>, filtrados para unidades localizadas em zona rural (<code>TP_LOCALIZACAO = 2</code>) nas 27 Unidades da Federação.
           </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Ano</th>
-                <th>Ativas no Ano</th>
-                <th>Inativas no Ano</th>
-                <th>Novas Únicas Ativas</th>
-                <th>Novas Únicas Inativas</th>
-                <th>Acum. Únicas Ativas</th>
-                <th>Acum. Únicas Inativas</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyUnicasAcumulados"></tbody>
-          </table>
+          <div style="padding:14px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+            <strong style="color:var(--ink);display:block;margin-bottom:4px">2. Situação de Funcionamento</strong>
+            Classificação oficial do Censo Escolar: <strong>Em Atividade</strong> (cód. 1), <strong>Paralisada</strong> (cód. 2 — suspensão temporária) e <strong>Extinta</strong> (códs. 3 e 4 — encerramento definitivo no ano ou em anos anteriores).
+          </div>
+          <div style="padding:14px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+            <strong style="color:var(--ink);display:block;margin-bottom:4px">3. Rastreamento Único sem Duplicidade</strong>
+            Cada escola é acompanhada longitudinalmente pelo seu código único <code>CO_ENTIDADE</code> (INEP), diferenciando o estoque anual da contagem deduplicada de <strong>50.960 escolas únicas</strong> que estiveram inativas na década e identificando <strong>4.636 reativações</strong>.
+          </div>
         </div>
       </article>
     </div>
@@ -535,7 +463,8 @@
 </main>
 
 <footer class="site-footer">
-  <span>Atlas Analítico das Escolas Rurais no Brasil (2016–2025)</span>
+  <span>Plataforma Interativa de Consulta Pública · Escolas do Campo no Brasil (Censo Escolar 2016–2025)</span>
+  <span>Base sistematizada por identificador único da escola (CO_ENTIDADE) · 27 Estados e 5.570 Municípios</span>
 </footer>
 
 <div class="hud-tooltip" id="hudTooltip" role="status" aria-live="polite"></div>

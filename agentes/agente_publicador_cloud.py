@@ -148,6 +148,8 @@ class AgentePublicadorCloud:
             "views_uf": {
                 "vw_analise_geral_ano_uf": bundle["views"]["vw_analise_geral_ano_uf"],
                 "vw_comAcumuladoRegional": bundle["views"]["vw_comAcumuladoRegional"],
+                "vw_escolas_rurais_unificada_2016_2025": bundle["views"]["vw_escolas_rurais_unificada_2016_2025"],
+                "vw_fluxo_anual_rurais_2016_2025": bundle["views"]["vw_fluxo_anual_rurais_2016_2025"],
             },
             "preliminares": bundle["resultados_preliminares"],
         }

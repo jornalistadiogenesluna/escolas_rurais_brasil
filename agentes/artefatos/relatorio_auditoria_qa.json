@@ -1,7 +1,7 @@
 {
   "agent": "AgenteAuditorFidelidadeQA",
   "version": "2.0.0",
-  "audited_at": "2026-12-04T08:59:25",
+  "audited_at": "2026-12-05T04:27:31",
   "html_target": "dashboard_escolas_rurais_studio.html",
   "all_passed": true,
   "checks": [
@@ -35,7 +35,7 @@
       "check": "embedded_payload_parseable",
       "passed": true,
       "details": {
-        "html_bytes": 880452
+        "html_bytes": 1077356
       }
     },
     {
@@ -46,6 +46,8 @@
           "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados": 10,
           "vw_analise_geral_ano_uf": 271,
           "vw_comAcumuladoRegional": 270,
+          "vw_escolas_rurais_unificada_2016_2025": 280,
+          "vw_fluxo_anual_rurais_2016_2025": 280,
           "vw_qt_escolas_rurais_uf_ano": 28,
           "vw_qtd_escolas_sem_acumulado_ano": 28,
           "vw_qtd_tudo_por_ano": 10,
@@ -55,6 +57,8 @@
           "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados": 10,
           "vw_analise_geral_ano_uf": 271,
           "vw_comAcumuladoRegional": 270,
+          "vw_escolas_rurais_unificada_2016_2025": 280,
+          "vw_fluxo_anual_rurais_2016_2025": 280,
           "vw_qt_escolas_rurais_uf_ano": 28,
           "vw_qtd_escolas_sem_acumulado_ano": 28,
           "vw_qtd_tudo_por_ano": 10,
@@ -101,7 +105,7 @@
       "passed": true,
       "details": {
         "qgis_version": "3.44.15-Solothurn",
-        "qgz_bytes": 13019,
+        "qgz_bytes": 13012,
         "uf_shards_count": 27,
         "municipios_ibge_polygons_total": 5570,
         "municipios_fot_matched": 4122
@@ -112,15 +116,13 @@
       "passed": true,
       "details": {
         "browser": "chrome.exe",
-        "default_dark_mode_active": true,
+        "default_light_mode_active": true,
         "has_theme_toggle_button": true,
-        "light_mode_toggle_rendered": true,
-        "tab_visao_kpis_map_chart": true,
+        "dark_mode_toggle_rendered": true,
+        "tab_visao_kpis_map_chart_flow": true,
         "has_header_gis_button": true,
-        "tab_dinamica_rendered": true,
         "tab_estados_rendered": true,
-        "tab_trajetorias_rendered": true,
-        "tab_municipios_rendered": true,
+        "tab_consulta_rendered": true,
         "tab_mapagis_qgis_rendered": true
       }
     }

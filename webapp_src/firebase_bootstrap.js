@@ -175,6 +175,8 @@ async function fetchFromFirestoreEnterprise(db, preloadedCache) {
         nac.views.vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados || [],
       vw_analise_geral_ano_uf: ufViews.vw_analise_geral_ano_uf,
       vw_comAcumuladoRegional: ufViews.vw_comAcumuladoRegional || [],
+      vw_escolas_rurais_unificada_2016_2025: ufViews.vw_escolas_rurais_unificada_2016_2025 || [],
+      vw_fluxo_anual_rurais_2016_2025: ufViews.vw_fluxo_anual_rurais_2016_2025 || [],
       vw_qt_escolas_rurais_uf_ano: nac.views.vw_qt_escolas_rurais_uf_ano,
       vw_qtd_escolas_sem_acumulado_ano: nac.views.vw_qtd_escolas_sem_acumulado_ano,
       vw_qtd_tudo_por_ano: nac.views.vw_qtd_tudo_por_ano,
