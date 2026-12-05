@@ -153,7 +153,7 @@ class AgenteAuditorFidelidadeQA:
             "details": {"html_bytes": html_path.stat().st_size},
         })
 
-        # 4. Paridade com todas as 9 views de escolasRuraisFiltradas.db (READ_ONLY)
+        # 4. Paridade com todas as 7 views de escolasRuraisFiltradas.db (READ_ONLY)
         db_path = self.root / "bancoDados" / "escolasRuraisFiltradas.db"
         uri = f"file:{db_path.as_posix()}?mode=ro&immutable=1"
         conn = sqlite3.connect(uri, uri=True)
@@ -165,8 +165,6 @@ class AgenteAuditorFidelidadeQA:
                 "vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados",
                 "vw_analise_geral_ano_uf",
                 "vw_comAcumuladoRegional",
-                "vw_escolas_rurais_unificada_2016_2025",
-                "vw_fluxo_anual_rurais_2016_2025",
                 "vw_qt_escolas_rurais_uf_ano",
                 "vw_qtd_escolas_sem_acumulado_ano",
                 "vw_qtd_tudo_por_ano",
@@ -333,77 +331,95 @@ class AgenteAuditorFidelidadeQA:
 
         base_url = html_path.resolve().as_uri()
 
-        # Aba 1 (visao — padrão em data-theme="light", com mapa, série, dependência e fluxo unificado)
+        # Aba 1 (padrão — deve iniciar em data-theme="light" com botão de modo claro/escuro!)
         rc1, dom1 = self._dump_dom(browser, base_url)
-        starts_in_light = 'data-theme="light"' in dom1
+        starts_in_dark = 'data-theme="light"' in dom1
         has_theme_toggle = 'id="btnThemeToggle"' in dom1
-        has_kpis = "69.975" in dom1 and "50.763" in dom1 and "19.212" in dom1 and "50.960" in dom1
-        has_svg_map = 'class="uf-shape' in dom1 and 'data-uf="PI"' in dom1 and 'data-uf="BA"' in dom1
-        has_main_chart = 'id="mainCrosshair"' in dom1 and 'class="dep-stack"' in dom1
-        has_unified_flow = 'id="tbodyUnifiedFlow"' in dom1 and "12,45" in dom1
+        has_kpis = "69.975" in dom1 and "50.763" in dom1 and "19.212" in dom1
+        has_svg_map = 'class="uf-shape' in dom1 and 'data-uf="BA"' in dom1 and 'data-uf="DF"' in dom1
+        has_main_chart = 'id="mainCrosshair"' in dom1
         has_gis_btn = 'id="btnOpenJournalisticMap"' in dom1
 
-        # Aba 2 (estados — comparativo estadual 2016 vs 2025, regiões e infográfico percentual)
-        rc2, dom2 = self._dump_dom(browser, f"{base_url}?tab=estados")
-        estados_ok = (
+        # Aba 2 (dinamica)
+        rc2, dom2 = self._dump_dom(browser, f"{base_url}?tab=dinamica")
+        dinamica_ok = (
             rc2 == 0
-            and 'class="tab-panel active" id="tab-estados"' in dom2
-            and 'class="reg-stack"' in dom2
-            and 'class="uf-var-row"' in dom2
-            and "Piauí" in dom2
-            and "Minas Gerais" in dom2
+            and 'class="tab-panel active" id="tab-dinamica"' in dom2
+            and 'class="inat-stack"' in dom2
+            and 'class="dep-stack"' in dom2
         )
 
-        # Aba 3 (consulta — busca nominal de escolas, duração/reativação, 4.124 municípios e metodologia)
-        rc3, dom3 = self._dump_dom(browser, f"{base_url}?tab=consulta")
-        consulta_ok = (
+        # Aba 3 (estados)
+        rc3, dom3 = self._dump_dom(browser, f"{base_url}?tab=estados")
+        estados_ok = (
             rc3 == 0
-            and 'class="tab-panel active" id="tab-consulta"' in dom3
-            and "50.960" in dom3
-            and "4.124" in dom3
-            and "CO_ENTIDADE" in dom3
+            and 'class="tab-panel active" id="tab-estados"' in dom3
+            and 'class="reg-stack"' in dom3
+            and 'class="hm-cell"' in dom3
+            and "Minas Gerais" in dom3
         )
 
-        # Aba 4 (mapagis — Mapa Territorial em 3 Níveis + botão de retorno)
-        rc4, dom4 = self._dump_dom(browser, f"{base_url}?tab=mapagis")
-        mapagis_ok = (
+        # Aba 4 (trajetorias)
+        rc4, dom4 = self._dump_dom(browser, f"{base_url}?tab=trajetorias")
+        trajetorias_ok = (
             rc4 == 0
-            and 'class="tab-panel active" id="tab-mapagis"' in dom4
-            and 'id="btnGisBackLevel"' in dom4
-            and 'id="qgisMapCanvas"' in dom4
-            and "Nível 1 · Brasil (27 UFs)" in dom4
+            and 'class="tab-panel active" id="tab-trajetorias"' in dom4
+            and "50.960" in dom4
+            and "8.533" in dom4
         )
 
-        # Alternância para Tema Escuro (?theme=dark)
-        rc_dk, dom_dk = self._dump_dom(browser, f"{base_url}?tab=visao&theme=dark")
-        dark_ok = rc_dk == 0 and 'data-theme="dark"' in dom_dk and "50.763" in dom_dk
+        # Aba 5 (municipios)
+        rc5, dom5 = self._dump_dom(browser, f"{base_url}?tab=municipios")
+        municipios_ok = (
+            rc5 == 0
+            and 'class="tab-panel active" id="tab-municipios"' in dom5
+            and "4.124" in dom5
+            and "escolasRuraisFiltradas.db" in dom5
+        )
+
+        # Aba 6 (mapagis — Mapa Jornalístico QGIS 3 Níveis + botão de retorno)
+        rc6, dom6 = self._dump_dom(browser, f"{base_url}?tab=mapagis")
+        mapagis_ok = (
+            rc6 == 0
+            and 'class="tab-panel active" id="tab-mapagis"' in dom6
+            and 'id="btnGisBackLevel"' in dom6
+            and 'id="qgisMapCanvas"' in dom6
+            and "Nível 1 · Brasil (27 UFs)" in dom6
+        )
+
+        # Alternância para Tema Claro (?theme=light)
+        rc_lt, dom_lt = self._dump_dom(browser, f"{base_url}?tab=visao&theme=light")
+        light_ok = rc_lt == 0 and 'data-theme="light"' in dom_lt and "69.975" in dom_lt
 
         passed = (
             rc1 == 0
-            and starts_in_light
+            and starts_in_dark
             and has_theme_toggle
             and has_kpis
             and has_svg_map
             and has_main_chart
-            and has_unified_flow
             and has_gis_btn
+            and dinamica_ok
             and estados_ok
-            and consulta_ok
+            and trajetorias_ok
+            and municipios_ok
             and mapagis_ok
-            and dark_ok
+            and light_ok
         )
         return {
             "check": "headless_dom_render",
             "passed": passed,
             "details": {
                 "browser": browser.name,
-                "default_light_mode_active": starts_in_light,
+                "default_dark_mode_active": starts_in_dark,
                 "has_theme_toggle_button": has_theme_toggle,
-                "dark_mode_toggle_rendered": dark_ok,
-                "tab_visao_kpis_map_chart_flow": (rc1 == 0 and has_kpis and has_svg_map and has_main_chart and has_unified_flow),
+                "light_mode_toggle_rendered": light_ok,
+                "tab_visao_kpis_map_chart": (rc1 == 0 and has_kpis and has_svg_map and has_main_chart),
                 "has_header_gis_button": has_gis_btn,
+                "tab_dinamica_rendered": dinamica_ok,
                 "tab_estados_rendered": estados_ok,
-                "tab_consulta_rendered": consulta_ok,
+                "tab_trajetorias_rendered": trajetorias_ok,
+                "tab_municipios_rendered": municipios_ok,
                 "tab_mapagis_qgis_rendered": mapagis_ok,
             },
         }

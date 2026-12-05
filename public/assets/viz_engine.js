@@ -30,11 +30,11 @@ window.__mountDashboardEngine = function() {
     mapMetric: "inativas_fim",
     depUniverse: "todas", // todas | inativas
     depScale: "abs", // abs | pct
-    dumbbellMetric: "ativas", // ativas | inativas | total
+    dumbbellMetric: "inativas", // inativas | total | ativas
     dumbbellSort: "delta_abs",
     regionMetric: "inativas",
     heatmapMetric: "inat", // inat | yoy_inat | total | novas
-    ufTableSort: { key: "saldo_ativas", dir: 1 },
+    ufTableSort: { key: "registros_inativas", dir: -1 },
     munPage: 1,
     munPerPage: 50,
     munVm: null,
@@ -200,58 +200,47 @@ window.__mountDashboardEngine = function() {
     const cTotal = getCssVar("--c-total");
     const cAct = getCssVar("--c-active");
     const cPar = getCssVar("--c-par");
-    const cExt = getCssVar("--c-ext");
     const cDoc = getCssVar("--c-doc");
-
-    const activeSiglas = getActiveSiglaSet();
-    const semRows = (VIEWS.vw_qtd_escolas_sem_acumulado_ano || []).filter(r =>
-      r.SG_UF !== "BRASIL" && (!activeSiglas || activeSiglas.has(r.SG_UF))
-    );
-    const unicasFechadas = (!activeSiglas)
-      ? ((VIEWS.vw_qtd_escolas_sem_acumulado_ano || []).find(r => r.SG_UF === "BRASIL")?.acumulado_2016_2025_inativas_rurais || 50960)
-      : semRows.reduce((a, r) => a + (r.acumulado_2016_2025_inativas_rurais || 0), 0);
-    const munRows = FILT.municipios_trajetorias.filter(m => !activeSiglas || activeSiglas.has(m[2]));
-    const voltaramCount = munRows.reduce((a, m) => a + (m[8] || 0), 0);
 
     const cards = [
       {
-        label: "Em Funcionamento (Ativas)",
+        label: "Total de Escolas Rurais",
+        year: last.ano,
+        val: fmtInt(last.total_escolas_rurais),
+        spark: makeSparklineSvg(data.map(d => d.total_escolas_rurais), cTotal),
+        deltaText: `${diff("total_escolas_rurais") >= 0 ? "+" : ""}${fmtInt(diff("total_escolas_rurais"))} (${fmtPct(pct("total_escolas_rurais"))})`,
+        deltaClass: diff("total_escolas_rurais") >= 0 ? "delta-good" : "delta-bad",
+        sub: `vs. ${fmtInt(first.total_escolas_rurais)} em ${first.ano}`,
+        accent: cTotal
+      },
+      {
+        label: "Escolas Ativas (Cód. 1)",
         year: last.ano,
         val: fmtInt(last.escolas_rurais_ativas),
         spark: makeSparklineSvg(data.map(d => d.escolas_rurais_ativas), cAct),
         deltaText: `${diff("escolas_rurais_ativas") >= 0 ? "+" : ""}${fmtInt(diff("escolas_rurais_ativas"))} (${fmtPct(pct("escolas_rurais_ativas"))})`,
         deltaClass: diff("escolas_rurais_ativas") >= 0 ? "delta-good" : "delta-bad",
-        sub: `eram ${fmtInt(first.escolas_rurais_ativas)} em ${first.ano}`,
+        sub: `${fmtDec((last.escolas_rurais_ativas / (last.total_escolas_rurais || 1)) * 100, 1)}% da rede rural`,
         accent: cAct
       },
       {
-        label: "Paralisadas & Extintas no Ano",
+        label: "Escolas Inativas (Códs. 2, 3, 4)",
         year: last.ano,
         val: fmtInt(last.escolas_rurais_inativas),
         spark: makeSparklineSvg(data.map(d => d.escolas_rurais_inativas), cPar),
-        deltaText: `${fmtInt(last.escolas_rurais_paralisadas)} paralisadas`,
-        deltaClass: "delta-warn",
-        sub: `${fmtInt(last.escolas_rurais_extintas)} extintas em ${last.ano} · total rural: ${fmtInt(last.total_escolas_rurais)}`,
+        deltaText: `${diff("escolas_rurais_inativas") >= 0 ? "+" : ""}${fmtInt(diff("escolas_rurais_inativas"))} (${fmtPct(pct("escolas_rurais_inativas"))})`,
+        deltaClass: diff("escolas_rurais_inativas") <= 0 ? "delta-good" : "delta-warn",
+        sub: `${fmtInt(last.escolas_rurais_paralisadas)} paral. · ${fmtInt(last.escolas_rurais_extintas)} extintas`,
         accent: cPar
       },
       {
-        label: "Escolas Únicas Fechadas / Inativas",
-        year: "2016–2025",
-        val: fmtInt(unicasFechadas),
-        spark: makeSparklineSvg(data.map(d => d.total_escolas_rurais), cExt),
-        deltaText: `Sem dupla contagem`,
-        deltaClass: "delta-bad",
-        sub: `${fmtInt(voltaramCount)} voltaram a funcionar no período`,
-        accent: cExt
-      },
-      {
-        label: "Estudantes no Campo (Matrículas)",
+        label: "Matrículas Rurais",
         year: last.ano,
         val: fmtInt(last.total_matriculas_rurais),
         spark: makeSparklineSvg(data.map(d => d.total_matriculas_rurais), cDoc),
         deltaText: `${fmtPct(pct("total_matriculas_rurais"))}`,
         deltaClass: diff("total_matriculas_rurais") >= 0 ? "delta-good" : "delta-warn",
-        sub: `${fmtInt(last.total_docentes_rurais)} docentes (${fmtDec(last.total_matriculas_rurais / (last.total_docentes_rurais || 1), 1)} alunos/doc.)`,
+        sub: `${fmtInt(last.total_docentes_rurais)} docentes (${fmtPct(pct("total_docentes_rurais"))})`,
         accent: cDoc
       }
     ];
@@ -1222,36 +1211,21 @@ window.__mountDashboardEngine = function() {
 
   function renderUFTable() {
     const tbody = document.getElementById("tbodyUFs");
-    if (!tbody) return;
-    const unifRows = VIEWS.vw_escolas_rurais_unificada_2016_2025 || [];
-
-    let rows = UF_META.map(u => {
-      const vSem = VIEWS.vw_qtd_escolas_sem_acumulado_ano.find(x => x.SG_UF === u.uf) || {};
-      const r16 = unifRows.find(x => x.SG_UF === u.uf && x.ano === STATE.anoIni) ||
-                  VIEWS.vw_analise_geral_ano_uf.find(x => x.SG_UF === u.uf && x.ano === STATE.anoIni) || {};
-      const r25 = unifRows.find(x => x.SG_UF === u.uf && x.ano === STATE.anoFim) || {};
-      const a25 = VIEWS.vw_analise_geral_ano_uf.find(x => x.SG_UF === u.uf && x.ano === STATE.anoFim) || {};
-
-      const at16 = r16.ativas_no_ano ?? r16.escolas_rurais_ativas ?? 0;
-      const at25 = r25.ativas_no_ano ?? a25.escolas_rurais_ativas ?? 0;
-      const saldoAt = at25 - at16;
-      const pctAt = at16 ? (saldoAt * 100.0) / at16 : 0;
-
-      return {
-        NO_UF: u.nome,
-        SG_UF: u.uf,
-        regiao: u.regiao,
-        ativas_2016: at16,
-        ativas_2025: at25,
-        saldo_ativas: saldoAt,
-        pct_ativas: pctAt,
-        par_2025: a25.escolas_rurais_paralisadas ?? 0,
-        ext_2025: a25.escolas_rurais_extintas ?? 0,
-        unicas_inativas: vSem.acumulado_2016_2025_inativas_rurais || 0,
-        mat_2025: r25.total_matriculas ?? a25.total_matriculas_rurais ?? 0,
-        razao_2025: r25.razao_aluno_docente ?? (a25.total_docentes_rurais ? a25.total_matriculas_rurais / a25.total_docentes_rurais : 0)
-      };
-    });
+    let rows = FILT.totais_por_uf
+      .filter(u => u.NO_UF && u.SG_UF)
+      .map(u => {
+        const vSem = VIEWS.vw_qtd_escolas_sem_acumulado_ano.find(x => x.SG_UF === u.SG_UF) || {};
+        const vVar = VIEWS.vw_variacao_entre_anos_por_uf.find(x => x.SG_UF === u.SG_UF) || {};
+        const pctInat = (u.registros_inativas * 100.0) / (u.total_registros_escola_ano || 1);
+        return {
+          ...u,
+          unicas_inativas: vSem.acumulado_2016_2025_inativas_rurais || 0,
+          inat_2016: vVar.total_2016 || 0,
+          inat_2025: vVar.total_2025 || 0,
+          saldo_inat: vVar.var_saldo_2016_2025 || 0,
+          pct_inat: pctInat
+        };
+      });
 
     if (STATE.regiao !== "TODAS") rows = rows.filter(r => r.regiao === STATE.regiao);
 
@@ -1265,14 +1239,15 @@ window.__mountDashboardEngine = function() {
       const sel = STATE.uf === r.NO_UF;
       return `<tr class="clickable${sel ? " selected-row" : ""}" data-uf="${escHtml(r.NO_UF)}">
         <td><span class="uf-link">${escHtml(r.NO_UF)}</span> <span style="color:var(--muted)">(${r.SG_UF} · ${r.regiao})</span></td>
-        <td class="num">${fmtInt(r.ativas_2016)}</td>
-        <td class="num" style="color:var(--c-active);font-weight:700">${fmtInt(r.ativas_2025)}</td>
-        <td class="num" style="font-weight:700;color:${r.saldo_ativas < 0 ? "var(--c-ext)" : "var(--c-active)"}">${r.saldo_ativas > 0 ? "+" : ""}${fmtInt(r.saldo_ativas)} <span style="font-weight:500;font-size:11px">(${fmtPct(r.pct_ativas)})</span></td>
-        <td class="num" style="color:var(--c-par)">${fmtInt(r.par_2025)}</td>
-        <td class="num" style="color:var(--c-ext)">${fmtInt(r.ext_2025)}</td>
-        <td class="num" style="font-weight:700">${fmtInt(r.unicas_inativas)}</td>
-        <td class="num">${fmtInt(r.mat_2025)}</td>
-        <td class="num">${fmtDec(r.razao_2025, 1)}</td>
+        <td class="num">${fmtInt(r.escolas_unicas_2016_2025)}</td>
+        <td class="num">${fmtInt(r.unicas_inativas)}</td>
+        <td class="num" style="color:var(--c-active)">${fmtInt(r.registros_ativas)}</td>
+        <td class="num" style="color:var(--c-par)">${fmtInt(r.registros_inativas)}</td>
+        <td class="num">${fmtDec(r.pct_inat, 1)}%<span class="inline-bar-track"><span class="inline-bar-fill" style="width:${Math.min(100, r.pct_inat).toFixed(1)}%;background:var(--c-par)"></span></span></td>
+        <td class="num">${fmtInt(r.inat_2016)}</td>
+        <td class="num">${fmtInt(r.inat_2025)}</td>
+        <td class="num" style="font-weight:700;color:${r.saldo_inat <= 0 ? "var(--c-active)" : "var(--c-ext)"}">${r.saldo_inat > 0 ? "+" : ""}${fmtInt(r.saldo_inat)}</td>
+        <td class="num">${fmtInt(r.soma_matriculas_periodo)}</td>
       </tr>`;
     }).join("");
 
@@ -1492,7 +1467,6 @@ window.__mountDashboardEngine = function() {
   function renderTransitionsChart() {
     const container = document.getElementById("chartTransitionsAnnual");
     const legend = document.getElementById("legendTransitions");
-    if (!container || !legend) return;
     const rows = PRELIM.longitudinal_inativas.transitions.slice(1); // 2017..2025
     const series = [
       { key: "deixaram_de_constar_inativas", label: "Saíram da base de inativas", color: getCssVar("--c-active") },
@@ -1545,7 +1519,6 @@ window.__mountDashboardEngine = function() {
   function renderTrajByUFChart() {
     const container = document.getElementById("chartTrajByUF");
     const legend = document.getElementById("legendTrajUF");
-    if (!container || !legend) return;
     const activeSiglas = getActiveSiglaSet();
     const rows = PRELIM.longitudinal_inativas.traj_by_uf
       .filter(r => !activeSiglas || activeSiglas.has(r.uf))
@@ -1622,7 +1595,7 @@ window.__mountDashboardEngine = function() {
             trajetoria: tLabels[r[5]] || "",
             historico: r[6]
           }));
-          if (STATE.tab === "consulta") renderSchoolSamples();
+          if (STATE.tab === "trajetorias") renderSchoolSamples();
         }
       })
       .catch(() => {})
@@ -1746,10 +1719,12 @@ window.__mountDashboardEngine = function() {
         <td><strong style="color:var(--ink)">${escHtml(m[1])}</strong> <span style="color:var(--muted)">(${m[2]})</span> <span class="mono" style="font-size:10.5px;color:var(--muted)">${m[0]}</span></td>
         <td class="num" style="font-weight:700">${fmtInt(m[4])}</td>
         <td class="num" style="color:var(--c-ext)">${fmtInt(m[5])}</td>
-        <td class="num" style="color:var(--c-par);font-weight:700">${fmtInt(m[11])}</td>
+        <td class="num">${fmtInt(m[6])}</td>
+        <td class="num">${fmtInt(m[7])}</td>
         <td class="num" style="color:var(--c-active);font-weight:700">${fmtInt(m[8])}</td>
         <td class="num">${fmtInt(m[9])}</td>
         <td class="num">${fmtInt(m[10])}</td>
+        <td class="num" style="color:var(--c-par);font-weight:700">${fmtInt(m[11])}</td>
         <td class="num">${pTot > 0 ? fmtDec(m[12], 2) + " a" : "—"}</td>
         <td class="num">${m[14]} | ${m[15]} | ${m[16]} | <strong style="color:var(--c-ext)">${m[17]}</strong>${barHtml}</td>
       </tr>`;
@@ -1757,9 +1732,7 @@ window.__mountDashboardEngine = function() {
   }
 
   function renderRawAnnualTable(data) {
-    const tbody = document.getElementById("tbodyRawAnnual");
-    if (!tbody) return;
-    tbody.innerHTML = data.map(d => `
+    document.getElementById("tbodyRawAnnual").innerHTML = data.map(d => `
       <tr>
         <td class="num" style="font-weight:750;color:var(--ink)">${d.ano}</td>
         <td class="num" style="font-weight:700">${fmtInt(d.total_escolas_rurais)}</td>
@@ -2006,81 +1979,8 @@ window.__mountDashboardEngine = function() {
     `).join("");
   }
 
-  function renderUnifiedFlowTable() {
-    const tbody = document.getElementById("tbodyUnifiedFlow");
-    if (!tbody) return;
-    const unif = VIEWS.vw_escolas_rurais_unificada_2016_2025 || [];
-    const lo = Math.min(STATE.anoIni, STATE.anoFim);
-    const hi = Math.max(STATE.anoIni, STATE.anoFim);
-    let rows = [];
-
-    if (STATE.uf === "BRASIL" && STATE.regiao === "TODAS") {
-      rows = unif.filter(r => r.SG_UF === "BR" && r.ano >= lo && r.ano <= hi);
-    } else if (STATE.uf !== "BRASIL") {
-      const sg = UF_SIGLA_BY_NAME[STATE.uf];
-      rows = unif.filter(r => r.SG_UF === sg && r.ano >= lo && r.ano <= hi);
-    } else {
-      const byYear = {};
-      unif
-        .filter(r => r.SG_UF !== "BR" && r.NO_REGIAO === STATE.regiao && r.ano >= lo && r.ano <= hi)
-        .forEach(r => {
-          if (!byYear[r.ano]) {
-            byYear[r.ano] = {
-              ano: r.ano,
-              qtd_escolas_na_base: 0,
-              ativas_no_ano: 0,
-              var_ativas_ano_anterior: null,
-              paralisadas_no_ano: 0,
-              extintas_no_ano: 0,
-              novas_escolas: 0,
-              total_matriculas: 0,
-              total_docentes: 0
-            };
-          }
-          const acc = byYear[r.ano];
-          acc.qtd_escolas_na_base += r.qtd_escolas_na_base || 0;
-          acc.ativas_no_ano += r.ativas_no_ano || 0;
-          if (r.var_ativas_ano_anterior !== null && r.var_ativas_ano_anterior !== undefined) {
-            acc.var_ativas_ano_anterior = (acc.var_ativas_ano_anterior || 0) + r.var_ativas_ano_anterior;
-          }
-          acc.paralisadas_no_ano += r.paralisadas_no_ano || 0;
-          acc.extintas_no_ano += r.extintas_no_ano || 0;
-          acc.novas_escolas += r.novas_escolas || 0;
-          acc.total_matriculas += r.total_matriculas || 0;
-          acc.total_docentes += r.total_docentes || 0;
-        });
-      rows = Object.values(byYear).sort((a, b) => a.ano - b.ano).map(r => ({
-        ...r,
-        razao_aluno_docente: r.total_docentes > 0 ? r.total_matriculas / r.total_docentes : null
-      }));
-    }
-
-    tbody.innerHTML = rows.map(r => {
-      const vAt = r.var_ativas_ano_anterior;
-      const vAtTxt = (vAt === null || vAt === undefined) ? "—" : `${vAt > 0 ? "+" : ""}${fmtInt(vAt)}`;
-      const vAtCol = (vAt === null || vAt === undefined) ? "var(--muted)" : (vAt < 0 ? "var(--c-ext)" : "var(--c-active)");
-      return `<tr>
-        <td class="mono" style="font-weight:750;color:var(--ink)">${r.ano}</td>
-        <td class="num" style="font-weight:700">${fmtInt(r.qtd_escolas_na_base)}</td>
-        <td class="num" style="color:var(--c-active);font-weight:700">${fmtInt(r.ativas_no_ano)}</td>
-        <td class="num" style="color:${vAtCol};font-weight:650">${vAtTxt}</td>
-        <td class="num" style="color:var(--c-par)">${fmtInt(r.paralisadas_no_ano)}</td>
-        <td class="num" style="color:var(--c-ext)">${fmtInt(r.extintas_no_ano)}</td>
-        <td class="num">${fmtInt(r.novas_escolas)}</td>
-        <td class="num">${fmtInt(r.total_matriculas)}</td>
-        <td class="num">${fmtInt(r.total_docentes)}</td>
-        <td class="num" style="font-weight:650">${r.razao_aluno_docente ? fmtDec(r.razao_aluno_docente, 2) : "—"}</td>
-      </tr>`;
-    }).join("");
-  }
-
   function updateAll() {
     const data = getAnnualSeriesFiltered();
-    const lo = Math.min(STATE.anoIni, STATE.anoFim);
-    const hi = Math.max(STATE.anoIni, STATE.anoFim);
-    const lblSpan = document.getElementById("lblSpanMain");
-    if (lblSpan) lblSpan.textContent = `${lo}–${hi}`;
-
     renderScopePills();
     renderKPIs(data);
     renderContextBanner();
@@ -2089,17 +1989,24 @@ window.__mountDashboardEngine = function() {
       renderMainSeriesChart(data);
       renderBrazilMap();
       renderTimelineScrubber(data);
+    } else if (STATE.tab === "dinamica") {
+      renderYoYChart(data);
+      renderInatCompositionChart(data);
       renderMatDocDualChart(data);
       renderDependencyChart(data);
-      renderUnifiedFlowTable();
     } else if (STATE.tab === "estados") {
       renderDumbbellUF();
       renderRegionalStackChart();
+      renderHeatmapUF();
       renderVarSemAcumInfographic();
       renderUFTable();
-    } else if (STATE.tab === "consulta") {
+    } else if (STATE.tab === "trajetorias") {
       renderTrajetoriasTab();
+    } else if (STATE.tab === "municipios") {
       renderMunicipiosTable();
+      renderRawAnnualTable(data);
+      renderUnicasAcumuladosTable();
+      renderManifesto();
     } else if (STATE.tab === "mapagis") {
       if (typeof window.__onActivateGisTab === "function") {
         window.__onActivateGisTab(STATE);
@@ -2110,18 +2017,16 @@ window.__mountDashboardEngine = function() {
   }
 
   function activateTab(tabId) {
-    const alias = { dinamica: "visao", trajetorias: "consulta", municipios: "consulta" };
-    const resolved = alias[tabId] || tabId;
-    const valid = ["visao", "estados", "consulta", "mapagis"];
-    if (!valid.includes(resolved)) return;
+    const valid = ["visao", "dinamica", "estados", "trajetorias", "municipios", "mapagis"];
+    if (!valid.includes(tabId)) return;
     document.querySelectorAll(".tab-btn").forEach(b => {
-      const isMatch = b.getAttribute("data-tab") === resolved;
+      const isMatch = b.getAttribute("data-tab") === tabId;
       b.classList.toggle("active", isMatch);
       b.setAttribute("aria-selected", isMatch ? "true" : "false");
     });
-    STATE.tab = resolved;
+    STATE.tab = tabId;
     document.querySelectorAll(".tab-panel").forEach(p => {
-      p.classList.toggle("active", p.id === `tab-${resolved}`);
+      p.classList.toggle("active", p.id === `tab-${tabId}`);
     });
   }
 
