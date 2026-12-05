@@ -17,6 +17,7 @@ qgis_projeto/camada_nivel2_municipios_brasil.geojson
 # NOTA: Os dados originais permanecem intactos localmente como FONT_OF_TRUTH (READ_ONLY)
 bancoDados/*.db
 dadosBrutos/
+Sinopse_Estatistica_*/
 dadosFiltrados/escolasRurais*.csv
 dadosFiltrados/escolasRurais*.csv.*
 dadosFiltrados/dbEscolasRuraisInativas*.csv.*
