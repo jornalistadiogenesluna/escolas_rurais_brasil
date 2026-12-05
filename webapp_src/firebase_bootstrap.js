@@ -17,7 +17,7 @@ const FIREBASE_CONFIG = {
 };
 
 const FIRESTORE_DATABASE_ID = "escolas-rurais-db";
-const IDB_NAME = "escolas_rurais_fot_cache_v1";
+const IDB_NAME = "escolas_rurais_fot_cache_v2";
 const IDB_STORE = "snapshots";
 
 function withTimeout(promise, ms, label) {
@@ -208,6 +208,8 @@ function mountOnce(overlay) {
   if (!window.__dashboardMounted && typeof window.__mountDashboardEngine === "function") {
     window.__dashboardMounted = true;
     window.__mountDashboardEngine();
+  } else if (window.__DASHBOARD_API__ && typeof window.__DASHBOARD_API__.refresh === "function") {
+    window.__DASHBOARD_API__.refresh();
   }
   if (overlay && !overlay.classList.contains("hidden")) {
     overlay.classList.add("hidden");
