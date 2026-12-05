@@ -1,7 +1,7 @@
 {
   "agent": "AgenteAuditorFidelidadeQA",
   "version": "2.0.0",
-  "audited_at": "2026-12-04T08:59:25",
+  "audited_at": "2026-12-05T09:21:37",
   "html_target": "dashboard_escolas_rurais_studio.html",
   "all_passed": true,
   "checks": [
@@ -35,7 +35,7 @@
       "check": "embedded_payload_parseable",
       "passed": true,
       "details": {
-        "html_bytes": 880452
+        "html_bytes": 882196
       }
     },
     {
@@ -101,7 +101,7 @@
       "passed": true,
       "details": {
         "qgis_version": "3.44.15-Solothurn",
-        "qgz_bytes": 13019,
+        "qgz_bytes": 13000,
         "uf_shards_count": 27,
         "municipios_ibge_polygons_total": 5570,
         "municipios_fot_matched": 4122

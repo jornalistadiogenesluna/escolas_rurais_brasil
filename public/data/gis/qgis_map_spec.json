@@ -1,12 +1,12 @@
 {
   "agent": "AgenteQGISMCP",
   "version": "1.0.0",
-  "generated_at": "2026-12-04T08:59:10",
+  "generated_at": "2026-12-05T09:21:19",
   "gis_engine": "QGIS + Leaflet Open Cartography (Zero Google Maps Platform)",
   "qgis_version": "3.44.15-Solothurn",
   "crs": "EPSG:4326",
   "qgz_project_path": "qgis_projeto/atlas_escolas_rurais_ibge.qgz",
-  "qgz_size_bytes": 13019,
+  "qgz_size_bytes": 13000,
   "uf_feature_count": 27,
   "mun_feature_count": 5570,
   "mcp_plugin_bridge": {

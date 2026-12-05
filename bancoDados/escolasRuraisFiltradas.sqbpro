@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="escolasRuraisFiltradas.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="1" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="query structure browser" current="0"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="80560"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="Tabela_Docente_2025_V2" custom_title="0" dock_id="1" table="4,22:mainTabela_Docente_2025_V2"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000012400ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">PRAGMA cache_size = -131072;
+PRAGMA temp_store = FILE;
+
+-- ============================================================================
+-- PARTE A: CRIAÇÃO DAS 2 VIEWS QUE ESTAVAM APENAS EM ARQUIVOS .SQL
+-- ============================================================================
+
+-- 8. View de totais consolidados por UF na década (2016–2025)
+DROP VIEW IF EXISTS vw_totais_por_uf;
+CREATE VIEW vw_totais_por_uf AS
+WITH mat_2025 AS (
+    SELECT CO_ENTIDADE, SUM(COALESCE(QT_MAT_BAS, 0)) AS QT_MAT_BAS
+    FROM Tabela_Matricula_2025_V2
+    WHERE CO_ENTIDADE IS NOT NULL
+    GROUP BY CO_ENTIDADE
+),
+doc_2025 AS (
+    SELECT CO_ENTIDADE, SUM(COALESCE(QT_DOC_BAS, 0)) AS QT_DOC_BAS
+    FROM Tabela_Docente_2025_V2
+    WHERE CO_ENTIDADE IS NOT NULL
+    GROUP BY CO_ENTIDADE
+),
+escolas_2025_dedup AS (
+    SELECT
+        2025 AS ano,
+        CO_ENTIDADE,
+        TRIM(NO_UF) AS NO_UF,
+        MIN(TP_SITUACAO_FUNCIONAMENTO) AS TP_SITUACAO_FUNCIONAMENTO,
+        MIN(TP_DEPENDENCIA) AS TP_DEPENDENCIA
+    FROM escolasRurais2025
+    WHERE CO_ENTIDADE IS NOT NULL
+      AND NO_UF IS NOT NULL
+      AND TRIM(NO_UF) &lt;&gt; ''
+    GROUP BY CO_ENTIDADE, TRIM(NO_UF)
+),
+tabelas_2016_2024 AS (
+    SELECT 2016 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2016
+    UNION ALL
+    SELECT 2017 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2017
+    UNION ALL
+    SELECT 2018 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2018
+    UNION ALL
+    SELECT 2019 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2019
+    UNION ALL
+    SELECT 2020 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2020
+    UNION ALL
+    SELECT 2021 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2021
+    UNION ALL
+    SELECT 2022 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2022
+    UNION ALL
+    SELECT 2023 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2023
+    UNION ALL
+    SELECT 2024 AS ano, CO_ENTIDADE, TRIM(NO_UF) AS NO_UF, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2024
+),
+consolidado_2016_2024 AS (
+    SELECT
+        ano,
+        CO_ENTIDADE,
+        NO_UF,
+        MIN(TP_SITUACAO_FUNCIONAMENTO) AS TP_SITUACAO_FUNCIONAMENTO,
+        MIN(TP_DEPENDENCIA) AS TP_DEPENDENCIA,
+        SUM(COALESCE(QT_MAT_BAS, 0)) AS QT_MAT_BAS,
+        SUM(COALESCE(QT_DOC_BAS, 0)) AS QT_DOC_BAS
+    FROM tabelas_2016_2024
+    WHERE CO_ENTIDADE IS NOT NULL
+      AND NO_UF IS NOT NULL
+      AND NO_UF &lt;&gt; ''
+    GROUP BY ano, CO_ENTIDADE, NO_UF
+),
+tabelas_unificadas AS (
+    SELECT ano, CO_ENTIDADE, NO_UF, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA, QT_MAT_BAS, QT_DOC_BAS
+    FROM consolidado_2016_2024
+    UNION ALL
+    SELECT
+        e.ano, e.CO_ENTIDADE, e.NO_UF, e.TP_SITUACAO_FUNCIONAMENTO, e.TP_DEPENDENCIA,
+        COALESCE(m.QT_MAT_BAS, 0) AS QT_MAT_BAS,
+        COALESCE(d.QT_DOC_BAS, 0) AS QT_DOC_BAS
+    FROM escolas_2025_dedup AS e
+    LEFT JOIN mat_2025 AS m ON e.CO_ENTIDADE = m.CO_ENTIDADE
+    LEFT JOIN doc_2025 AS d ON e.CO_ENTIDADE = d.CO_ENTIDADE
+)
+SELECT
+    NO_UF,
+    COUNT(DISTINCT CO_ENTIDADE) AS escolas_unicas_2016_2025,
+    COUNT(*) AS total_registros_escola_ano,
+    SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO IN (2, 3, 4) THEN 1 ELSE 0 END) AS registros_inativas,
+    SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO = 1 THEN 1 ELSE 0 END) AS registros_ativas,
+    SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO = 2 THEN 1 ELSE 0 END) AS registros_paralisadas,
+    SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO IN (3, 4) THEN 1 ELSE 0 END) AS registros_extintas,
+    SUM(CASE WHEN TP_DEPENDENCIA = 1 THEN 1 ELSE 0 END) AS registros_federais,
+    SUM(CASE WHEN TP_DEPENDENCIA = 2 THEN 1 ELSE 0 END) AS registros_estaduais,
+    SUM(CASE WHEN TP_DEPENDENCIA = 3 THEN 1 ELSE 0 END) AS registros_municipais,
+    SUM(CASE WHEN TP_DEPENDENCIA = 4 THEN 1 ELSE 0 END) AS registros_privadas,
+    SUM(QT_MAT_BAS) AS soma_matriculas_periodo,
+    SUM(QT_DOC_BAS) AS soma_docentes_periodo
+FROM tabelas_unificadas
+GROUP BY NO_UF
+ORDER BY NO_UF ASC;
+
+-- 9. View de resumo nacional anual de escolas, matrículas e docentes
+DROP VIEW IF EXISTS vw_resumo_anual_mat_doc_esc;
+CREATE VIEW vw_resumo_anual_mat_doc_esc AS
+WITH mat_2025 AS (
+    SELECT CO_ENTIDADE, SUM(COALESCE(QT_MAT_BAS, 0)) AS QT_MAT_BAS
+    FROM Tabela_Matricula_2025_V2
+    WHERE CO_ENTIDADE IS NOT NULL
+    GROUP BY CO_ENTIDADE
+),
+doc_2025 AS (
+    SELECT CO_ENTIDADE, SUM(COALESCE(QT_DOC_BAS, 0)) AS QT_DOC_BAS
+    FROM Tabela_Docente_2025_V2
+    WHERE CO_ENTIDADE IS NOT NULL
+    GROUP BY CO_ENTIDADE
+),
+escolas_2025_dedup AS (
+    SELECT
+        2025 AS ano,
+        CO_ENTIDADE,
+        MIN(TP_SITUACAO_FUNCIONAMENTO) AS TP_SITUACAO_FUNCIONAMENTO,
+        MIN(TP_DEPENDENCIA) AS TP_DEPENDENCIA
+    FROM escolasRurais2025
+    WHERE CO_ENTIDADE IS NOT NULL
+    GROUP BY CO_ENTIDADE
+),
+tabelas_2016_2024 AS (
+    SELECT 2016 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2016
+    UNION ALL
+    SELECT 2017 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2017
+    UNION ALL
+    SELECT 2018 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2018
+    UNION ALL
+    SELECT 2019 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2019
+    UNION ALL
+    SELECT 2020 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2020
+    UNION ALL
+    SELECT 2021 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2021
+    UNION ALL
+    SELECT 2022 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2022
+    UNION ALL
+    SELECT 2023 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2023
+    UNION ALL
+    SELECT 2024 AS ano, CO_ENTIDADE, QT_MAT_BAS, QT_DOC_BAS, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA FROM escolasRurais2024
+),
+consolidado_2016_2024 AS (
+    SELECT
+        ano,
+        CO_ENTIDADE,
+        MIN(TP_SITUACAO_FUNCIONAMENTO) AS TP_SITUACAO_FUNCIONAMENTO,
+        MIN(TP_DEPENDENCIA) AS TP_DEPENDENCIA,
+        SUM(COALESCE(QT_MAT_BAS, 0)) AS QT_MAT_BAS,
+        SUM(COALESCE(QT_DOC_BAS, 0)) AS QT_DOC_BAS
+    FROM tabelas_2016_2024
+    WHERE CO_ENTIDADE IS NOT NULL
+    GROUP BY ano, CO_ENTIDADE
+),
+tabelas_unificadas AS (
+    SELECT ano, CO_ENTIDADE, TP_SITUACAO_FUNCIONAMENTO, TP_DEPENDENCIA, QT_MAT_BAS, QT_DOC_BAS
+    FROM consolidado_2016_2024
+    UNION ALL
+    SELECT
+        e.ano, e.CO_ENTIDADE, e.TP_SITUACAO_FUNCIONAMENTO, e.TP_DEPENDENCIA,
+        COALESCE(m.QT_MAT_BAS, 0) AS QT_MAT_BAS,
+        COALESCE(d.QT_DOC_BAS, 0) AS QT_DOC_BAS
+    FROM escolas_2025_dedup AS e
+    LEFT JOIN mat_2025 AS m ON e.CO_ENTIDADE = m.CO_ENTIDADE
+    LEFT JOIN doc_2025 AS d ON e.CO_ENTIDADE = d.CO_ENTIDADE
+),
+resumo_anual AS (
+    SELECT
+        ano,
+        COUNT(*) AS total_escolas_rurais,
+        SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO IN (2, 3, 4) THEN 1 ELSE 0 END) AS escolas_rurais_inativas,
+        SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO = 1 THEN 1 ELSE 0 END) AS escolas_rurais_ativas,
+        SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO = 2 THEN 1 ELSE 0 END) AS escolas_rurais_paralisadas,
+        SUM(CASE WHEN TP_SITUACAO_FUNCIONAMENTO IN (3, 4) THEN 1 ELSE 0 END) AS escolas_rurais_extintas,
+        SUM(CASE WHEN TP_DEPENDENCIA = 1 THEN 1 ELSE 0 END) AS escolas_rurais_federais,
+        SUM(CASE WHEN TP_DEPENDENCIA = 2 THEN 1 ELSE 0 END) AS escolas_rurais_estaduais,
+        SUM(CASE WHEN TP_DEPENDENCIA = 3 THEN 1 ELSE 0 END) AS escolas_rurais_municipais,
+        SUM(CASE WHEN TP_DEPENDENCIA = 4 THEN 1 ELSE 0 END) AS escolas_rurais_privadas,
+        SUM(QT_MAT_BAS) AS total_matriculas_rurais,
+        SUM(QT_DOC_BAS) AS total_docentes_rurais
+    FROM tabelas_unificadas
+    GROUP BY ano
+)
+SELECT
+    ano,
+    total_escolas_rurais,
+    escolas_rurais_inativas,
+    escolas_rurais_ativas,
+    escolas_rurais_paralisadas,
+    escolas_rurais_extintas,
+    escolas_rurais_federais,
+    escolas_rurais_estaduais,
+    escolas_rurais_municipais,
+    escolas_rurais_privadas,
+    total_matriculas_rurais,
+    total_docentes_rurais,
+    CASE
+        WHEN total_docentes_rurais &gt; 0
+            THEN ROUND(CAST(total_matriculas_rurais AS REAL) / total_docentes_rurais, 2)
+        ELSE NULL
+    END AS razao_aluno_docente,
+    total_escolas_rurais - LAG(total_escolas_rurais) OVER (ORDER BY ano ASC) AS diferenca_anual_total,
+    ROUND(
+        (total_escolas_rurais - LAG(total_escolas_rurais) OVER (ORDER BY ano ASC)) * 100.0 /
+        NULLIF(LAG(total_escolas_rurais) OVER (ORDER BY ano ASC), 0),
+        2
+    ) AS variacao_percentual_total
+FROM resumo_anual
+ORDER BY ano ASC;
+
+-- ============================================================================
+-- PARTE B: MATERIALIZAÇÃO DAS 9 VIEWS EM TABELAS INDEXADAS
+-- ============================================================================
+
+-- 1
+DROP TABLE IF EXISTS tb_analise_geral_ano_uf;
+CREATE TABLE tb_analise_geral_ano_uf AS SELECT * FROM vw_analise_geral_ano_uf;
+CREATE INDEX idx_tb_analise_geral_ano_uf ON tb_analise_geral_ano_uf (NO_UF, ano);
+CREATE INDEX idx_tb_analise_geral_ano ON tb_analise_geral_ano_uf (ano);
+
+-- 2
+DROP TABLE IF EXISTS tb_qtd_tudo_por_ano;
+CREATE TABLE tb_qtd_tudo_por_ano AS SELECT * FROM vw_qtd_tudo_por_ano;
+CREATE INDEX idx_tb_qtd_tudo_ano ON tb_qtd_tudo_por_ano (ano);
+
+-- 3
+DROP TABLE IF EXISTS tb_qt_escolas_rurais_uf_ano;
+CREATE TABLE tb_qt_escolas_rurais_uf_ano AS SELECT * FROM vw_qt_escolas_rurais_uf_ano;
+CREATE INDEX idx_tb_qt_esc_uf ON tb_qt_escolas_rurais_uf_ano (SG_UF);
+
+-- 4
+DROP TABLE IF EXISTS tb_variacao_entre_anos_por_uf;
+CREATE TABLE tb_variacao_entre_anos_por_uf AS SELECT * FROM vw_variacao_entre_anos_por_uf;
+CREATE INDEX idx_tb_var_anos_uf ON tb_variacao_entre_anos_por_uf (SG_UF);
+
+-- 5
+DROP TABLE IF EXISTS tb_qtd_escolas_sem_acumulado_ano;
+CREATE TABLE tb_qtd_escolas_sem_acumulado_ano AS SELECT * FROM vw_qtd_escolas_sem_acumulado_ano;
+CREATE INDEX idx_tb_sem_acum_uf ON tb_qtd_escolas_sem_acumulado_ano (SG_UF);
+
+-- 6
+DROP TABLE IF EXISTS tb_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados;
+CREATE TABLE tb_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados AS
+SELECT * FROM vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados;
+CREATE INDEX idx_tb_estoque_novas_ano ON tb_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados (ano);
+
+-- 7
+DROP TABLE IF EXISTS tb_comAcumuladoRegional;
+CREATE TABLE tb_comAcumuladoRegional AS SELECT * FROM vw_comAcumuladoRegional;
+CREATE INDEX idx_tb_acum_reg_uf_ano ON tb_comAcumuladoRegional (SG_UF, ano);
+CREATE INDEX idx_tb_acum_reg_ano ON tb_comAcumuladoRegional (ano);
+
+-- 8
+DROP TABLE IF EXISTS tb_totais_por_uf;
+CREATE TABLE tb_totais_por_uf AS SELECT * FROM vw_totais_por_uf;
+CREATE INDEX idx_tb_totais_uf ON tb_totais_por_uf (NO_UF);
+
+-- 9
+DROP TABLE IF EXISTS tb_resumo_anual_mat_doc_esc;
+CREATE TABLE tb_resumo_anual_mat_doc_esc AS SELECT * FROM vw_resumo_anual_mat_doc_esc;
+CREATE INDEX idx_tb_resumo_mat_doc_ano ON tb_resumo_anual_mat_doc_esc (ano);</sql><sql name="SQL 2*">ANALYZE
+VACUUM</sql><sql name="SQL 3*">import os
+import sqlite3
+
+# ==============================================================================
+# CONFIGURAÇÃO DOS CAMINHOS
+# ==============================================================================
+DB_ORIGEM = &quot;escolasRuraisFiltradas.db&quot;
+DB_ENTREGA = &quot;escolasRurais_entrega_web.db&quot;
+
+TABELAS_ALVO = [
+    &quot;tb_analise_geral_ano_uf&quot;,
+    &quot;tb_qtd_tudo_por_ano&quot;,
+    &quot;tb_qt_escolas_rurais_uf_ano&quot;,
+    &quot;tb_variacao_entre_anos_por_uf&quot;,
+    &quot;tb_qtd_escolas_sem_acumulado_ano&quot;,
+    &quot;tb_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados&quot;,
+    &quot;tb_comAcumuladoRegional&quot;,
+    &quot;tb_totais_por_uf&quot;,
+    &quot;tb_resumo_anual_mat_doc_esc&quot;,
+]
+
+
+def exportar_banco_web(db_origem: str, db_destino: str, tabelas: list[str]) -&gt; None:
+    if not os.path.exists(db_origem):
+        raise FileNotFoundError(f&quot;Banco de origem não encontrado: {db_origem}&quot;)
+
+    if os.path.exists(db_destino):
+        os.remove(db_destino)
+
+    # Cria o banco de destino com parâmetros ideais para leitura estática na web
+    conn = sqlite3.connect(db_destino)
+    try:
+        conn.execute(&quot;PRAGMA page_size = 1024;&quot;)
+        conn.execute(&quot;PRAGMA journal_mode = DELETE;&quot;)
+        conn.execute(&quot;PRAGMA synchronous = OFF;&quot;)
+        conn.execute(&quot;PRAGMA temp_store = FILE;&quot;)
+
+        # Anexa o banco de origem em modo somente-leitura
+        uri_origem = f&quot;file:{os.path.abspath(db_origem)}?mode=ro&quot;
+        conn.execute(&quot;ATTACH DATABASE ? AS src;&quot;, (uri_origem,))
+
+        # Verifica quais tabelas existem no banco de origem
+        existentes = {
+            row[0]
+            for row in conn.execute(
+                &quot;SELECT name FROM src.sqlite_master WHERE type = 'table';&quot;
+            ).fetchall()
+        }
+
+        faltantes = [t for t in tabelas if t not in existentes]
+        if faltantes:
+            raise ValueError(
+                f&quot;As seguintes tabelas não foram encontradas no banco de origem: {faltantes}&quot;
+            )
+
+        print(f&quot;Exportando {len(tabelas)} tabelas materializadas para '{db_destino}'...\n&quot;)
+
+        for tabela in tabelas:
+            # Copia estrutura e dados diretamente via SQLite
+            conn.execute(f'CREATE TABLE main.&quot;{tabela}&quot; AS SELECT * FROM src.&quot;{tabela}&quot;;')
+
+            # Replica todos os índices explícitos da tabela original
+            indices = conn.execute(
+                &quot;&quot;&quot;
+                SELECT name, sql
+                FROM src.sqlite_master
+                WHERE type = 'index'
+                  AND tbl_name = ?
+                  AND sql IS NOT NULL;
+                &quot;&quot;&quot;,
+                (tabela,),
+            ).fetchall()
+
+            for idx_name, idx_sql in indices:
+                conn.execute(idx_sql)
+
+            qtd = conn.execute(f'SELECT COUNT(*) FROM main.&quot;{tabela}&quot;;').fetchone()[0]
+            print(f&quot;  [OK] {tabela}: {qtd:,} registros | {len(indices)} índice(s)&quot;)
+
+        conn.commit()
+        conn.execute(&quot;DETACH DATABASE src;&quot;)
+
+        # Atualiza estatísticas do otimizador e compacta o arquivo final
+        print(&quot;\nOtimizando estatísticas e compactando arquivo final...&quot;)
+        conn.execute(&quot;ANALYZE;&quot;)
+        conn.execute(&quot;VACUUM;&quot;)
+
+    finally:
+        conn.close()
+
+    tamanho_mb = os.path.getsize(db_destino) / (1024 ** 2)
+    tamanho_kb = os.path.getsize(db_destino) / 1024
+    print(f&quot;\nConcluído! Arquivo gerado: '{db_destino}' ({tamanho_mb:.2f} MB / {tamanho_kb:.1f} KB)&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    exportar_banco_web(DB_ORIGEM, DB_ENTREGA, TABELAS_ALVO)</sql><current_tab id="2"/></tab_sql></sqlb_project>

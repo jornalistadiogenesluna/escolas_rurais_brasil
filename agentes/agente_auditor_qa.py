@@ -129,8 +129,11 @@ class AgenteAuditorFidelidadeQA:
         ]:
             if wf.exists():
                 found_urls = re.findall(r"https?://[^\s\"'<>)]+", wf.read_text(encoding="utf-8", errors="ignore"))
-                # Ignora namespaces padrão W3C SVG caso presentes
-                real_ext = [u for u in found_urls if not u.startswith("http://www.w3.org/")]
+                # Ignora namespaces padrão W3C SVG e o link canônico oficial do próprio app
+                real_ext = [
+                    u for u in found_urls
+                    if not u.startswith("http://www.w3.org/") and u != "https://escolasrurais.web.app/"
+                ]
                 webapp_ext_urls.extend(real_ext)
 
         checks.append({

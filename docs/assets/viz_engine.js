@@ -889,7 +889,7 @@ window.__mountDashboardEngine = function() {
           priv: r.Privada,
           fed: r.Federal
         }));
-      subEl.textContent = "Escolas Rurais INATIVAS por dependência — série consolidada Brasil (resultados/dashboard_escolas_rurais_inativas.html)";
+      subEl.textContent = "Escolas Rurais INATIVAS por dependência — série consolidada Brasil · Fonte: Microdados do Censo Escolar/INEP (2016–2025)";
     } else {
       rows = data.map(r => ({
         ano: r.ano,
@@ -1979,8 +1979,28 @@ window.__mountDashboardEngine = function() {
     `).join("");
   }
 
+  function syncUrlFromState() {
+    try {
+      if (window.location.protocol === "file:") return;
+      const params = new URLSearchParams();
+      if (STATE.tab && STATE.tab !== "visao") params.set("tab", STATE.tab);
+      if (STATE.uf && STATE.uf !== "BRASIL") {
+        params.set("uf", UF_SIGLA_BY_NAME[STATE.uf] || STATE.uf);
+      } else if (STATE.regiao && STATE.regiao !== "TODAS") {
+        params.set("regiao", STATE.regiao);
+      }
+      if (STATE.anoIni !== 2016) params.set("de", String(STATE.anoIni));
+      if (STATE.anoFim !== 2025) params.set("ate", String(STATE.anoFim));
+      if (STATE.theme && STATE.theme !== "light") params.set("theme", STATE.theme);
+      const qs = params.toString();
+      const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, "", newUrl);
+    } catch (_) {}
+  }
+
   function updateAll() {
     const data = getAnnualSeriesFiltered();
+    syncUrlFromState();
     renderScopePills();
     renderKPIs(data);
     renderContextBanner();
@@ -2033,8 +2053,25 @@ window.__mountDashboardEngine = function() {
   function applyUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
-      const t = params.get("tab");
+      const t = params.get("tab") || params.get("aba");
       if (t) activateTab(t);
+      const ufParam = params.get("uf");
+      if (ufParam) {
+        const up = ufParam.trim().toUpperCase();
+        if (UF_NAME_BY_SIGLA[up]) STATE.uf = UF_NAME_BY_SIGLA[up];
+        else if (UF_SIGLA_BY_NAME[ufParam.trim()]) STATE.uf = ufParam.trim();
+      } else {
+        const reg = params.get("regiao");
+        if (reg && ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"].includes(reg)) {
+          STATE.regiao = reg;
+        }
+      }
+      const de = Number(params.get("de"));
+      const ate = Number(params.get("ate"));
+      if (de >= 2016 && de <= 2025) STATE.anoIni = de;
+      if (ate >= 2016 && ate <= 2025) STATE.anoFim = ate;
+      syncControlsFromState();
+
       const theme = params.get("theme");
       if (theme === "dark" || theme === "light") {
         STATE.theme = theme;

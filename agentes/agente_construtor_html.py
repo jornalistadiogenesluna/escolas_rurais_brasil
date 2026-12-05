@@ -164,6 +164,7 @@ class AgenteConstrutorHTML:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Web App Interativo — Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · FONT_OF_TRUTH SQLite Views, Dados Filtrados & Cartografia QGIS 3 Níveis." />
   <title>Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · Web App</title>
+  <link rel="canonical" href="https://escolasrurais.web.app/" />
   <link rel="stylesheet" href="./assets/app.bundle.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>

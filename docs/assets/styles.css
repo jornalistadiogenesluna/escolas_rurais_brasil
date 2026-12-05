@@ -819,6 +819,9 @@ footer.site-footer {
   .col-8, .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
   .year-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 768px) {
+  .card { content-visibility: auto; contain-intrinsic-size: 320px; }
+}
 @media (max-width: 640px) {
   .topbar, .control-ribbon, .container { padding-left: 14px; padding-right: 14px; }
   .kpi-grid { grid-template-columns: 1fr; }
