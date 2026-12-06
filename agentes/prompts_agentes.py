@@ -26,7 +26,7 @@ class AgentPromptSpec:
 
 
 GLOBAL_FONT_OF_TRUTH_GUARDRAILS: list[str] = [
-    "FONT_OF_TRUTH EXCLUSIVO: Utilizar estritamente `bancoDados/escolasRuraisFiltradas.db` (5 views pré-calculadas), `dadosFiltrados/` e `resultados/`.",
+    "FONT_OF_TRUTH EXCLUSIVO: Utilizar estritamente `bancoDados/escolas_rurais_app.db` (5 views pré-calculadas), `dadosFiltrados/` e `resultados/`.",
     "IMUTABILIDADE READ_ONLY: Abrir SQLite exclusivamente via URI `file:...?mode=ro&immutable=1`; jamais escrever, revisar, limpar ou alterar arquivos originais.",
     "ZERO FONTES DA WEB: Proibido consumir APIs externas, tiles online, Google Fonts, Google Maps Platform ou CDNs em tempo de execução ou compilação.",
     "ZERO NOVAS ANÁLISES: Proibido criar regressões, inferências, reclassificações ou novos indicadores não contidos nas views e tabelas consolidadas.",
@@ -46,7 +46,7 @@ CATALOGO_PROMPTS_AGENTES: dict[str, AgentPromptSpec] = {
         system_prompt=(
             "Você é o AgenteExtratorFontOfTruth. Sua única responsabilidade é ler em modo "
             "estritamente SOMENTE LEITURA (`?mode=ro&immutable=1`) as 5 views consolidadas de "
-            "`bancoDados/escolasRuraisFiltradas.db` (`vw_analise_geral_ano_uf`, "
+            "`bancoDados/escolas_rurais_app.db` (`vw_analise_geral_ano_uf`, "
             "`vw_qt_escolas_rurais_uf_ano`, `vw_qtd_escolas_sem_acumulado_ano`, "
             "`vw_qtd_tudo_por_ano`, `vw_variacao_entre_anos_por_uf`), os arquivos analíticos de "
             "`dadosFiltrados/` (`resumo_anual_mat_doc_esc.csv`, `totais_por_uf.csv`, "
@@ -56,7 +56,7 @@ CATALOGO_PROMPTS_AGENTES: dict[str, AgentPromptSpec] = {
         ),
         strict_guardrails=GLOBAL_FONT_OF_TRUTH_GUARDRAILS,
         inputs=[
-            "bancoDados/escolasRuraisFiltradas.db",
+            "bancoDados/escolas_rurais_app.db",
             "dadosFiltrados/resumo_anual_mat_doc_esc.csv",
             "dadosFiltrados/totais_por_uf.csv",
             "dadosFiltrados/municipios_trajetorias_rurais_brasil.csv",
@@ -157,7 +157,7 @@ CATALOGO_PROMPTS_AGENTES: dict[str, AgentPromptSpec] = {
         system_prompt=(
             "Você é o AgenteAuditorFidelidadeQA. Audite rigorosamente todos os artefatos gerados: "
             "(1) zero URLs HTTP/HTTPS externas no HTML standalone e nos bundles JS/CSS do Web App; "
-            "(2) paridade numérica exata com as 5 views de `escolasRuraisFiltradas.db` e com os "
+            "(2) paridade numérica exata com as 5 views de `escolas_rurais_app.db` e com os "
             "4.124 municípios de `municipios_trajetorias_rurais_brasil.csv`; "
             "(3) hashes SHA-256 idênticos nos arquivos originais para atestar imutabilidade READ_ONLY; "
             "(4) renderização completa das 6 abas em navegador headless."

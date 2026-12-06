@@ -4,7 +4,7 @@ Orquestrador Multi-Agente — Dashboard & Web App GitHub Escolas Rurais (2016–
 ---------------------------------------------------------------------------------
 Orquestra os agentes especializados do ecossistema (100% FONT_OF_TRUTH / Zero Web):
   0. CatalogoPromptsAgentes (exporta especificações de Prompt Engineering)
-  1. AgenteExtratorFontOfTruth (READ_ONLY / imutável sobre escolasRuraisFiltradas.db)
+  1. AgenteExtratorFontOfTruth (READ_ONLY / imutável sobre escolas_rurais_app.db)
   2. AgenteConectorMalhaIBGE (validação local offline das malhas IBGE 27 UFs + 5.570 municípios)
   3. AgenteEspecialistaGIS (topologia WGS84, quantização, bbox/centroides e 27 shards municipais)
   4. AgenteQGISMCP (PyQGIS 3.44 / MCP para projeto `.qgz` e classes coropléticas temáticas)

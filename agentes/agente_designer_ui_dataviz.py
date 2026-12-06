@@ -13,9 +13,8 @@ Princípios Arquiteturais:
     tabelas clicáveis, foco visível, tipografia tabular e zero poluição visual.
   - Zero Fontes da Web / Zero CDNs: 100% CSS autônomo + SVG vetorial nativo
     + Canvas/DOM puro com carregamento instantâneo offline.
-  - Fidelidade Absoluta ao FONT_OF_TRUTH: apenas projeta visualmente os dados
-    extraídos de `escolasRuraisFiltradas.db` (5 views), `dadosFiltrados/` e
-    `resultados/`, preservando totais nacionais e estaduais originais.
+  - Fidelidade Absoluta ao FONT_OF_TRUTH: projeta visualmente em infográficos
+    editoriais os dados extraídos de `escolas_rurais_app.db` (somente leitura).
 """
 
 from __future__ import annotations
@@ -27,8 +26,8 @@ from typing import Any
 @dataclass(frozen=True)
 class DesignTokens:
     agent_id: str = "AgenteDesignerInterfaceVisualizacao"
-    version: str = "2.1.0"
-    theme_default: str = "light"
+    version: str = "3.0.0"
+    theme_default: str = "dark"
     palette: dict[str, str] = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
@@ -40,7 +39,7 @@ class DesignTokens:
                     "ativa": "#0F766E",
                     "paralisada": "#D97706",
                     "extinta": "#BE123C",
-                    "total_matricula": "#1D4ED8",
+                    "total_matricula": "#2563EB",
                     "docente_fluxo": "#6D28D9",
                 },
             )
@@ -50,7 +49,7 @@ class AgenteDesignerInterfaceVisualizacao:
     """Agente especialista em UI/UX e DataViz responsável pelo sistema visual e motor gráfico SVG."""
 
     AGENT_ID = "AgenteDesignerInterfaceVisualizacao"
-    VERSION = "2.0.0"
+    VERSION = "3.0.0"
 
     def __init__(self) -> None:
         self.tokens = DesignTokens()
@@ -62,10 +61,10 @@ class AgenteDesignerInterfaceVisualizacao:
   --bg-surface: #ffffff;
   --bg-subtle: #edf0ec;
   --bg-elevated: #fafbf9;
-  --bg-header: rgba(255, 255, 255, 0.92);
+  --bg-header: rgba(255, 255, 255, 0.94);
   --border: #dce2dc;
   --border-strong: #c2ccc4;
-  --ink: #0f172a;
+  --ink: #09090b;
   --ink-2: #334155;
   --muted: #5b6874;
   --c-active: #0f766e;
@@ -74,19 +73,19 @@ class AgenteDesignerInterfaceVisualizacao:
   --c-par-soft: rgba(217, 119, 6, 0.12);
   --c-ext: #be123c;
   --c-ext-soft: rgba(190, 18, 60, 0.11);
-  --c-total: #1d4ed8;
-  --c-total-soft: rgba(29, 78, 216, 0.10);
+  --c-total: #2563eb;
+  --c-total-soft: rgba(37, 99, 235, 0.10);
   --c-doc: #6d28d9;
   --c-doc-soft: rgba(109, 40, 217, 0.11);
-  --c-grid: #e6ebe6;
+  --c-grid: #e4e4e7;
   --map-empty: #e8ece8;
   --map-stroke: #ffffff;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 4px rgba(15, 23, 42, 0.03);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
   --radius-lg: 14px;
   --radius-md: 9px;
-  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "DM Sans", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
 }
 
 [data-theme="dark"] {
@@ -871,19 +870,160 @@ footer.site-footer {
   color: var(--muted);
 }
 
-/* Responsive */
-@media (max-width: 1120px) {
+/* Editorial Infographic Cards (Zero Spreadsheet Tables) */
+.infog-grid-uf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 12px;
+}
+.infog-uf-card, .infog-mun-card, .infog-school-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 15px;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.infog-uf-card { cursor: pointer; }
+.infog-uf-card:hover, .infog-mun-card:hover, .infog-school-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.infog-uf-card.is-selected {
+  border-color: var(--c-total);
+  background: var(--c-total-soft);
+}
+.infog-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.infog-metrics-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.infog-stat-box {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.infog-stat-lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 700;
+}
+.infog-stat-val {
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 1px;
+  font-family: var(--font-mono);
+}
+.mun-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.school-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+.timeline-10-strip {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin-top: 8px;
+}
+.timeline-10-cell {
+  height: 9px;
+  border-radius: 3px;
+}
+.timeline-10-years {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+}
+.annual-infog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.annual-infog-row {
+  display: grid;
+  grid-template-columns: 58px minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Adaptive Responsive Layout: Notebooks, Tablets & Smartphones */
+.control-ribbon { z-index: 60; }
+.hud-tooltip { z-index: 1200; }
+
+@media (max-width: 1180px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .col-8, .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
   .year-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 768px) {
-  .card { content-visibility: auto; contain-intrinsic-size: 320px; }
+@media (max-width: 900px) {
+  .topbar-inner, .ribbon-inner, .ribbon-top { flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; max-width: 100%; }
+  .header-actions { width: 100%; justify-content: flex-start; }
+  .tabs-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    max-width: 100%;
+  }
+  .tabs-nav::-webkit-scrollbar { display: none; }
+  .tab-btn { flex: 0 0 auto; min-height: 40px; }
+  .filters-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .filter-field { width: 100%; }
+  .filter-field select { width: 100%; min-height: 40px; }
 }
 @media (max-width: 640px) {
-  .topbar, .control-ribbon, .container { padding-left: 14px; padding-right: 14px; }
-  .kpi-grid { grid-template-columns: 1fr; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  .topbar, .control-ribbon, .container { padding-left: 12px; padding-right: 12px; max-width: 100%; overflow-x: hidden; }
+  .topbar { padding-top: 14px; padding-bottom: 14px; }
+  .topbar h1 { font-size: 19px; word-break: break-word; }
+  .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .header-actions .btn { width: 100%; justify-content: center; padding: 7px 8px; font-size: 11.5px; }
+  .control-ribbon { position: relative; padding-top: 8px; padding-bottom: 10px; }
+  .filters-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .filter-field { flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+  .filter-field select { min-width: 0 !important; width: 100%; max-width: 100%; font-size: 12px; padding: 6px 8px; }
+  #btnResetFilters { grid-column: span 2; justify-content: center; }
+  .kpi-grid { grid-template-columns: 1fr; gap: 10px; }
+  .kpi-card { min-width: 0; padding: 13px 14px; }
+  .kpi-foot { flex-wrap: wrap; gap: 6px; }
   .year-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 14px; border-radius: 12px; min-width: 0; }
+  .card-head { flex-direction: column; align-items: stretch; gap: 8px; }
+  .seg-group { display: flex; flex-wrap: wrap; width: 100%; }
+  .seg-btn { flex: 1 1 auto; text-align: center; min-height: 36px; }
+  .infog-grid-uf, .mun-card-grid, .school-card-grid { grid-template-columns: 1fr; }
+  .annual-infog-row { grid-template-columns: 1fr; gap: 6px; }
+  .btn { min-height: 38px; }
 }
 @media print {
   .control-ribbon, .header-actions, .seg-group, .table-toolbar, .pagination-bar { display: none !important; }
@@ -919,10 +1059,10 @@ footer.site-footer {
     <div class="ribbon-top">
       <div class="tabs-nav" role="tablist">
         <button class="tab-btn active" data-tab="visao" role="tab" aria-selected="true">1. Visão Executiva &amp; Mapa</button>
-        <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false">2. Dinâmica &amp; Dependência</button>
+        <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false">2. Dinâmica &amp; Alertas Censo</button>
         <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false">3. Panorama Estadual <span class="tab-count">27 UFs</span></button>
-        <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false">4. Trajetórias &amp; Retorno <span class="tab-count">50.960</span></button>
-        <button class="tab-btn" data-tab="municipios" role="tab" aria-selected="false">5. Municípios <span class="tab-count">4.124</span> &amp; Views</button>
+        <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false">4. Trajetórias Escolares <span class="tab-count">100,6 mil</span></button>
+        <button class="tab-btn" data-tab="municipios" role="tab" aria-selected="false">5. Retrato Municipal <span class="tab-count">4.790</span></button>
         <button class="tab-btn" data-tab="mapagis" role="tab" aria-selected="false">6. Mapa Jornalístico <span class="tab-count">3 Níveis</span></button>
       </div>
 
@@ -969,7 +1109,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Trajetória Histórica da Rede Rural (<span id="lblSpanMain">2016–2025</span>)</h2>
-            <p class="card-sub">Passe o cursor sobre qualquer ano para leitura simultânea; rótulos diretos destacam o último ano</p>
+            <p class="card-sub">Passe o cursor ou toque sobre qualquer ano para leitura simultânea; rótulos diretos destacam o último ano</p>
           </div>
           <div class="seg-group" id="segMainChartMode">
             <button class="seg-btn active" data-mode="status" type="button">Total / Ativas / Inativas</button>
@@ -985,7 +1125,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Mapa Interativo por UF (27 Estados)</h2>
-            <p class="card-sub">Clique em qualquer estado para filtrar todo o painel instantaneamente</p>
+            <p class="card-sub">Toque ou clique em qualquer estado para filtrar todo o painel instantaneamente</p>
           </div>
           <select id="mapMetricSelect" aria-label="Métrica do mapa">
             <option value="inativas_fim">Inativas no Ano Final</option>
@@ -1005,7 +1145,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Linha do Tempo Interativa: Inspeção de Marcos Anuais</h2>
-            <p class="card-sub">Clique em qualquer marco da série para inspecionar o balanço completo</p>
+            <p class="card-sub">Selecione qualquer marco da série para inspecionar o retrato completo do ano</p>
           </div>
           <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
         </div>
@@ -1015,7 +1155,7 @@ footer.site-footer {
     </div>
   </section>
 
-  <!-- ABA 2: DINÂMICA & DEPENDÊNCIA -->
+  <!-- ABA 2: DINÂMICA, RAZÃO ALUNO/DOCENTE & ALERTAS DO CENSO -->
   <section class="tab-panel" id="tab-dinamica" role="tabpanel">
     <div class="grid-12">
       <article class="card col-6">
@@ -1033,7 +1173,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Composição da Inatividade: Paralisadas vs. Extintas</h2>
-            <p class="card-sub">Código 2 (suspensão temporária) vs. Códigos 3 e 4 (baixa por extinção)</p>
+            <p class="card-sub">Suspensão temporária (Código 2) vs. encerramento definitivo (Código 3)</p>
           </div>
         </div>
         <div class="chart-box" id="chartInatComposition"></div>
@@ -1044,6 +1184,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Matrículas vs. Corpo Docente Rural (Eixo Duplo)</h2>
+            <p class="card-sub">Encolhimento de matrículas frente à recomposição docente no campo</p>
           </div>
         </div>
         <div class="chart-box" id="chartMatDocDual"></div>
@@ -1053,8 +1194,8 @@ footer.site-footer {
       <article class="card col-6">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Dependência Administrativa (TP_DEPENDENCIA)</h2>
-            <p class="card-sub" id="depSubLabel">Distribuição anual entre Municipal, Estadual, Privada e Federal</p>
+            <h2 class="card-title">Dependência Administrativa (Rede de Ensino)</h2>
+            <p class="card-sub" id="depSubLabel">Predominância municipal na oferta de educação rural</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <div class="seg-group" id="segDepUniverse">
@@ -1070,6 +1211,26 @@ footer.site-footer {
         <div class="chart-box" id="chartDependency"></div>
         <div class="legend-row" id="legendDependency"></div>
       </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Infográfico: Razão Alunos por Docente no Campo</h2>
+            <p class="card-sub">Evolução da densidade de atendimento por professor nas escolas rurais</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartRazaoAlunoDocente"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Radar Editorial: Alertas e Anomalias do Censo</h2>
+            <p class="card-sub">Escolas declaradas ativas sem equipe/alunos e registros especiais (Cód. 88888)</p>
+          </div>
+        </div>
+        <div class="chart-box" id="chartCensoAlertas"></div>
+      </article>
     </div>
   </section>
 
@@ -1080,7 +1241,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Balanço Comparativo por UF (Ano Inicial vs. Ano Final)</h2>
-            <p class="card-sub">Gráfico Dumbbell: círculo vazado = início da janela, círculo sólido = fim da janela (clique na UF para filtrar)</p>
+            <p class="card-sub">Círculo vazado = início da janela, círculo sólido = fim da janela (toque na UF para filtrar)</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <div class="seg-group" id="segDumbbellMetric">
@@ -1118,7 +1279,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Matriz de Calor Espácio-Temporal (27 UFs × 10 Anos)</h2>
-            <p class="card-sub">Identificação imediata de choques anuais (ex.: BA 2018→2019) e estoques persistentes (ex.: MG)</p>
+            <p class="card-sub">Leitura rápida de choques anuais estaduais e estoques persistentes de paralisação</p>
           </div>
           <div class="seg-group" id="segHeatmapMetric">
             <button class="seg-btn active" data-hm="inat" type="button">Inativas / Ano</button>
@@ -1154,33 +1315,23 @@ footer.site-footer {
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Consolidado Decenal das 27 Unidades da Federação (2016–2025)</h2>
+            <h2 class="card-title">Painel Visual das 27 Unidades da Federação (2016–2025)</h2>
+            <p class="card-sub">Cartões comparativos com termômetro de inatividade e saldo decenal — toque em um estado para filtrar</p>
           </div>
+          <select id="selUfCardSort" aria-label="Ordenar cartões estaduais">
+            <option value="registros_inativas">Ordenar: Maior Volume de Inatividade</option>
+            <option value="pct_inat">Ordenar: Maior Taxa de Inatividade (%)</option>
+            <option value="escolas_unicas_2016_2025">Ordenar: Total de Escolas Únicas</option>
+            <option value="soma_matriculas_periodo">Ordenar: Volume de Matrículas</option>
+            <option value="NO_UF">Ordenar: Ordem Alfabética (A–Z)</option>
+          </select>
         </div>
-        <div class="table-wrap">
-          <table class="data-table" id="tableUFs">
-            <thead>
-              <tr>
-                <th class="sortable" data-sort="NO_UF">UF / Região</th>
-                <th class="sortable" data-sort="escolas_unicas_2016_2025">Únicas Rurais</th>
-                <th class="sortable" data-sort="unicas_inativas">Únicas Inativas</th>
-                <th class="sortable" data-sort="registros_ativas">Reg. Ativas</th>
-                <th class="sortable" data-sort="registros_inativas">Reg. Inativas</th>
-                <th class="sortable" data-sort="pct_inat">% Inat.</th>
-                <th class="sortable" data-sort="inat_2016">Inat. 2016</th>
-                <th class="sortable" data-sort="inat_2025">Inat. 2025</th>
-                <th class="sortable" data-sort="saldo_inat">Saldo Inat.</th>
-                <th class="sortable" data-sort="soma_matriculas_periodo">Matrículas (Década)</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyUFs"></tbody>
-          </table>
-        </div>
+        <div class="infog-grid-uf" id="ufInfographicGrid"></div>
       </article>
     </div>
   </section>
 
-  <!-- ABA 4: TRAJETÓRIAS & RETORNO -->
+  <!-- ABA 4: TRAJETÓRIAS ESCOLARES -->
   <section class="tab-panel" id="tab-trajetorias" role="tabpanel">
     <div class="kpi-grid" id="trajKpiGrid"></div>
 
@@ -1199,7 +1350,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Fluxo Anual de Transições na Base de Inativas (Brasil)</h2>
-            <p class="card-sub">Saídas anuais, novas entradas (1ª ocorrência) e retornos após hiato ativo · Fonte: Microdados do Censo Escolar/INEP (2016–2025)</p>
+            <p class="card-sub">Saídas anuais, novas entradas (1ª ocorrência) e retornos após hiato ativo · Censo Escolar/INEP (2016–2025)</p>
           </div>
         </div>
         <div class="chart-box" id="chartTransitionsAnnual"></div>
@@ -1210,7 +1361,7 @@ footer.site-footer {
         <div class="card-head">
           <div>
             <h2 class="card-title">Top 12 Estados por Destino Longitudinal das Escolas Únicas</h2>
-            <p class="card-sub">Comparativo de saídas após extinção, permanência paralisada até 2025 e casos de retorno</p>
+            <p class="card-sub">Comparativo de baixas por extinção, permanência paralisada até 2025 e casos de retorno</p>
           </div>
         </div>
         <div class="chart-box" id="chartTrajByUF"></div>
@@ -1220,39 +1371,25 @@ footer.site-footer {
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Explorador Auditável de Trajetórias Individuais (Todas as 50.960 Escolas Únicas)</h2>
+            <h2 class="card-title">Fichário Infográfico de Escolas Rurais (Linha do Tempo 2016–2025)</h2>
+            <p class="card-sub">Selecione uma UF no topo para descriptografar todas as escolas do estado com linha do tempo visual ano a ano</p>
           </div>
         </div>
         <div class="table-toolbar">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <select id="fTrajTipo">
-              <option value="TODAS">Todas as Trajetórias</option>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">
+            <select id="fTrajTipo" style="flex:1 1 220px">
+              <option value="TODAS">Todos os Perfis de Trajetória</option>
+              <option value="ALERTA">Com Alerta Censo (Sem Equipe/Alunos ou Cód. 88888)</option>
               <option value="Reativada temporariamente (hiato) e reinativada">Reativada (hiato) e reinativada</option>
-              <option value="Deixou de constar após Paralisada (provável reativação)">Saída pós-paralisada (provável reativação)</option>
-              <option value="Permanece Paralisada até 2025">Permanece Paralisada até 2025</option>
-              <option value="Permanece inativa até 2025 (Paralisada -> Extinta)">Paralisada → Extinta (até 2025)</option>
-              <option value="Deixou de constar após Extinta (baixa definitiva / reativação rara)">Saída após Extinta</option>
-              <option value="Permanece Extinta até 2025">Permanece Extinta até 2025</option>
+              <option value="Deixou de constar após Paralisada (provável reativação)">Saída pós-paralisada (provável retorno)</option>
+              <option value="Permanece Paralisada até 2025">Permanece Paralisada em 2025</option>
+              <option value="Permanece Extinta até 2025">Extinta na Década</option>
             </select>
-            <input type="text" id="txtSearchSchool" placeholder="Buscar escola, código INEP ou município..." style="min-width:260px" />
+            <input type="text" id="txtSearchSchool" placeholder="Buscar escola, código INEP ou município..." style="flex:2 1 240px" />
           </div>
           <span class="mono" id="schoolSampleCount" style="font-size:12px;color:var(--muted)"></span>
         </div>
-        <div class="table-wrap" style="max-height:380px">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Cód. INEP</th>
-                <th style="text-align:left">Escola</th>
-                <th style="text-align:left">Município / UF</th>
-                <th style="text-align:left">Rede</th>
-                <th style="text-align:left">Trajetória Longitudinal</th>
-                <th style="text-align:left">Histórico nas Bases Inativas</th>
-              </tr>
-            </thead>
-            <tbody id="tbodySchools"></tbody>
-          </table>
-        </div>
+        <div class="school-card-grid" id="schoolInfographicGrid"></div>
         <div class="pagination-bar">
           <span id="schoolPageInfo"></span>
           <div style="display:flex;gap:6px">
@@ -1264,50 +1401,32 @@ footer.site-footer {
     </div>
   </section>
 
-  <!-- ABA 5: MUNICÍPIOS (4.124) & VIEWS SQLITE -->
+  <!-- ABA 5: RETRATO MUNICIPAL (4.790 MUNICÍPIOS) & ESTOQUE DECENAL -->
   <section class="tab-panel" id="tab-municipios" role="tabpanel">
     <div class="grid-12">
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Granularidade Municipal Completa (4.124 Municípios com Inativas Rurais)</h2>
+            <h2 class="card-title">Retratos Municipais da Educação do Campo (4.790 Municípios · 2016–2025)</h2>
+            <p class="card-sub">Cartões visuais com balanço de escolas ativas, matrículas, docentes e paralisação — toque para abrir no Mapa 3 Níveis</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Exportar Municípios Filtrados (CSV)</button>
+          <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Baixar Dados Filtrados (CSV)</button>
         </div>
         <div class="table-toolbar">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-            <input type="text" id="txtSearchMun" placeholder="Buscar município ou código IBGE..." style="min-width:250px" />
-            <select id="selMunSort">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">
+            <input type="text" id="txtSearchMun" placeholder="Buscar município, UF ou código IBGE..." style="flex:2 1 230px" />
+            <select id="selMunSort" style="flex:1 1 220px">
+              <option value="unicas">Ordenar: Maior Nº de Escolas Inativas na Década</option>
               <option value="par_2025">Ordenar: Paralisadas em 2025</option>
-              <option value="unicas">Ordenar: Escolas Únicas Inativas</option>
-              <option value="tempo_medio">Ordenar: Maior Tempo Médio Paralisada</option>
-              <option value="ext_total">Ordenar: Total Extintas</option>
-              <option value="voltou">Ordenar: Voltaram a Funcionar</option>
-              <option value="f10">Ordenar: Paralisadas há 10 Anos</option>
+              <option value="queda_ativas">Ordenar: Maior Perda de Escolas Ativas (16→25)</option>
+              <option value="ext_total">Ordenar: Maior Nº de Escolas Extintas</option>
+              <option value="mat_2025">Ordenar: Maior Volume de Matrículas em 2025</option>
+              <option value="alertas">Ordenar: Ocorrências Ativas sem Equipe/Alunos</option>
             </select>
           </div>
           <span class="mono" id="munMatchSummary" style="font-size:12px;color:var(--muted)"></span>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Município / UF (IBGE)</th>
-                <th>Únicas Inat.</th>
-                <th>Ext. Total</th>
-                <th>Ext. Direta</th>
-                <th>Paral. → Ext.</th>
-                <th>Voltaram</th>
-                <th>Ativas 2025</th>
-                <th>Reincid.</th>
-                <th>Paral. 2025</th>
-                <th>Tempo Médio</th>
-                <th>Faixas (1–2 | 3–5 | 6–9 | 10a)</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyMun"></tbody>
-          </table>
-        </div>
+        <div class="mun-card-grid" id="munInfographicGrid"></div>
         <div class="pagination-bar">
           <span id="munPageInfo"></span>
           <div style="display:flex;gap:6px">
@@ -1317,58 +1436,24 @@ footer.site-footer {
         </div>
       </article>
 
-      <article class="card col-12">
+      <article class="card col-6">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Série Analítica das Views SQLite (Recorte Selecionado)</h2>
+            <h2 class="card-title">Infográfico Decenal: Ativas vs. Inativas por Ano</h2>
+            <p class="card-sub">Proporção visual anual da rede rural no recorte ativo</p>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Ano</th>
-                <th>Total Rurais</th>
-                <th>Ativas (1)</th>
-                <th>Inativas (2,3,4)</th>
-                <th>Paralisadas (2)</th>
-                <th>Extintas (3,4)</th>
-                <th>Municipais</th>
-                <th>Estaduais</th>
-                <th>Privadas</th>
-                <th>Federais</th>
-                <th>Matrículas</th>
-                <th>Docentes</th>
-                <th>Var. Total (%)</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyRawAnnual"></tbody>
-          </table>
-        </div>
+        <div class="annual-infog-stack" id="chartRedeAnualInfographic"></div>
       </article>
 
-      <article class="card col-12">
+      <article class="card col-6">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Estoque Anual, Novas Escolas Únicas (Sem Dupla Contagem) &amp; Acumulados</h2>
+            <h2 class="card-title">Infográfico de Estoque Único (Sem Dupla Contagem)</h2>
+            <p class="card-sub">Novas escolas únicas inativas a cada ano e acumulado histórico</p>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Ano</th>
-                <th>Ativas no Ano</th>
-                <th>Inativas no Ano</th>
-                <th>Novas Únicas Ativas</th>
-                <th>Novas Únicas Inativas</th>
-                <th>Acum. Únicas Ativas</th>
-                <th>Acum. Únicas Inativas</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyUnicasAcumulados"></tbody>
-          </table>
-        </div>
+        <div class="annual-infog-stack" id="chartUnicasEstoqueInfographic"></div>
       </article>
     </div>
   </section>
@@ -1653,24 +1738,23 @@ footer.site-footer {
     const traj = PRELIM.longitudinal_inativas.traj_counts;
     const retTotal = (traj["Reativada temporariamente (hiato) e reinativada"] || 0) + (traj["Deixou de constar após Paralisada (provável reativação)"] || 0);
     const scopeTxt = STATE.munVm
-      ? `<strong>Nível 3 Municipal Ativo (${escHtml(STATE.munVm.nome)} / ${escHtml(STATE.munVm.uf)} · IBGE ${escHtml(STATE.munVm.codarea)}):</strong> Únicas Inativas: <strong>${fmtInt(STATE.munVm.unicasInativas)}</strong> · Paralisadas 2025: <strong>${fmtInt(STATE.munVm.paralisadas2025)}</strong> · Extintas: <strong>${fmtInt(STATE.munVm.extintasTotal)}</strong> · Voltaram: <strong>${fmtInt(STATE.munVm.voltaramTotal)}</strong> <span style="color:var(--muted)">(KPIs superiores mantêm consolidado estadual de ${escHtml(STATE.uf)})</span>.`
+      ? `<strong>Nível 3 Municipal Ativo (${escHtml(STATE.munVm.nome)} / ${escHtml(STATE.munVm.uf)} · IBGE ${escHtml(STATE.munVm.codarea)}):</strong> Ativas: <strong>${fmtInt(STATE.munVm.ativas2016)} → ${fmtInt(STATE.munVm.ativas2025)}</strong> · Inativas Únicas: <strong>${fmtInt(STATE.munVm.unicasInativas)}</strong> · Matrículas 2025: <strong>${fmtInt(STATE.munVm.matriculas2025)}</strong>.`
       : (STATE.uf === "BRASIL" && STATE.regiao === "TODAS"
         ? `<strong>Panorama Nacional (FONT_OF_TRUTH):</strong> Participação rural no Censo passou de <strong>${fmtDec(diag.rural_share_2016_pct, 2)}%</strong> (2016) para <strong>${fmtDec(diag.rural_share_2025_pct, 2)}%</strong> (2025, ${fmtDec(diag.rural_code2_share_delta_pp, 2)} p.p.).`
-        : `<strong>Recorte Filtrado Ativo:</strong> Visualizando <strong>${escHtml(getScopeLabel())}</strong> diretamente das views de <code>escolasRuraisFiltradas.db</code>.`);
+        : `<strong>Recorte Filtrado Ativo:</strong> Visualizando <strong>${escHtml(getScopeLabel())}</strong> diretamente de <code>escolas_rurais_app.db</code>.`);
 
     document.getElementById("structuralContextBar").innerHTML = `
       <div>${scopeTxt}</div>
       <div class="num" style="color:var(--muted)">
-        Base longitudinal Brasil: <strong>50.960</strong> escolas únicas inativas · <strong style="color:var(--c-active)">${fmtInt(retTotal)}</strong> evidências de retorno à atividade
+        Catálogo nacional: <strong>100.677</strong> escolas rurais únicas · <strong>4.790</strong> municípios · <strong style="color:var(--c-active)">${fmtInt(retTotal)}</strong> evidências de retorno
       </div>
     `;
 
-    // Nota de integridade para o 1 registro sem UF informada em 2025
     const noteEl = document.getElementById("truthNoteInline");
-    if (STATE.uf === "BRASIL" && STATE.regiao === "TODAS") {
-      noteEl.textContent = "Nota da view: total nacional 2025 (69.975) inclui 1 escola ativa municipal sem UF informada no Censo.";
-    } else {
-      noteEl.textContent = "Dados extraídos diretamente de vw_analise_geral_ano_uf e municipios_trajetorias_rurais_brasil.csv.";
+    if (noteEl) {
+      noteEl.textContent = STATE.uf === "BRASIL" && STATE.regiao === "TODAS"
+        ? "Nota técnica: total nacional 2025 (69.975) inclui 1 escola ativa municipal sem UF informada no Censo."
+        : "Dados extraídos em modo somente leitura de escolas_rurais_app.db.";
     }
   }
 
@@ -2593,8 +2677,110 @@ footer.site-footer {
     });
   }
 
+  function renderRazaoAlunoDocenteChart(data) {
+    const box = document.getElementById("chartRazaoAlunoDocente");
+    if (!box || !data.length) return;
+    const rows = data.map(d => ({
+      ano: d.ano,
+      ratio: d.razao_aluno_docente ?? (d.total_docentes_rurais ? (d.total_matriculas_rurais / d.total_docentes_rurais) : 0),
+      mat: d.total_matriculas_rurais || 0,
+      doc: d.total_docentes_rurais || 0
+    }));
+    const first = rows[0], last = rows[rows.length - 1];
+    const delta = last.ratio - first.ratio;
+    const maxR = Math.max(16, ...rows.map(r => r.ratio)) * 1.08;
+    const minR = Math.max(0, Math.min(...rows.map(r => r.ratio)) * 0.85);
+    const w = 560, h = 210, pad = { l: 42, r: 24, t: 18, b: 28 };
+    const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+    const px = i => pad.l + (i / Math.max(1, rows.length - 1)) * iw;
+    const py = v => pad.t + ih - ((v - minR) / Math.max(0.1, maxR - minR)) * ih;
+    const pts = rows.map((r, i) => `${px(i).toFixed(1)},${py(r.ratio).toFixed(1)}`).join(" ");
+
+    let circles = "";
+    rows.forEach((r, i) => {
+      const cx = px(i), cy = py(r.ratio);
+      circles += `<g>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="var(--c-doc)"></circle>
+        <text x="${cx.toFixed(1)}" y="${(cy - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" class="mono" fill="var(--ink)">${fmtDec(r.ratio, 1)}</text>
+        <text x="${cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${r.ano}</text>
+      </g>`;
+    });
+
+    box.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px">
+        <div class="infog-stat-box">
+          <div class="infog-stat-lbl">Em ${first.ano}</div>
+          <div class="infog-stat-val" style="color:var(--ink)">${fmtDec(first.ratio, 2)} <span style="font-size:11px;font-weight:500;color:var(--muted)">alunos/prof.</span></div>
+        </div>
+        <div class="infog-stat-box">
+          <div class="infog-stat-lbl">Em ${last.ano}</div>
+          <div class="infog-stat-val" style="color:var(--c-doc)">${fmtDec(last.ratio, 2)} <span style="font-size:11px;font-weight:500;color:var(--muted)">alunos/prof.</span></div>
+        </div>
+        <div class="infog-stat-box">
+          <div class="infog-stat-lbl">Mudança Estrutural</div>
+          <div class="infog-stat-val" style="color:var(--c-active)">${delta >= 0 ? "+" : ""}${fmtDec(delta, 2)}</div>
+        </div>
+      </div>
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Razão alunos por docente">
+        <line x1="${pad.l}" y1="${pad.t + ih}" x2="${w - pad.r}" y2="${pad.t + ih}" stroke="var(--c-grid)" stroke-width="1"/>
+        <polyline fill="none" stroke="var(--c-doc)" stroke-width="3" stroke-linecap="round" points="${pts}"/>
+        ${circles}
+      </svg>
+    `;
+  }
+
+  function renderCensoAlertasInfographic() {
+    const box = document.getElementById("chartCensoAlertas");
+    if (!box) return;
+    const ca = FILT.censo_alertas || { por_uf: [], por_ano: [], total_ativas_sem_equipe_alunos: 0, total_cod_88888: 0 };
+    const activeSiglas = getActiveSiglaSet();
+    const ufRows = (ca.por_uf || []).filter(r => !activeSiglas || activeSiglas.has(r.SG_UF));
+    const totSemEq = ufRows.reduce((a, r) => a + (r.ativas_sem_equipe_alunos || 0), 0);
+    const tot88888 = ufRows.reduce((a, r) => a + (r.registros_cod_88888 || 0), 0);
+    const top8 = ufRows.slice(0, 8);
+    const maxBar = Math.max(1, ...top8.map(r => (r.ativas_sem_equipe_alunos || 0) + (r.registros_cod_88888 || 0)));
+
+    const barsHtml = top8.map(r => {
+      const vSem = r.ativas_sem_equipe_alunos || 0;
+      const vCod = r.registros_cod_88888 || 0;
+      const wSem = (vSem * 100) / maxBar;
+      const wCod = (vCod * 100) / maxBar;
+      return `
+        <div style="display:grid;grid-template-columns:46px 1fr 78px;align-items:center;gap:8px;margin-bottom:6px;font-size:11.5px">
+          <strong class="mono" style="color:var(--ink)">${escHtml(r.SG_UF)}</strong>
+          <div style="height:10px;border-radius:999px;background:var(--bg-subtle);display:flex;overflow:hidden">
+            <span style="width:${wSem.toFixed(1)}%;background:var(--c-ext)" title="Ativas s/ equipe: ${fmtInt(vSem)}"></span>
+            <span style="width:${wCod.toFixed(1)}%;background:var(--c-par)" title="Cód. 88888: ${fmtInt(vCod)}"></span>
+          </div>
+          <span class="mono" style="text-align:right;font-size:11px;color:var(--muted)">${fmtInt(vSem + vCod)} reg.</span>
+        </div>
+      `;
+    }).join("");
+
+    box.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:12px">
+        <div class="infog-stat-box" style="border-left:3px solid var(--c-ext)">
+          <div class="infog-stat-lbl">Ativas s/ Equipe ou Alunos</div>
+          <div class="infog-stat-val" style="color:var(--c-ext)">${fmtInt(totSemEq)} <span style="font-size:10.5px;font-weight:500;color:var(--muted)">registros</span></div>
+        </div>
+        <div class="infog-stat-box" style="border-left:3px solid var(--c-par)">
+          <div class="infog-stat-lbl">Registros Cód. 88888</div>
+          <div class="infog-stat-val" style="color:var(--c-par)">${fmtInt(tot88888)} <span style="font-size:10.5px;font-weight:500;color:var(--muted)">registros</span></div>
+        </div>
+      </div>
+      <div style="font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted);margin-bottom:6px">
+        Concentração Estadual de Alertas (Rubi = Sem Equipe/Alunos · Âmbar = Cód. 88888)
+      </div>
+      <div>${barsHtml || '<div style="color:var(--muted);font-size:12px">Sem alertas registrados para o filtro atual.</div>'}</div>
+    `;
+  }
+
   function renderUFTable() {
-    const tbody = document.getElementById("tbodyUFs");
+    const grid = document.getElementById("ufInfographicGrid");
+    if (!grid) return;
+    const sortSel = document.getElementById("selUfCardSort");
+    const sortKey = sortSel ? sortSel.value : "registros_inativas";
+
     let rows = FILT.totais_por_uf
       .filter(u => u.NO_UF && u.SG_UF)
       .map(u => {
@@ -2613,31 +2799,60 @@ footer.site-footer {
 
     if (STATE.regiao !== "TODAS") rows = rows.filter(r => r.regiao === STATE.regiao);
 
-    const { key, dir } = STATE.ufTableSort;
     rows.sort((a, b) => {
-      if (typeof a[key] === "string") return a[key].localeCompare(b[key], "pt-BR") * dir;
-      return ((a[key] || 0) - (b[key] || 0)) * dir;
+      if (sortKey === "NO_UF") return a.NO_UF.localeCompare(b.NO_UF, "pt-BR");
+      return (b[sortKey] || 0) - (a[sortKey] || 0);
     });
 
-    tbody.innerHTML = rows.map(r => {
+    grid.innerHTML = rows.map(r => {
       const sel = STATE.uf === r.NO_UF;
-      return `<tr class="clickable${sel ? " selected-row" : ""}" data-uf="${escHtml(r.NO_UF)}">
-        <td><span class="uf-link">${escHtml(r.NO_UF)}</span> <span style="color:var(--muted)">(${r.SG_UF} · ${r.regiao})</span></td>
-        <td class="num">${fmtInt(r.escolas_unicas_2016_2025)}</td>
-        <td class="num">${fmtInt(r.unicas_inativas)}</td>
-        <td class="num" style="color:var(--c-active)">${fmtInt(r.registros_ativas)}</td>
-        <td class="num" style="color:var(--c-par)">${fmtInt(r.registros_inativas)}</td>
-        <td class="num">${fmtDec(r.pct_inat, 1)}%<span class="inline-bar-track"><span class="inline-bar-fill" style="width:${Math.min(100, r.pct_inat).toFixed(1)}%;background:var(--c-par)"></span></span></td>
-        <td class="num">${fmtInt(r.inat_2016)}</td>
-        <td class="num">${fmtInt(r.inat_2025)}</td>
-        <td class="num" style="font-weight:700;color:${r.saldo_inat <= 0 ? "var(--c-active)" : "var(--c-ext)"}">${r.saldo_inat > 0 ? "+" : ""}${fmtInt(r.saldo_inat)}</td>
-        <td class="num">${fmtInt(r.soma_matriculas_periodo)}</td>
-      </tr>`;
+      const saldoCol = r.saldo_inat <= 0 ? "var(--c-active)" : "var(--c-ext)";
+      const saldoSign = r.saldo_inat > 0 ? "+" : "";
+      return `
+        <article class="infog-uf-card${sel ? " is-selected" : ""}" data-uf="${escHtml(r.NO_UF)}" role="button" tabindex="0">
+          <div class="infog-card-top">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink)">${escHtml(r.NO_UF)} <span class="mono" style="font-size:12px;color:var(--c-total)">(${escHtml(r.SG_UF)})</span></div>
+              <div style="font-size:11px;color:var(--muted)">Região ${escHtml(r.regiao)}</div>
+            </div>
+            <span class="badge mono" style="color:${saldoCol}">${saldoSign}${fmtInt(r.saldo_inat)} inat.</span>
+          </div>
+
+          <div style="margin:8px 0">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+              <span style="color:var(--muted)">Taxa de Inatividade na Década</span>
+              <strong class="mono" style="color:var(--c-par)">${fmtDec(r.pct_inat, 1)}%</strong>
+            </div>
+            <div style="height:8px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border);overflow:hidden">
+              <div style="height:100%;width:${Math.min(100, r.pct_inat).toFixed(1)}%;background:linear-gradient(90deg,var(--c-par),var(--c-ext))"></div>
+            </div>
+          </div>
+
+          <div class="infog-metrics-2x2">
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Únicas Rurais</div>
+              <div class="infog-stat-val">${fmtInt(r.escolas_unicas_2016_2025)}</div>
+            </div>
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Únicas Inativas</div>
+              <div class="infog-stat-val" style="color:var(--c-par)">${fmtInt(r.unicas_inativas)}</div>
+            </div>
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Inativas 16 → 25</div>
+              <div class="infog-stat-val" style="font-size:12.5px">${fmtInt(r.inat_2016)} → ${fmtInt(r.inat_2025)}</div>
+            </div>
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Matrículas (Soma)</div>
+              <div class="infog-stat-val" style="font-size:12.5px;color:var(--c-total)">${fmtInt(r.soma_matriculas_periodo)}</div>
+            </div>
+          </div>
+        </article>
+      `;
     }).join("");
 
-    tbody.querySelectorAll("tr").forEach(tr => {
-      tr.addEventListener("click", () => {
-        const nome = tr.getAttribute("data-uf");
+    grid.querySelectorAll(".infog-uf-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const nome = card.getAttribute("data-uf");
         STATE.regiao = "TODAS";
         STATE.uf = STATE.uf === nome ? "BRASIL" : nome;
         syncControlsFromState();
@@ -2957,45 +3172,104 @@ footer.site-footer {
   }
 
   let SCHOOL_PAGE = 1;
-  let ALL_SCHOOLS_CACHE = null;
-  let ALL_SCHOOLS_LOADING = false;
+  const ENCRYPTED_UF_SCHOOLS_CACHE = {};
+  const ENCRYPTED_UF_LOADING = {};
 
-  function ensureAllSchoolsLoaded() {
-    if (ALL_SCHOOLS_CACHE || ALL_SCHOOLS_LOADING) return;
-    if (window.location.protocol === "file:") return;
-    ALL_SCHOOLS_LOADING = true;
-    fetch("./data/escolas_trajetorias_50960.json")
-      .then(r => r.ok ? r.json() : null)
-      .then(payload => {
-        if (payload && Array.isArray(payload.rows)) {
-          const tLabels = payload.traj_labels || [];
-          const dLabels = payload.dep_labels || {};
-          ALL_SCHOOLS_CACHE = payload.rows.map(r => ({
+  function classifyTimelineMask(mask) {
+    const hasPar = mask.includes("2");
+    const hasExt = mask.includes("3");
+    const last = mask[9];
+    if (last === "3") return "Permanece Extinta até 2025";
+    if (last === "2") return "Permanece Paralisada até 2025";
+    if (hasPar && mask.indexOf("1", mask.indexOf("2")) !== -1) {
+      return last === "1"
+        ? "Deixou de constar após Paralisada (provável reativação)"
+        : "Reativada temporariamente (hiato) e reinativada";
+    }
+    if (hasExt) return "Permanece Extinta até 2025";
+    if (hasPar) return "Deixou de constar após Paralisada (provável reativação)";
+    return "Ativa Regular na Década";
+  }
+
+  function ensureUfSchoolsDecrypted(ufSigla) {
+    if (!ufSigla || ENCRYPTED_UF_SCHOOLS_CACHE[ufSigla] || ENCRYPTED_UF_LOADING[ufSigla]) return;
+    if (!window.__SECURITY_VAULT__ || typeof window.__SECURITY_VAULT__.queryUfGranular !== "function") return;
+    ENCRYPTED_UF_LOADING[ufSigla] = true;
+    const depMap = { 1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada" };
+    window.__SECURITY_VAULT__.queryUfGranular(ufSigla)
+      .then(shard => {
+        if (shard && Array.isArray(shard.schools)) {
+          ENCRYPTED_UF_SCHOOLS_CACHE[ufSigla] = shard.schools.map(r => ({
             cod: r[0],
             nome: r[1],
-            municipio: r[2],
-            uf: r[3],
-            dep: dLabels[String(r[4])] || dLabels[r[4]] || "Municipal",
-            trajetoria: tLabels[r[5]] || "",
-            historico: r[6]
+            munCode: r[2],
+            municipio: r[3],
+            uf: ufSigla,
+            dep: depMap[r[4]] || "Municipal",
+            mask: r[5] || "0000000000",
+            mat: r[6] || 0,
+            doc: r[7] || 0,
+            func: r[8] || 0,
+            alertFlag: r[9] || 0,
+            trajetoria: classifyTimelineMask(r[5] || "0000000000")
           }));
           if (STATE.tab === "trajetorias") renderSchoolSamples();
         }
       })
       .catch(() => {})
-      .finally(() => { ALL_SCHOOLS_LOADING = false; });
+      .finally(() => { ENCRYPTED_UF_LOADING[ufSigla] = false; });
+  }
+
+  function parseSampleHistoryToMask(histStr) {
+    const arr = ["1", "1", "1", "1", "1", "1", "1", "1", "1", "1"];
+    if (!histStr) return "0000000000";
+    String(histStr).split("|").forEach(tok => {
+      const m = tok.trim().match(/^(20\d{2})\s*:\s*(.+)$/);
+      if (m) {
+        const idx = Number(m[1]) - 2016;
+        if (idx >= 0 && idx < 10) {
+          arr[idx] = m[2].toLowerCase().includes("ext") ? "3" : "2";
+        }
+      }
+    });
+    return arr.join("");
   }
 
   function renderSchoolSamples() {
-    ensureAllSchoolsLoaded();
+    const grid = document.getElementById("schoolInfographicGrid");
+    if (!grid) return;
+
+    const targetUfSigla = STATE.uf !== "BRASIL" ? UF_SIGLA_BY_NAME[STATE.uf] : null;
+    if (targetUfSigla) ensureUfSchoolsDecrypted(targetUfSigla);
+
     const activeSiglas = getActiveSiglaSet();
     const tipo = document.getElementById("fTrajTipo").value;
     const q = document.getElementById("txtSearchSchool").value.toLowerCase().trim();
-    const sourceList = ALL_SCHOOLS_CACHE || PRELIM.longitudinal_inativas.samples;
+
+    let sourceList = [];
+    let statusTag = "";
+    if (targetUfSigla && ENCRYPTED_UF_SCHOOLS_CACHE[targetUfSigla]) {
+      sourceList = ENCRYPTED_UF_SCHOOLS_CACHE[targetUfSigla];
+      statusTag = `🔒 shard criptografado ${targetUfSigla} (${fmtInt(sourceList.length)} escolas rurais)`;
+    } else if (targetUfSigla && ENCRYPTED_UF_LOADING[targetUfSigla]) {
+      sourceList = (PRELIM.longitudinal_inativas?.samples || []).map(s => ({
+        ...s, mask: parseSampleHistoryToMask(s.historico), mat: null, doc: null, alertFlag: 0
+      }));
+      statusTag = `🔒 descriptografando base integral de ${targetUfSigla}...`;
+    } else {
+      sourceList = (PRELIM.longitudinal_inativas?.samples || []).map(s => ({
+        ...s, mask: parseSampleHistoryToMask(s.historico), mat: null, doc: null, alertFlag: 0
+      }));
+      statusTag = `destaques nacionais (selecione uma UF acima para descriptografar 100% das escolas do estado)`;
+    }
 
     const filtered = sourceList.filter(s => {
       if (activeSiglas && !activeSiglas.has(s.uf)) return false;
-      if (tipo !== "TODAS" && s.trajetoria !== tipo) return false;
+      if (tipo === "ALERTA") {
+        if (!s.alertFlag) return false;
+      } else if (tipo !== "TODAS" && s.trajetoria !== tipo) {
+        return false;
+      }
       if (q) {
         const hay = `${s.cod} ${s.nome} ${s.municipio} ${s.uf}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -3003,50 +3277,73 @@ footer.site-footer {
       return true;
     });
 
-    const perPage = 60;
+    const perPage = 18;
     const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
     if (SCHOOL_PAGE > totalPages) SCHOOL_PAGE = totalPages;
     if (SCHOOL_PAGE < 1) SCHOOL_PAGE = 1;
     const start = (SCHOOL_PAGE - 1) * perPage;
     const slice = filtered.slice(start, start + perPage);
 
-    const statusTag = ALL_SCHOOLS_CACHE
-      ? `base completa (${fmtInt(filtered.length)} escolas)`
-      : (ALL_SCHOOLS_LOADING ? `carregando todas as 50.960 escolas...` : `amostra offline (${fmtInt(filtered.length)} escolas)`);
-    document.getElementById("schoolSampleCount").textContent = `Exibindo ${slice.length} de ${fmtInt(filtered.length)} · ${statusTag}`;
+    document.getElementById("schoolSampleCount").textContent = `${fmtInt(filtered.length)} escolas · ${statusTag}`;
     const pageInfoEl = document.getElementById("schoolPageInfo");
-    if (pageInfoEl) pageInfoEl.textContent = `Página ${SCHOOL_PAGE} de ${fmtInt(totalPages)} (${fmtInt(filtered.length)} escolas)`;
+    if (pageInfoEl) pageInfoEl.textContent = `Página ${SCHOOL_PAGE} de ${fmtInt(totalPages)}`;
     const prevBtn = document.getElementById("btnSchoolPrev");
     const nextBtn = document.getElementById("btnSchoolNext");
     if (prevBtn) prevBtn.disabled = SCHOOL_PAGE <= 1;
     if (nextBtn) nextBtn.disabled = SCHOOL_PAGE >= totalPages;
 
-    const tbody = document.getElementById("tbodySchools");
     if (!slice.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Nenhuma escola encontrada para os filtros ativos.</td></tr>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:26px;color:var(--muted)">Nenhuma escola encontrada para este filtro. Selecione uma UF no filtro superior para abrir todas as escolas do estado.</div>`;
       return;
     }
 
-    tbody.innerHTML = slice.map(s => {
-      let style = "background:var(--bg-subtle);color:var(--ink-2)";
-      if (s.trajetoria.includes("hiato")) style = "background:var(--c-active-soft);color:var(--c-active)";
-      else if (s.trajetoria.includes("provável")) style = "background:var(--c-total-soft);color:var(--c-total)";
-      else if (s.trajetoria.includes("Extinta")) style = "background:var(--c-ext-soft);color:var(--c-ext)";
-      else if (s.trajetoria.includes("Paralisada")) style = "background:var(--c-par-soft);color:var(--c-par)";
+    grid.innerHTML = slice.map(s => {
+      let badgeStyle = "background:var(--bg-subtle);color:var(--ink-2)";
+      if (s.trajetoria.includes("Ativa Regular")) badgeStyle = "background:var(--c-active-soft);color:var(--c-active)";
+      else if (s.trajetoria.includes("hiato") || s.trajetoria.includes("provável")) badgeStyle = "background:var(--c-total-soft);color:var(--c-total)";
+      else if (s.trajetoria.includes("Extinta")) badgeStyle = "background:var(--c-ext-soft);color:var(--c-ext)";
+      else if (s.trajetoria.includes("Paralisada")) badgeStyle = "background:var(--c-par-soft);color:var(--c-par)";
 
-      return `<tr>
-        <td class="mono" style="text-align:left;font-weight:700;color:var(--c-total)">${escHtml(s.cod)}</td>
-        <td style="text-align:left;font-weight:600;color:var(--ink)">${escHtml(s.nome)}</td>
-        <td style="text-align:left">${escHtml(s.municipio)} · <strong>${escHtml(s.uf)}</strong></td>
-        <td style="text-align:left">${escHtml(s.dep)}</td>
-        <td style="text-align:left"><span class="pill-traj" style="${style}">${escHtml(s.trajetoria)}</span></td>
-        <td class="mono" style="text-align:left;font-size:11px">${escHtml(s.historico)}</td>
-      </tr>`;
+      const mask = String(s.mask || "0000000000");
+      const cellsHtml = mask.split("").map((ch, idx) => {
+        const bg = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : ch === "3" ? "var(--c-ext)" : "var(--border)";
+        const stTxt = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : ch === "3" ? "Extinta" : "Sem registro";
+        return `<span class="timeline-10-cell" style="background:${bg}" title="${2016 + idx}: ${stTxt}"></span>`;
+      }).join("");
+
+      const alertBadge = s.alertFlag >= 2
+        ? `<span class="pill-traj" style="background:var(--c-ext-soft);color:var(--c-ext);border-color:transparent">⚠️ Ativa s/ equipe</span>`
+        : s.alertFlag === 1
+          ? `<span class="pill-traj" style="background:var(--c-par-soft);color:var(--c-par);border-color:transparent">Cód. 88888</span>`
+          : "";
+
+      const extraStats = s.mat !== null
+        ? `<span class="mono">Matr.: <strong>${fmtInt(s.mat)}</strong> · Doc.: <strong>${fmtInt(s.doc)}</strong></span>`
+        : "";
+
+      return `
+        <article class="infog-school-card">
+          <div class="infog-card-top">
+            <strong style="font-size:13px;color:var(--ink);line-height:1.3">${escHtml(s.nome)}</strong>
+            <span class="mono" style="font-size:11px;color:var(--c-total);font-weight:700">#${escHtml(s.cod)}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span>${escHtml(s.municipio)} · <strong>${escHtml(s.uf)}</strong> (${escHtml(s.dep)})</span>
+            ${extraStats}
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="pill-traj" style="${badgeStyle}">${escHtml(s.trajetoria)}</span>
+            ${alertBadge}
+          </div>
+          <div class="timeline-10-strip" aria-label="Status anual de 2016 a 2025">${cellsHtml}</div>
+          <div class="timeline-10-years"><span>2016</span><span>Verde=Ativa · Âmbar=Paral. · Rubi=Ext.</span><span>2025</span></div>
+        </article>
+      `;
     }).join("");
   }
 
   // =========================================================================
-  // ABA 5: 4.124 MUNICÍPIOS, SÉRIE BRUTA & MANIFESTO FONT_OF_TRUTH
+  // ABA 5: 4.790 MUNICÍPIOS EM CARTÕES INFOGRÁFICOS & ESTOQUE DECENAL
   // =========================================================================
   function getFilteredMunicipios() {
     const activeSiglas = getActiveSiglaSet();
@@ -3062,90 +3359,141 @@ footer.site-footer {
       return true;
     });
 
-    const sortIdx = { par_2025: 11, unicas: 4, tempo_medio: 12, ext_total: 5, voltou: 8, f10: 17 }[sortBy] ?? 11;
-    rows.sort((a, b) => (b[sortIdx] - a[sortIdx]) || (b[4] - a[4]));
+    rows.sort((a, b) => {
+      if (sortBy === "queda_ativas") return ((a[21] ?? 0) - (b[21] ?? 0)) || ((b[4] || 0) - (a[4] || 0));
+      if (sortBy === "mat_2025") return ((b[24] ?? 0) - (a[24] ?? 0));
+      if (sortBy === "alertas") return ((b[26] ?? 0) - (a[26] ?? 0)) || ((b[4] || 0) - (a[4] || 0));
+      if (sortBy === "ext_total") return ((b[5] || 0) - (a[5] || 0));
+      if (sortBy === "par_2025") return ((b[11] || 0) - (a[11] || 0));
+      return ((b[4] || 0) - (a[4] || 0));
+    });
     return rows;
   }
 
   function renderMunicipiosTable() {
+    const grid = document.getElementById("munInfographicGrid");
+    if (!grid) return;
     const rows = getFilteredMunicipios();
-    const totalPages = Math.max(1, Math.ceil(rows.length / STATE.munPerPage));
+    const perPage = 18;
+    const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
     if (STATE.munPage > totalPages) STATE.munPage = totalPages;
     if (STATE.munPage < 1) STATE.munPage = 1;
 
-    const start = (STATE.munPage - 1) * STATE.munPerPage;
-    const slice = rows.slice(start, start + STATE.munPerPage);
+    const start = (STATE.munPage - 1) * perPage;
+    const slice = rows.slice(start, start + perPage);
 
-    document.getElementById("munMatchSummary").textContent = `${fmtInt(rows.length)} municípios encontrados`;
-    document.getElementById("munPageInfo").textContent = `Página ${STATE.munPage} de ${totalPages} (exibindo ${slice.length} registros)`;
+    document.getElementById("munMatchSummary").textContent = `${fmtInt(rows.length)} municípios no recorte`;
+    document.getElementById("munPageInfo").textContent = `Página ${STATE.munPage} de ${fmtInt(totalPages)} (mostrando ${slice.length} cartões)`;
 
-    const tbody = document.getElementById("tbodyMun");
     if (!slice.length) {
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--muted)">Nenhum município encontrado para este filtro.</td></tr>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted)">Nenhum município encontrado para este filtro.</div>`;
       return;
     }
 
-    tbody.innerHTML = slice.map(m => {
-      const pTot = m[11] || 0;
-      const w1 = pTot ? (m[14] * 100) / pTot : 0;
-      const w2 = pTot ? (m[15] * 100) / pTot : 0;
-      const w3 = pTot ? (m[16] * 100) / pTot : 0;
-      const w4 = pTot ? (m[17] * 100) / pTot : 0;
-      const barHtml = pTot > 0 ? `
-        <span class="inline-bar-track" title="1–2a: ${m[14]} | 3–5a: ${m[15]} | 6–9a: ${m[16]} | 10a: ${m[17]}">
-          <span class="inline-bar-fill" style="width:${w1.toFixed(1)}%;background:var(--c-total)"></span>
-          <span class="inline-bar-fill" style="width:${w2.toFixed(1)}%;background:#0284c7"></span>
-          <span class="inline-bar-fill" style="width:${w3.toFixed(1)}%;background:var(--c-par)"></span>
-          <span class="inline-bar-fill" style="width:${w4.toFixed(1)}%;background:var(--c-ext)"></span>
-        </span>` : "";
+    grid.innerHTML = slice.map(m => {
+      const unicasTot = m[18] || m[4] || 1;
+      const unicasInat = m[4] || 0;
+      const at16 = m[19] ?? 0;
+      const at25 = m[20] ?? m[9] ?? 0;
+      const saldoAt = m[21] ?? (at25 - at16);
+      const mat25 = m[24] ?? 0;
+      const doc25 = m[25] ?? 0;
+      const par25 = m[11] || 0;
+      const extTot = m[5] || 0;
+      const alertas = m[26] || 0;
+      const inatRatio = Math.min(100, (unicasInat * 100.0) / Math.max(1, unicasTot));
+      const saldoColor = saldoAt < 0 ? "var(--c-ext)" : "var(--c-active)";
 
-      return `<tr>
-        <td><strong style="color:var(--ink)">${escHtml(m[1])}</strong> <span style="color:var(--muted)">(${m[2]})</span> <span class="mono" style="font-size:10.5px;color:var(--muted)">${m[0]}</span></td>
-        <td class="num" style="font-weight:700">${fmtInt(m[4])}</td>
-        <td class="num" style="color:var(--c-ext)">${fmtInt(m[5])}</td>
-        <td class="num">${fmtInt(m[6])}</td>
-        <td class="num">${fmtInt(m[7])}</td>
-        <td class="num" style="color:var(--c-active);font-weight:700">${fmtInt(m[8])}</td>
-        <td class="num">${fmtInt(m[9])}</td>
-        <td class="num">${fmtInt(m[10])}</td>
-        <td class="num" style="color:var(--c-par);font-weight:700">${fmtInt(m[11])}</td>
-        <td class="num">${pTot > 0 ? fmtDec(m[12], 2) + " a" : "—"}</td>
-        <td class="num">${m[14]} | ${m[15]} | ${m[16]} | <strong style="color:var(--c-ext)">${m[17]}</strong>${barHtml}</td>
-      </tr>`;
+      return `
+        <article class="infog-mun-card">
+          <div class="infog-card-top">
+            <div>
+              <div style="font-size:14.5px;font-weight:800;color:var(--ink)">${escHtml(m[1])} <span class="mono" style="font-size:12px;color:var(--c-total)">(${escHtml(m[2])})</span></div>
+              <div class="mono" style="font-size:10.5px;color:var(--muted)">IBGE ${m[0]} · ${fmtInt(unicasTot)} escolas na década</div>
+            </div>
+            <button class="btn btn-sm btn-open-mun-gis" data-uf="${escHtml(m[2])}" data-uf-nome="${escHtml(m[3])}" type="button" style="padding:4px 8px;font-size:11px">🗺️ Mapa</button>
+          </div>
+
+          <div style="margin:8px 0">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+              <span style="color:var(--muted)">Inatividade Acumulada (${fmtInt(unicasInat)}/${fmtInt(unicasTot)})</span>
+              <strong class="mono" style="color:var(--c-par)">${fmtDec(inatRatio, 0)}%</strong>
+            </div>
+            <div style="height:7px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border);overflow:hidden">
+              <div style="height:100%;width:${inatRatio.toFixed(1)}%;background:linear-gradient(90deg,var(--c-par),var(--c-ext))"></div>
+            </div>
+          </div>
+
+          <div class="infog-metrics-2x2">
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Ativas 16 → 25</div>
+              <div class="infog-stat-val" style="font-size:12.5px;color:${saldoColor}">${fmtInt(at16)} → ${fmtInt(at25)} (${saldoAt >= 0 ? "+" : ""}${fmtInt(saldoAt)})</div>
+            </div>
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Paral. 25 / Extintas</div>
+              <div class="infog-stat-val" style="font-size:12.5px"><span style="color:var(--c-par)">${fmtInt(par25)}</span> / <span style="color:var(--c-ext)">${fmtInt(extTot)}</span></div>
+            </div>
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Matrículas 2025</div>
+              <div class="infog-stat-val" style="font-size:12.5px;color:var(--c-total)">${fmtInt(mat25)}</div>
+            </div>
+            <div class="infog-stat-box">
+              <div class="infog-stat-lbl">Docentes 2025</div>
+              <div class="infog-stat-val" style="font-size:12.5px">${fmtInt(doc25)}${alertas ? ` <span style="color:var(--c-ext)" title="Alertas s/ equipe">⚠️${alertas}</span>` : ""}</div>
+            </div>
+          </div>
+        </article>
+      `;
     }).join("");
+
+    grid.querySelectorAll(".btn-open-mun-gis").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ufNome = btn.getAttribute("data-uf-nome");
+        if (ufNome) {
+          STATE.uf = ufNome;
+          STATE.regiao = "TODAS";
+          syncControlsFromState();
+        }
+        activateTab("mapagis");
+        updateAll();
+        const sec = document.getElementById("tab-mapagis");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
   }
 
   function renderRawAnnualTable(data) {
-    document.getElementById("tbodyRawAnnual").innerHTML = data.map(d => `
-      <tr>
-        <td class="num" style="font-weight:750;color:var(--ink)">${d.ano}</td>
-        <td class="num" style="font-weight:700">${fmtInt(d.total_escolas_rurais)}</td>
-        <td class="num" style="color:var(--c-active)">${fmtInt(d.escolas_rurais_ativas)}</td>
-        <td class="num" style="color:var(--c-par)">${fmtInt(d.escolas_rurais_inativas)}</td>
-        <td class="num">${fmtInt(d.escolas_rurais_paralisadas)}</td>
-        <td class="num" style="color:var(--c-ext)">${fmtInt(d.escolas_rurais_extintas)}</td>
-        <td class="num">${fmtInt(d.escolas_rurais_municipais)}</td>
-        <td class="num">${fmtInt(d.escolas_rurais_estaduais)}</td>
-        <td class="num">${fmtInt(d.escolas_rurais_privadas)}</td>
-        <td class="num">${fmtInt(d.escolas_rurais_federais)}</td>
-        <td class="num">${fmtInt(d.total_matriculas_rurais)}</td>
-        <td class="num">${fmtInt(d.total_docentes_rurais)}</td>
-        <td class="num" style="color:${(d.variacao_percentual_total ?? 0) < 0 ? "var(--c-ext)" : "var(--c-active)"}">${fmtPct(d.variacao_percentual_total)}</td>
-      </tr>
-    `).join("");
+    const box = document.getElementById("chartRedeAnualInfographic");
+    if (!box) return;
+    const maxTot = Math.max(1, ...data.map(d => d.total_escolas_rurais || 0));
+    box.innerHTML = data.map(d => {
+      const tot = d.total_escolas_rurais || 1;
+      const wAct = ((d.escolas_rurais_ativas || 0) * 100) / maxTot;
+      const wPar = ((d.escolas_rurais_paralisadas || 0) * 100) / maxTot;
+      const wExt = ((d.escolas_rurais_extintas || 0) * 100) / maxTot;
+      return `
+        <div class="annual-infog-row">
+          <strong class="mono" style="font-size:13px;color:var(--ink)">${d.ano}</strong>
+          <div>
+            <div style="height:11px;border-radius:999px;background:var(--bg-surface);display:flex;overflow:hidden;border:1px solid var(--border)">
+              <span style="width:${wAct.toFixed(1)}%;background:var(--c-active)" title="Ativas: ${fmtInt(d.escolas_rurais_ativas)}"></span>
+              <span style="width:${wPar.toFixed(1)}%;background:var(--c-par)" title="Paralisadas: ${fmtInt(d.escolas_rurais_paralisadas)}"></span>
+              <span style="width:${wExt.toFixed(1)}%;background:var(--c-ext)" title="Extintas: ${fmtInt(d.escolas_rurais_extintas)}"></span>
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:3px" class="mono">
+              Matrículas: ${fmtInt(d.total_matriculas_rurais)} · Docentes: ${fmtInt(d.total_docentes_rurais)}
+            </div>
+          </div>
+          <div class="mono" style="font-size:11.5px;text-align:right">
+            <span style="color:var(--c-active);font-weight:700">${fmtInt(d.escolas_rurais_ativas)}</span> ativas<br/>
+            <span style="color:var(--c-par)">${fmtInt(d.escolas_rurais_inativas)}</span> inativas
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
-  function renderManifesto() {
-    if (!document.getElementById("manifestoGrid")) return;
-    const items = FOT.metadata.manifesto || [];
-    document.getElementById("manifestoGrid").innerHTML = items.map(m => `
-      <div class="manifesto-item">
-        <h4>${escHtml(m.camada)} · <code>${escHtml(m.arquivo)}</code></h4>
-        <p>${m.objetos ? "Objetos: " + escHtml(m.objetos.join(", ")) : "Registros: " + fmtInt(m.registros)}</p>
-        <p class="mono" style="font-size:10px">SHA-256: ${escHtml(m.sha256)}</p>
-      </div>
-    `).join("");
-  }
+  function renderManifesto() {}
 
   // =========================================================================
   // CONTROLES, EXPORTAÇÃO CSV LOCAL E ORQUESTRAÇÃO DE RENDER
@@ -3303,8 +3651,8 @@ footer.site-footer {
   }
 
   function renderUnicasAcumuladosTable() {
-    const tbody = document.getElementById("tbodyUnicasAcumulados");
-    if (!tbody) return;
+    const box = document.getElementById("chartUnicasEstoqueInfographic");
+    if (!box) return;
     let rows = [];
     if (STATE.uf === "BRASIL" && STATE.regiao === "TODAS") {
       rows = (VIEWS.vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados || [])
@@ -3350,17 +3698,29 @@ footer.site-footer {
       rows = Object.values(byYear).sort((a, b) => a.ano - b.ano);
     }
 
-    tbody.innerHTML = rows.map(r => `
-      <tr>
-        <td class="mono" style="font-weight:700">${r.ano}</td>
-        <td class="num" style="color:var(--c-active);font-weight:650">${fmtInt(r.ativas_no_ano)}</td>
-        <td class="num" style="color:var(--c-par);font-weight:650">${fmtInt(r.inativas_no_ano)}</td>
-        <td class="num">${fmtInt(r.novas_unicas_ativas)}</td>
-        <td class="num">${fmtInt(r.novas_unicas_inativas)}</td>
-        <td class="num" style="font-weight:700">${fmtInt(r.acum_unicas_ativas)}</td>
-        <td class="num" style="font-weight:700">${fmtInt(r.acum_unicas_inativas)}</td>
-      </tr>
-    `).join("");
+    const maxAcum = Math.max(1, ...rows.map(r => r.acum_unicas_inativas || 0));
+    box.innerHTML = rows.map(r => {
+      const wAcum = ((r.acum_unicas_inativas || 0) * 100) / maxAcum;
+      const wNovas = Math.min(100, ((r.novas_unicas_inativas || 0) * 100) / maxAcum);
+      return `
+        <div class="annual-infog-row">
+          <strong class="mono" style="font-size:13px;color:var(--ink)">${r.ano}</strong>
+          <div>
+            <div style="height:11px;border-radius:999px;background:var(--bg-surface);position:relative;overflow:hidden;border:1px solid var(--border)">
+              <span style="display:block;height:100%;width:${wAcum.toFixed(1)}%;background:var(--c-doc);opacity:0.45" title="Acumulado Único Inativas: ${fmtInt(r.acum_unicas_inativas)}"></span>
+              <span style="position:absolute;left:0;top:0;height:100%;width:${wNovas.toFixed(1)}%;background:var(--c-par)" title="Novas Inativas Únicas no Ano: ${fmtInt(r.novas_unicas_inativas)}"></span>
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:3px" class="mono">
+              +${fmtInt(r.novas_unicas_inativas)} novas inativas únicas no ano
+            </div>
+          </div>
+          <div class="mono" style="font-size:11.5px;text-align:right">
+            <strong style="color:var(--c-doc)">${fmtInt(r.acum_unicas_inativas)}</strong> acum.<br/>
+            <span style="color:var(--muted)">${fmtInt(r.acum_unicas_ativas)} ativas ún.</span>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function syncUrlFromState() {
@@ -3375,7 +3735,7 @@ footer.site-footer {
       }
       if (STATE.anoIni !== 2016) params.set("de", String(STATE.anoIni));
       if (STATE.anoFim !== 2025) params.set("ate", String(STATE.anoFim));
-      if (STATE.theme && STATE.theme !== "light") params.set("theme", STATE.theme);
+      if (STATE.theme && STATE.theme !== "dark") params.set("theme", STATE.theme);
       const qs = params.toString();
       const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
       window.history.replaceState(null, "", newUrl);
@@ -3398,6 +3758,8 @@ footer.site-footer {
       renderInatCompositionChart(data);
       renderMatDocDualChart(data);
       renderDependencyChart(data);
+      renderRazaoAlunoDocenteChart(data);
+      renderCensoAlertasInfographic();
     } else if (STATE.tab === "estados") {
       renderDumbbellUF();
       renderRegionalStackChart();
@@ -3410,7 +3772,6 @@ footer.site-footer {
       renderMunicipiosTable();
       renderRawAnnualTable(data);
       renderUnicasAcumuladosTable();
-      renderManifesto();
     } else if (STATE.tab === "mapagis") {
       if (typeof window.__onActivateGisTab === "function") {
         window.__onActivateGisTab(STATE);
@@ -3459,15 +3820,16 @@ footer.site-footer {
       const theme = params.get("theme");
       if (theme === "dark" || theme === "light") {
         STATE.theme = theme;
-        document.documentElement.setAttribute("data-theme", theme);
-        const lbl = document.getElementById("themeLabel");
-        if (lbl) lbl.textContent = theme === "dark" ? "Tema Claro" : "Tema Escuro";
+      } else {
+        STATE.theme = document.documentElement.getAttribute("data-theme") || "dark";
       }
+      document.documentElement.setAttribute("data-theme", STATE.theme);
+      const lbl = document.getElementById("themeLabel");
+      if (lbl) lbl.textContent = STATE.theme === "dark" ? "Tema Claro" : "Tema Escuro";
     } catch (_) {}
   }
 
   function bindEvents() {
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         activateTab(btn.getAttribute("data-tab"));
@@ -3475,7 +3837,6 @@ footer.site-footer {
       });
     });
 
-    // Global filters
     document.getElementById("fRegiao").addEventListener("change", (e) => {
       STATE.regiao = e.target.value;
       STATE.uf = "BRASIL";
@@ -3489,6 +3850,7 @@ footer.site-footer {
       STATE.munVm = null;
       if (STATE.uf !== "BRASIL") STATE.regiao = "TODAS";
       STATE.munPage = 1;
+      SCHOOL_PAGE = 1;
       syncControlsFromState();
       updateAll();
     });
@@ -3502,7 +3864,6 @@ footer.site-footer {
     });
     document.getElementById("btnResetFilters").addEventListener("click", resetAllFilters);
 
-    // Segmented controls
     document.querySelectorAll("#segMainChartMode .seg-btn").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("#segMainChartMode .seg-btn").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
@@ -3550,17 +3911,9 @@ footer.site-footer {
       renderHeatmapUF();
     }));
 
-    // UF table sorting
-    document.querySelectorAll("#tableUFs th.sortable").forEach(th => {
-      th.addEventListener("click", () => {
-        const k = th.getAttribute("data-sort");
-        if (STATE.ufTableSort.key === k) STATE.ufTableSort.dir *= -1;
-        else { STATE.ufTableSort.key = k; STATE.ufTableSort.dir = k === "NO_UF" ? 1 : -1; }
-        renderUFTable();
-      });
-    });
+    const selUfCardSort = document.getElementById("selUfCardSort");
+    if (selUfCardSort) selUfCardSort.addEventListener("change", renderUFTable);
 
-    // Trajectory samples & Municipios search/pagination
     document.getElementById("fTrajTipo").addEventListener("change", () => { SCHOOL_PAGE = 1; renderSchoolSamples(); });
     document.getElementById("txtSearchSchool").addEventListener("input", () => { SCHOOL_PAGE = 1; renderSchoolSamples(); });
     const btnSchPrev = document.getElementById("btnSchoolPrev");
@@ -3572,10 +3925,9 @@ footer.site-footer {
     document.getElementById("btnMunPrev").addEventListener("click", () => { if (STATE.munPage > 1) { STATE.munPage--; renderMunicipiosTable(); } });
     document.getElementById("btnMunNext").addEventListener("click", () => { STATE.munPage++; renderMunicipiosTable(); });
 
-    // Exports & Theme & Print
     document.getElementById("btnExportScopeCsv").addEventListener("click", () => {
       const data = getAnnualSeriesFiltered();
-      const cols = ["ano", "total_escolas_rurais", "escolas_rurais_ativas", "escolas_rurais_inativas", "escolas_rurais_paralisadas", "escolas_rurais_extintas", "escolas_rurais_municipais", "escolas_rurais_estaduais", "escolas_rurais_privadas", "escolas_rurais_federais", "total_matriculas_rurais", "total_docentes_rurais", "variacao_percentual_total"];
+      const cols = ["ano", "total_escolas_rurais", "escolas_rurais_ativas", "escolas_rurais_inativas", "escolas_rurais_paralisadas", "escolas_rurais_extintas", "escolas_rurais_municipais", "escolas_rurais_estaduais", "escolas_rurais_privadas", "escolas_rurais_federais", "total_matriculas_rurais", "total_docentes_rurais", "razao_aluno_docente", "variacao_percentual_total"];
       const rows = data.map(d => cols.map(c => d[c]));
       const slug = getScopeLabel().toLowerCase().replace(/[^a-z0-9]+/g, "_");
       exportCsvLocal(`censo_rural_${slug}.csv`, cols, rows);
@@ -3583,7 +3935,7 @@ footer.site-footer {
 
     document.getElementById("btnExportMunCsv").addEventListener("click", () => {
       const rows = getFilteredMunicipios();
-      exportCsvLocal(`municipios_trajetorias_${getScopeLabel().toLowerCase().replace(/[^a-z0-9]+/g, "_")}.csv`, FILT.municipios_colunas, rows);
+      exportCsvLocal(`municipios_rurais_${getScopeLabel().toLowerCase().replace(/[^a-z0-9]+/g, "_")}.csv`, FILT.municipios_colunas, rows);
     });
 
     const btnGisOpen = document.getElementById("btnOpenJournalisticMap");
@@ -3604,6 +3956,21 @@ footer.site-footer {
     });
 
     document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    // LayoutBuilder equivalente na Web: observa redimensionamento para celulares, tablets e notebooks
+    if (typeof ResizeObserver === "function") {
+      let resizeTimer = null;
+      let lastWidth = window.innerWidth;
+      const ro = new ResizeObserver(() => {
+        const w = window.innerWidth;
+        if (Math.abs(w - lastWidth) < 24) return;
+        lastWidth = w;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => updateAll(), 140);
+      });
+      const mainEl = document.querySelector("main.container");
+      if (mainEl) ro.observe(mainEl);
+    }
   }
 
   /* __GIS_OFFLINE_FALLBACK_SLOT__ */

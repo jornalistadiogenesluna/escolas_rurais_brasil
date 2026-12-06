@@ -1,12 +1,12 @@
 # Atlas Analítico das Escolas Rurais no Brasil (2016–2025)
 
-Dashboard interativo e aplicação **Web App** estática de alta performance, construídos por arquitetura multi-agente sobre o pacote imutável **`FONT_OF_TRUTH`** (`bancoDados/escolasRuraisFiltradas.db`, `dadosFiltrados/` e `resultados/`), alinhado à referência visual e funcional de `https://escolasrurais.web.app/` e pronto para hospedagem gratuita (*affordable*) no **GitHub Pages**.
+Dashboard interativo e aplicação **Web App** estática de alta performance, construídos por arquitetura multi-agente sobre o pacote imutável **`FONT_OF_TRUTH`** (`bancoDados/escolas_rurais_app.db`, `dadosFiltrados/` e `resultados/`), alinhado à referência visual e funcional de `https://escolasrurais.web.app/` e pronto para hospedagem gratuita (*affordable*) no **GitHub Pages**.
 
 ---
 
 ## Governança e Premissas Inegociáveis (`FONT_OF_TRUTH`)
 
-1. **Imutabilidade Estrita (`READ_ONLY`)**: O banco consolidado `bancoDados/escolasRuraisFiltradas.db` é aberto exclusivamente via URI SQLite `file:...?mode=ro&immutable=1`. Nenhum arquivo de `bancoDados/`, `dadosFiltrados/` ou `resultados/` é alterado, revisado ou recalculado.
+1. **Imutabilidade Estrita (`READ_ONLY`)**: O banco consolidado `bancoDados/escolas_rurais_app.db` é aberto exclusivamente via URI SQLite `file:...?mode=ro&immutable=1`. Nenhum arquivo de `bancoDados/`, `dadosFiltrados/` ou `resultados/` é alterado, revisado ou recalculado.
 2. **Zero Fontes Externas da Web**: O aplicativo compilado (`public/` e `dashboard_escolas_rurais_studio.html`) não executa nenhuma requisição para APIs externas, Google Fonts, Google Maps Platform, CDNs ou servidores remotos de *tiles*.
 3. **Zero Novas Análises**: Todas as métricas exibidas nas **6 abas interativas** refletem literalmente as **5 views pré-calculadas** do SQLite, os CSVs analíticos filtrados (`4.124` municípios com inatividade rural) e os resultados longitudinais preliminares (`50.960` escolas únicas inativas).
 4. **Design Moderno, Elegante e *Affordable***:
@@ -63,7 +63,7 @@ escolasRurais/
 └── .gitignore                                 # Configurado para respeitar o limite de 100 MB por arquivo do GitHub
 ```
 
-> **Importante sobre limites do GitHub (`100 MB`)**: O banco local `bancoDados/escolasRuraisFiltradas.db` (~707 MB) permanece preservado e intocado localmente como `FONT_OF_TRUTH`, mas está listado no `.gitignore` para evitar bloqueio no `git push`. Todo o conteúdo extraído de suas **5 views** já está compilado de forma verificável por SHA-256 em `public/data/font_of_truth_bundle.json` (~638 KB), garantindo funcionamento imediato do Web App no GitHub Pages para todos os usuários.
+> **Importante sobre limites do GitHub (`100 MB`)**: O banco local `bancoDados/escolas_rurais_app.db` (~707 MB) permanece preservado e intocado localmente como `FONT_OF_TRUTH`, mas está listado no `.gitignore` para evitar bloqueio no `git push`. Todo o conteúdo extraído de suas **5 views** já está compilado de forma verificável por SHA-256 em `public/data/font_of_truth_bundle.json` (~638 KB), garantindo funcionamento imediato do Web App no GitHub Pages para todos os usuários.
 
 ---
 

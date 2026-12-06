@@ -44,7 +44,7 @@ class AgenteConstrutorHTML:
         safe_json_payload = bundle_json_raw.replace("</", "<\\/")
 
         html_doc = f"""<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -158,7 +158,7 @@ class AgenteConstrutorHTML:
         )
 
         index_html = f"""<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

@@ -185,8 +185,8 @@ class AgenteDesignerMapaJornalistico:
   position: absolute;
   top: 14px;
   left: 56px;
-  z-index: 1000;
-  max-width: 345px;
+  z-index: 500;
+  max-width: 335px;
   padding: 11px 14px;
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.92);
@@ -198,6 +198,18 @@ class AgenteDesignerMapaJornalistico:
   line-height: 1.45;
   border: 1px solid rgba(94, 234, 212, 0.25);
   transition: opacity 0.14s ease;
+}
+@media (max-width: 768px) {
+  .gis-map-card { min-height: 430px; }
+  .gis-canvas { height: 430px; min-height: 380px; }
+  .gis-floating-hud {
+    top: 10px;
+    left: 48px;
+    right: 10px;
+    max-width: calc(100% - 58px);
+    padding: 8px 10px;
+    font-size: 11px;
+  }
 }
 .gis-floating-hud.hidden {
   opacity: 0;

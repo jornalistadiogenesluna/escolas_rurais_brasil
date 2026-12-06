@@ -7,10 +7,9 @@ Responsabilidade:
     partições enxutas no Cloud Firestore Enterprise (`escolas-rurais-db`),
     respeitando integralmente o contrato de tipos de `firestore.rules` e o limite
     Always Free (apenas ~34 escritas por publicação).
-  - Arquivar `bancoDados/escolasRuraisFiltradas.db` e os consolidados analíticos de
-    `dadosFiltrados/` e `resultados/` em Cloud Storage (`STANDARD` Always Free),
-    em modo estritamente READ_ONLY local e com verificação de integridade SHA-256
-    para evitar reenvios desnecessários de 707 MB.
+  - Arquivar apenas consolidados leves (`font_of_truth_bundle.json`, CSVs e GeoJSON)
+    em Cloud Storage (`STANDARD` Always Free), sem enviar arquivos `.db` brutos,
+    mantendo custo zero de armazenamento e tráfego.
 """
 
 from __future__ import annotations
@@ -289,7 +288,6 @@ class AgentePublicadorCloud:
         doc_prefix = f"projects/{self.project_id}/databases/{self.database_id}/documents"
 
         targets = [
-            ("sqlite_escolas_rurais_db", self.root / "bancoDados" / "escolasRuraisFiltradas.db", "font_of_truth/bancoDados/escolasRuraisFiltradas.db"),
             ("csv_resumo_anual", self.root / "dadosFiltrados" / "resumo_anual_mat_doc_esc.csv", "font_of_truth/dadosFiltrados/resumo_anual_mat_doc_esc.csv"),
             ("csv_totais_por_uf", self.root / "dadosFiltrados" / "totais_por_uf.csv", "font_of_truth/dadosFiltrados/totais_por_uf.csv"),
             ("csv_variacao_uf", self.root / "dadosFiltrados" / "variacao_entre_anos_por_uf.csv", "font_of_truth/dadosFiltrados/variacao_entre_anos_por_uf.csv"),

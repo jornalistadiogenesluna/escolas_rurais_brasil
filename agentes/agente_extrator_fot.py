@@ -4,7 +4,7 @@ Agente 1 — AgenteExtratorFontOfTruth
 -------------------------------------
 Responsabilidade:
   - Conectar em modo estritamente SOMENTE LEITURA (mode=ro&immutable=1) ao banco
-    `bancoDados/escolasRuraisFiltradas.db` e extrair as 5 views pré-calculadas.
+    `bancoDados/escolas_rurais_app.db` e extrair as 5 views pré-calculadas.
   - Ler os consolidados filtrados de `dadosFiltrados/` e os resultados preliminares
     de `resultados/` sem recalcular, revisar ou alterar nenhum dado.
   - Projetar a malha poligonal local `brazil_states.geojson` em paths SVG leves
@@ -155,7 +155,7 @@ class AgenteExtratorFontOfTruth:
 
     def __init__(self, workspace_root: Path | str):
         self.root = Path(workspace_root).resolve()
-        self.db_path = self.root / "bancoDados" / "escolasRuraisFiltradas.db"
+        self.db_path = self.root / "bancoDados" / "escolas_rurais_app.db"
         self.filtered_dir = self.root / "dadosFiltrados"
         self.results_dir = self.root / "resultados"
         self.geojson_path = self.root / "brazil_states.geojson"
@@ -188,7 +188,7 @@ class AgenteExtratorFontOfTruth:
         faltantes = [v for v in views_esperadas if v not in views_disponiveis]
         if faltantes:
             conn.close()
-            raise RuntimeError(f"Views esperadas ausentes em escolasRuraisFiltradas.db: {faltantes}")
+            raise RuntimeError(f"Views esperadas ausentes em escolas_rurais_app.db: {faltantes}")
 
         resultado: dict[str, list[dict[str, Any]]] = {}
         for view in views_esperadas:
@@ -538,7 +538,7 @@ class AgenteExtratorFontOfTruth:
         fontes_manifesto = [
             {
                 "camada": "SQLite Views (READ_ONLY)",
-                "arquivo": "bancoDados/escolasRuraisFiltradas.db",
+                "arquivo": "bancoDados/escolas_rurais_app.db",
                 "sha256": sha256_file(self.db_path),
                 "objetos": list(views.keys()),
             },

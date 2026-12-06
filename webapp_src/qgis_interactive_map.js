@@ -190,14 +190,9 @@ export function registerQgisInteractiveMapEngine() {
     const code = String(codarea || "");
     const row = fotMunByCode[code];
     if (row) {
-      // Índices verificados de AgenteExtratorFontOfTruth.municipios_colunas:
-      // 0: CO_MUNICIPIO, 1: NO_MUNICIPIO, 2: SG_UF, 3: NO_UF,
-      // 4: ESCOLAS_UNICAS_INATIVAS, 5: EXTINTAS_TOTAL, 6: EXTINTAS_DIRETAS,
-      // 7: PARALISADAS_DEPOIS_EXTINTAS, 8: VOLTARAM_A_FUNCIONAR,
-      // 9: PERMANECERAM_ATIVAS_2025, 10: REINCIDIRAM_APOS_REATIVACAO,
-      // 11: PARALISADAS_EM_2025, 12: TEMPO_MEDIO_PARALISADA_ANOS,
-      // 13: TEMPO_MAXIMO_ANOS, 14: FAIXA_1_2_ANOS, 15: FAIXA_3_5_ANOS,
-      // 16: FAIXA_6_9_ANOS, 17: FAIXA_10_ANOS
+      const at16 = row[19] ?? 0;
+      const at25 = row[20] ?? row[9] ?? 0;
+      const saldoAt = row[21] ?? (at25 - at16);
       return {
         hasFot: true,
         codarea: code,
@@ -214,6 +209,15 @@ export function registerQgisInteractiveMapEngine() {
         paralisadas2025: row[11],
         tempoMedioAnos: row[12],
         tempoMaximoAnos: row[13],
+        escolasUnicasPeriodo: row[18] ?? row[4],
+        ativas2016: at16,
+        ativas2025: at25,
+        saldoAtivas1625: saldoAt,
+        varPctAtivas1625: row[22] ?? 0,
+        matriculas2016: row[23] ?? 0,
+        matriculas2025: row[24] ?? 0,
+        docentes2025: row[25] ?? 0,
+        alertasSemEquipe: row[26] ?? 0,
         faixas: [
           { label: "1 a 2 anos", val: row[14], color: "var(--c-total)" },
           { label: "3 a 5 anos", val: row[15], color: "var(--c-par)" },
@@ -221,11 +225,11 @@ export function registerQgisInteractiveMapEngine() {
           { label: "10 anos (toda série)", val: row[17], color: "var(--c-ext)" }
         ],
         summaryRows: [
-          ["Únicas Inativas (2016–2025)", fmtInt(row[4])],
-          ["Paralisadas em 2025", fmtInt(row[11])],
-          ["Extintas Total", `${fmtInt(row[5])} (${fmtInt(row[6])} dir. + ${fmtInt(row[7])} pós-par.)`],
-          ["Voltaram a Funcionar", `${fmtInt(row[8])} (${fmtInt(row[9])} ativas + ${fmtInt(row[10])} reinc.)`],
-          ["Tempo Médio / Máximo", `${fmtDec(row[12], 2)} a / ${fmtInt(row[13])} a`]
+          ["Escolas Rurais Únicas", fmtInt(row[18] ?? row[4])],
+          ["Ativas (2016 → 2025)", `${fmtInt(at16)} → ${fmtInt(at25)} (${saldoAt >= 0 ? "+" : ""}${fmtInt(saldoAt)})`],
+          ["Únicas Inativas / Paral. 25", `${fmtInt(row[4])} / ${fmtInt(row[11])}`],
+          ["Matrículas / Docentes 2025", `${fmtInt(row[24] ?? 0)} / ${fmtInt(row[25] ?? 0)}`],
+          ["Extintas na Década", fmtInt(row[5])]
         ]
       };
     }
@@ -772,66 +776,136 @@ export function registerQgisInteractiveMapEngine() {
           <button class="btn" id="btnDossierBackUf" type="button">← Voltar a todos os municípios de ${escHtml(vm.uf)}</button>
         `;
       } else {
-        const totalFaixas = vm.faixas.reduce((acc, b) => acc + (b.val || 0), 0) || 1;
-
+        const saldoTxt = `${vm.saldoAtivas1625 >= 0 ? "+" : ""}${fmtInt(vm.saldoAtivas1625)}`;
         panel.innerHTML = `
           <div>
-            <span class="gis-level-tag">Nível 3 · Dossiê Granular Municipal</span>
+            <span class="gis-level-tag">Nível 3 · Dossiê Granular Criptografado</span>
             <h3 class="gis-dossier-title">${escHtml(vm.nome)} (${escHtml(vm.uf)})</h3>
             <p class="gis-dossier-sub">Código IBGE: <span class="mono">${escHtml(vm.codarea)}</span> · ${escHtml(vm.nomeUf)}</p>
           </div>
 
           <div class="gis-mini-kpis">
             <div class="gis-mini-kpi">
-              <div class="k-lbl">Únicas Inativas (2016–2025)</div>
+              <div class="k-lbl">Ativas (2016 → 2025)</div>
+              <div class="k-val" style="color:var(--c-active)">${fmtInt(vm.ativas2016)} → ${fmtInt(vm.ativas2025)}</div>
+              <div class="k-note">Saldo decenal: <strong>${saldoTxt}</strong> (${fmtDec(vm.varPctAtivas1625, 1)}%)</div>
+            </div>
+            <div class="gis-mini-kpi">
+              <div class="k-lbl">Matrículas Rurais (2025)</div>
+              <div class="k-val" style="color:var(--c-total)">${fmtInt(vm.matriculas2025)}</div>
+              <div class="k-note">2016: ${fmtInt(vm.matriculas2016)} · Docentes 25: ${fmtInt(vm.docentes2025)}</div>
+            </div>
+            <div class="gis-mini-kpi">
+              <div class="k-lbl">Únicas Inativas (16–25)</div>
               <div class="k-val">${fmtInt(vm.unicasInativas)}</div>
-              <div class="k-note">Acumulado municipal (16–25)</div>
+              <div class="k-note">De ${fmtInt(vm.escolasUnicasPeriodo)} escolas únicas</div>
             </div>
             <div class="gis-mini-kpi">
-              <div class="k-lbl">Paralisadas em 2025</div>
-              <div class="k-val" style="color:var(--c-par)">${fmtInt(vm.paralisadas2025)}</div>
-              <div class="k-note">Estoque paralisado no último ano</div>
-            </div>
-            <div class="gis-mini-kpi">
-              <div class="k-lbl">Extintas Total</div>
-              <div class="k-val" style="color:var(--c-ext)">${fmtInt(vm.extintasTotal)}</div>
-              <div class="k-note">${fmtInt(vm.extintasDiretas)} dir. + ${fmtInt(vm.extintasPosParalisacao)} pós-par.</div>
-            </div>
-            <div class="gis-mini-kpi">
-              <div class="k-lbl">Voltaram a Funcionar</div>
-              <div class="k-val" style="color:var(--c-active)">${fmtInt(vm.voltaramTotal)}</div>
-              <div class="k-note">${fmtInt(vm.permaneceramAtivas2025)} ativas + ${fmtInt(vm.reincidiramAposReativacao)} reinc.</div>
-            </div>
-            <div class="gis-mini-kpi">
-              <div class="k-lbl">Tempo Médio Paralisada</div>
-              <div class="k-val">${fmtDec(vm.tempoMedioAnos, 2)} a</div>
-              <div class="k-note">Duração média observada</div>
-            </div>
-            <div class="gis-mini-kpi">
-              <div class="k-lbl">Tempo Máximo</div>
-              <div class="k-val">${fmtInt(vm.tempoMaximoAnos)} anos</div>
-              <div class="k-note">Maior janela paralisada</div>
+              <div class="k-lbl">Paralisadas / Extintas</div>
+              <div class="k-val" style="color:var(--c-par)">${fmtInt(vm.paralisadas2025)} <span style="color:var(--muted);font-weight:400">/</span> <span style="color:var(--c-ext)">${fmtInt(vm.extintasTotal)}</span></div>
+              <div class="k-note">Paral. em 2025 / Extintas década</div>
             </div>
           </div>
 
-          <div style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)">
-            <div style="font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:6px">
-              Distribuição por Faixa de Tempo Paralisada
-            </div>
-            ${vm.faixas
-              .map((b) => {
-                const pct = ((b.val || 0) * 100) / totalFaixas;
-                return `<div class="gis-band-row">
-                  <span style="color:var(--ink-2);font-weight:600">${b.label}</span>
-                  <div class="gis-band-track"><div class="gis-band-fill" style="width:${pct.toFixed(1)}%;background:${b.color}"></div></div>
-                  <span class="mono" style="text-align:right;font-weight:700">${fmtInt(b.val)} (${fmtDec(pct, 0)}%)</span>
-                </div>`;
-              })
-              .join("")}
+          <div id="gisEncryptedMunBox" style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)">
+            <div style="font-size:11px;color:var(--muted)" class="mono">🔒 Descriptografando série anual e escolas do município (AES-256-GCM)...</div>
           </div>
 
           <button class="btn" id="btnDossierBackUf" type="button">← Voltar ao Nível 2 (${escHtml(vm.uf)} · Todos os Municípios)</button>
         `;
+
+        if (window.__SECURITY_VAULT__ && typeof window.__SECURITY_VAULT__.queryUfGranular === "function") {
+          const requestedCode = String(vm.codarea);
+          window.__SECURITY_VAULT__.queryUfGranular(vm.uf).then((ufShard) => {
+            if (GIS.level !== 3 || String(GIS.munCode) !== requestedCode) return;
+            const box = document.getElementById("gisEncryptedMunBox");
+            if (!box) return;
+
+            const series = ufShard?.mun_series?.[requestedCode] || [];
+            const munSchools = (ufShard?.schools || []).filter((s) => String(s[2]) === requestedCode);
+            const depLabels = { 1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada" };
+
+            let svgHtml = "";
+            if (series.length > 1) {
+              const w = 320, h = 110, padL = 30, padR = 12, padT = 12, padB = 20;
+              const iw = w - padL - padR, ih = h - padT - padB;
+              const maxV = Math.max(1, ...series.map((r) => Math.max(r[2] || 0, r[3] || 0)));
+              const px = (i) => padL + (i / (series.length - 1)) * iw;
+              const py = (v) => padT + ih - (v / maxV) * ih;
+              const ptsAct = series.map((r, i) => `${px(i).toFixed(1)},${py(r[2] || 0).toFixed(1)}`).join(" ");
+              const ptsInat = series.map((r, i) => `${px(i).toFixed(1)},${py(r[3] || 0).toFixed(1)}`).join(" ");
+              svgHtml = `
+                <div style="font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted);margin-bottom:4px">
+                  Curva Anual Municipal (${series[0][0]}–${series[series.length - 1][0]}) · Verde=Ativas | Âmbar=Inativas
+                </div>
+                <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;margin-bottom:8px">
+                  <line x1="${padL}" y1="${padT + ih}" x2="${w - padR}" y2="${padT + ih}" stroke="var(--border)" stroke-width="1"/>
+                  <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" font-size="9.5" fill="var(--muted)">${fmtInt(maxV)}</text>
+                  <text x="${padL}" y="${h - 4}" font-size="9.5" fill="var(--muted)">${series[0][0]}</text>
+                  <text x="${w - padR}" y="${h - 4}" text-anchor="end" font-size="9.5" fill="var(--muted)">${series[series.length - 1][0]}</text>
+                  <polyline fill="none" stroke="var(--c-active)" stroke-width="2.2" points="${ptsAct}"/>
+                  <polyline fill="none" stroke="var(--c-par)" stroke-width="2.2" points="${ptsInat}"/>
+                </svg>
+              `;
+            }
+
+            const renderSchoolCards = (qText = "") => {
+              const q = qText.trim().toLowerCase();
+              const filtered = q
+                ? munSchools.filter((s) => `${s[0]} ${s[1]}`.toLowerCase().includes(q))
+                : munSchools;
+              const shown = filtered.slice(0, 25);
+              return shown.map((s) => {
+                const mask = String(s[5] || "0000000000");
+                const blocks = mask.split("").map((ch, idx) => {
+                  const col = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : ch === "3" ? "var(--c-ext)" : "var(--border)";
+                  const stLbl = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : ch === "3" ? "Extinta" : "Sem registro";
+                  return `<span title="${2016 + idx}: ${stLbl}" style="flex:1;height:7px;border-radius:2px;background:${col}"></span>`;
+                }).join("");
+                const alertHtml = s[9] >= 2
+                  ? `<span style="font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--c-ext-soft);color:var(--c-ext);font-weight:700">⚠️ Ativa s/ equipe</span>`
+                  : s[9] === 1
+                    ? `<span style="font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--c-par-soft);color:var(--c-par);font-weight:700">Cód. 88888</span>`
+                    : "";
+                return `
+                  <div style="padding:8px 9px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border);margin-bottom:6px">
+                    <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+                      <strong style="font-size:11.5px;color:var(--ink);line-height:1.25">${escHtml(s[1])}</strong>
+                      <span class="mono" style="font-size:10px;color:var(--muted)">#${s[0]}</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:10.5px;color:var(--muted)">
+                      <span>${depLabels[s[4]] || "Municipal"}</span>
+                      <span>· Matr.: <strong>${fmtInt(s[6])}</strong></span>
+                      <span>· Doc.: <strong>${fmtInt(s[7])}</strong></span>
+                      ${alertHtml}
+                    </div>
+                    <div style="display:flex;gap:2px;margin-top:4px" aria-label="Linha do tempo 2016 a 2025">${blocks}</div>
+                  </div>
+                `;
+              }).join("");
+            };
+
+            box.innerHTML = `
+              ${svgHtml}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px">
+                <span style="font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted)">
+                  Escolas Rurais (${fmtInt(munSchools.length)})
+                </span>
+                <input id="gisMunSchoolFilter" type="text" placeholder="Filtrar escola..." style="padding:4px 8px;font-size:11px;border-radius:6px;border:1px solid var(--border);background:var(--bg-surface);color:var(--ink);max-width:145px"/>
+              </div>
+              <div id="gisMunSchoolsList" style="max-height:240px;overflow-y:auto;padding-right:2px">
+                ${renderSchoolCards("")}
+              </div>
+            `;
+            const inp = document.getElementById("gisMunSchoolFilter");
+            const lst = document.getElementById("gisMunSchoolsList");
+            if (inp && lst) {
+              inp.addEventListener("input", (e) => {
+                lst.innerHTML = renderSchoolCards(e.target.value);
+              });
+            }
+          }).catch(() => {});
+        }
       }
 
       const bBack = document.getElementById("btnDossierBackUf");

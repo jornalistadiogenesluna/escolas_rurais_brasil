@@ -1,6 +1,8 @@
 # Dependências e caches locais
 node_modules/
 .firebase/
+.gemini/
+*.sqbpro
 .env
 .env.*
 firebase-debug.log

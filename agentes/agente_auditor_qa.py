@@ -11,7 +11,7 @@ Responsabilidade:
   - Auditar a integridade do projeto oficial QGIS (`atlas_escolas_rurais_ibge.qgz`)
     e da especificação `qgis_map_spec.json` (`QGIS_PROJECT_AND_LAYERS`).
   - Verificar fidelidade matemática literal entre o payload embutido no HTML e
-    as 5 views de `bancoDados/escolasRuraisFiltradas.db` + CSVs de `dadosFiltrados/`
+    as 5 views de `bancoDados/escolas_rurais_app.db` + CSVs de `dadosFiltrados/`
     + resultados preliminares de `resultados/`.
   - Verificar imutabilidade SHA-256 dos artefatos de origem e renderização DOM
     iniciando no Modo Escuro (`data-theme="dark"`) por padrão, com alternância para
@@ -156,8 +156,8 @@ class AgenteAuditorFidelidadeQA:
             "details": {"html_bytes": html_path.stat().st_size},
         })
 
-        # 4. Paridade com todas as 7 views de escolasRuraisFiltradas.db (READ_ONLY)
-        db_path = self.root / "bancoDados" / "escolasRuraisFiltradas.db"
+        # 4. Paridade com todas as 7 views de escolas_rurais_app.db (READ_ONLY)
+        db_path = self.root / "bancoDados" / "escolas_rurais_app.db"
         uri = f"file:{db_path.as_posix()}?mode=ro&immutable=1"
         conn = sqlite3.connect(uri, uri=True)
         cur = conn.cursor()
@@ -377,7 +377,7 @@ class AgenteAuditorFidelidadeQA:
             rc5 == 0
             and 'class="tab-panel active" id="tab-municipios"' in dom5
             and "4.124" in dom5
-            and "escolasRuraisFiltradas.db" in dom5
+            and "escolas_rurais_app.db" in dom5
         )
 
         # Aba 6 (mapagis — Mapa Jornalístico QGIS 3 Níveis + botão de retorno)
