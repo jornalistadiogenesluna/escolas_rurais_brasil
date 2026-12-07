@@ -1565,8 +1565,7 @@ body[data-tab="visao"] #legendMainSeries {
 
 /* Cabeçalho Executivo com Design Tokens */
 .topbar {
-  background: var(--bg-glass);
-  backdrop-filter: blur(10px);
+  background: var(--bg-surface);
   border-top: 3px solid var(--accent-brand);
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
