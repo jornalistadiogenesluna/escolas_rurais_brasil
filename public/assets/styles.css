@@ -1562,3 +1562,15 @@ body[data-tab="visao"] #chartMainSeries svg {
 body[data-tab="visao"] #legendMainSeries {
   margin-top: 4px;
 }
+
+/* Cabeçalho Executivo com Design Tokens */
+.topbar {
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  border-top: 3px solid var(--accent-brand);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.topbar h1 {
+  color: var(--text-primary);
+}
