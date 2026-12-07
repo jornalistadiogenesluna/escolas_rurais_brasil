@@ -1560,30 +1560,29 @@ window.__mountDashboardEngine = function() {
       { label: "10 anos (2016–2025)", val: s.f10, color: getCssVar("--c-ext") }
     ];
     const maxB = Math.max(1, ...bands.map(b => b.val));
-    const dw = 500, dh = 290;
-    let dSvg = `<text x="10" y="18" font-size="11.5" font-weight="700" fill="var(--ink-2)">Paralisadas em 2025 por Duração Contínua (Total: ${fmtInt(s.par2025)})</text>`;
+    const dw = 960, dh = 118;
+    let dSvg = `<text x="6" y="14" font-size="11.5" font-weight="700" fill="var(--ink-2)">Paralisadas em 2025 por Duração (Total: ${fmtInt(s.par2025)})</text>`;
     bands.forEach((b, i) => {
-      const y = 34 + i * 38;
-      const bw = (b.val / maxB) * 260;
+      const y = 26 + i * 22;
+      const bw = (b.val / maxB) * 185;
       const pct = s.par2025 ? fmtDec((b.val * 100) / s.par2025, 1) : "0,0";
-      dSvg += `<text x="10" y="${y + 15}" font-size="11.5" font-weight="600" fill="var(--ink-2)">${b.label}</text>`;
-      dSvg += `<rect x="155" y="${y + 2}" width="260" height="18" rx="4" fill="var(--bg-subtle)"></rect>`;
-      dSvg += `<rect x="155" y="${y + 2}" width="${Math.max(2, bw).toFixed(1)}" height="18" rx="4" fill="${b.color}"></rect>`;
-      dSvg += `<text x="424" y="${y + 15}" font-size="11" font-weight="700" fill="var(--ink)" class="num">${fmtInt(b.val)} (${pct}%)</text>`;
+      dSvg += `<text x="6" y="${y + 12}" font-size="11" font-weight="600" fill="var(--ink-2)">${b.label}</text>`;
+      dSvg += `<rect x="145" y="${y + 2}" width="185" height="13" rx="3" fill="var(--bg-subtle)"></rect>`;
+      dSvg += `<rect x="145" y="${y + 2}" width="${Math.max(2, bw).toFixed(1)}" height="13" rx="3" fill="${b.color}"></rect>`;
+      dSvg += `<text x="338" y="${y + 12}" font-size="11" font-weight="700" fill="var(--ink)" class="num">${fmtInt(b.val)} (${pct}%)</text>`;
     });
 
-    // Barra proporcional dos 4.636 retornos
     const retTot = s.voltaram || 1;
-    const wPerm = (s.permAtivas / retTot) * 476;
-    const wReinc = 476 - wPerm;
-    dSvg += `<line x1="10" y1="196" x2="486" y2="196" stroke="var(--border)" />`;
-    dSvg += `<text x="10" y="218" font-size="11.5" font-weight="700" fill="var(--ink-2)">Desfecho das ${fmtInt(s.voltaram)} Escolas que Voltaram a Funcionar</text>`;
-    dSvg += `<rect x="10" y="230" width="${Math.max(0, wPerm).toFixed(1)}" height="22" rx="4" fill="var(--c-active)"></rect>`;
-    dSvg += `<rect x="${(10 + wPerm).toFixed(1)}" y="230" width="${Math.max(0, wReinc).toFixed(1)}" height="22" rx="4" fill="var(--c-par)"></rect>`;
-    dSvg += `<text x="10" y="270" font-size="11" font-weight="700" fill="var(--c-active)" class="num">● Permaneceram ativas em 2025: ${fmtInt(s.permAtivas)} (${fmtDec(s.permAtivas * 100 / retTot, 1)}%)</text>`;
-    dSvg += `<text x="260" y="270" font-size="11" font-weight="700" fill="var(--c-par)" class="num">● Reincidiram: ${fmtInt(s.reincid)} (${fmtDec(s.reincid * 100 / retTot, 1)}%)</text>`;
+    const wPerm = (s.permAtivas / retTot) * 440;
+    const wReinc = 440 - wPerm;
+    dSvg += `<line x1="478" y1="6" x2="478" y2="110" stroke="var(--border)" />`;
+    dSvg += `<text x="500" y="14" font-size="11.5" font-weight="700" fill="var(--ink-2)">Desfecho das ${fmtInt(s.voltaram)} Escolas que Voltaram a Funcionar</text>`;
+    dSvg += `<rect x="500" y="34" width="${Math.max(0, wPerm).toFixed(1)}" height="20" rx="4" fill="var(--c-active)"></rect>`;
+    dSvg += `<rect x="${(500 + wPerm).toFixed(1)}" y="34" width="${Math.max(0, wReinc).toFixed(1)}" height="20" rx="4" fill="var(--c-par)"></rect>`;
+    dSvg += `<text x="500" y="76" font-size="11.5" font-weight="700" fill="var(--c-active)" class="num">● Permaneceram ativas em 2025: ${fmtInt(s.permAtivas)} (${fmtDec(s.permAtivas * 100 / retTot, 1)}%)</text>`;
+    dSvg += `<text x="500" y="96" font-size="11.5" font-weight="700" fill="var(--c-par)" class="num">● Reincidiram: ${fmtInt(s.reincid)} (${fmtDec(s.reincid * 100 / retTot, 1)}%)</text>`;
 
-    durEl.innerHTML = `<svg viewBox="0 0 ${dw} ${dh}" role="img" aria-label="Duração da paralisação e retorno">${dSvg}</svg>`;
+    durEl.innerHTML = `<svg viewBox="0 0 ${dw} ${dh}" style="max-height:110px;width:100%;height:auto;display:block" role="img" aria-label="Duração da paralisação e retorno">${dSvg}</svg>`;
 
     // 3. Fluxo Anual de Transições (Brasil)
     renderTransitionsChart();
