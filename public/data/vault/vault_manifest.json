@@ -1,199 +1,199 @@
 {
   "protocol": "ERF3-AES-256-GCM-GZIP-SHA256",
   "source_db": "bancoDados/escolas_rurais_app.db",
-  "source_sha256": "c6efcc4d432093294aab84c32140d9398090cfdd40f3d6c28effcb3e45574977",
-  "generated_at": "2026-12-06T01:06:34.544Z",
-  "total_encrypted_bytes": 2345690,
+  "source_sha256": "5dff898946ca118e156ead1f2eb23918bddbc577ffdd371d38085dc98742bd94",
+  "generated_at": "2026-12-07T04:47:42.861Z",
+  "total_encrypted_bytes": 2345688,
   "shards": {
     "fot_core": {
-      "sha256": "ce0900bc33ecbdd4a1f08be170313b831ccda05891c59dedfe75530c3d40819b",
-      "encryptedBytes": 187535,
+      "sha256": "88a10e6c272413f644153bb78316b9028ad4496b3e2914664a82d24254ea9f8a",
+      "encryptedBytes": 187533,
       "rawBytes": 877615
     },
     "uf_AC": {
-      "sha256": "33d3fa2472ece241d083449e7326764e25a859533302dfe21c25f65c334d7b19",
+      "sha256": "f1dd634eba22b153d06901f4c62592673d85c3ae7a96ccde386272b222d065ec",
       "encryptedBytes": 28796,
       "rawBytes": 139646,
       "schoolsCount": 1563,
       "municipiosCount": 22
     },
     "uf_AL": {
-      "sha256": "3fe4f63d0987f53856b4d5c1dc3652b9a31e118c3bf05e835704ef26e15874d0",
+      "sha256": "b3d94ce2999944649f2ca3aae3003f7a6743d6f3a5e9942951307533bf624553",
       "encryptedBytes": 51743,
       "rawBytes": 270517,
       "schoolsCount": 2179,
       "municipiosCount": 102
     },
     "uf_AM": {
-      "sha256": "6f1f1f7bd1852e05712b35066d2fc679d153f029e7df6d559f5289076f76188d",
+      "sha256": "687d87ffac84676bc9c9ec9376bcab1042ef81dcfaaae005abd926e8d224b787",
       "encryptedBytes": 86329,
       "rawBytes": 455027,
       "schoolsCount": 4870,
       "municipiosCount": 62
     },
     "uf_AP": {
-      "sha256": "ad495094a422ff6b0f9d8b114ad4dd33f68fda53eb068b861e55dbe1ae6a7193",
+      "sha256": "9778ceb01cffbe6584666ddde36deb24cb2fe3aadf197e883805280fb8f047b3",
       "encryptedBytes": 12343,
       "rawBytes": 53402,
       "schoolsCount": 542,
       "municipiosCount": 16
     },
     "uf_BA": {
-      "sha256": "911e4e986ab0e968206066b8dc8ae743bb0e3bae3cae6e7fea31842be46a1cdf",
+      "sha256": "5c13ac4d2156560c38fb6d871152ac6d4f0c2c11ddbf93cad78fe28afaf24e97",
       "encryptedBytes": 326267,
       "rawBytes": 1704319,
       "schoolsCount": 16939,
       "municipiosCount": 416
     },
     "uf_CE": {
-      "sha256": "da7860743cc47e85dc8f0a28b26a985bc7b9f0eb2453dfddda5738a4b5af33dc",
+      "sha256": "cdf2d8981b2905253ea27dd28ea73dea2dcdfa7b93c9ff1224f3d1ff01129c53",
       "encryptedBytes": 120806,
       "rawBytes": 586123,
       "schoolsCount": 6063,
       "municipiosCount": 182
     },
     "uf_DF": {
-      "sha256": "2719b7650d08a17229d8bfb4a830b629467b75c5fe5ebb04f3f5256be2f48705",
+      "sha256": "9b12de7bb07762c82207b7535843ea26ee6db4b693f86c68c83bbfc006dc095e",
       "encryptedBytes": 2275,
       "rawBytes": 7903,
       "schoolsCount": 97,
       "municipiosCount": 1
     },
     "uf_ES": {
-      "sha256": "0da67a2e32873d5cdad1833e04315f1b6cff17ec980dce1d0e353eec10501174",
+      "sha256": "caba7ced4c337a51e7516a6152ef721ff99aabb69f076da39e4b80715bd9c4ab",
       "encryptedBytes": 40746,
       "rawBytes": 188167,
       "schoolsCount": 1905,
       "municipiosCount": 77
     },
     "uf_GO": {
-      "sha256": "be6edc75822bf63f26bb7d83719607b3880aa3880edf1311b6e6ee622a3d44e9",
+      "sha256": "07f2acc3fddce51d46b65b45f347c4069efb47e8f9dd083eadc0e0931ddb2fa6",
       "encryptedBytes": 28442,
       "rawBytes": 125308,
       "schoolsCount": 870,
       "municipiosCount": 154
     },
     "uf_MA": {
-      "sha256": "f830af778fdd6ad6c8022f8240f9e174b92733cb278d2940020868e1af845454",
+      "sha256": "ea6d61477c2ab421d95cd240d445db3cfec2c385ab4bc564de0b3e3c412b3c88",
       "encryptedBytes": 211311,
       "rawBytes": 1033800,
       "schoolsCount": 10845,
       "municipiosCount": 217
     },
     "uf_MG": {
-      "sha256": "e299e1b2544a3f3b183b432a159665b109479df4f6930a9fda335786bab6a4c8",
+      "sha256": "5c0951f5329d6f8289cfd6840fd5e3e7bfa059c2854c65a6cef82938aa065530",
       "encryptedBytes": 208355,
       "rawBytes": 1013236,
       "schoolsCount": 9525,
       "municipiosCount": 775
     },
     "uf_MS": {
-      "sha256": "0dfe91eb0cb3a0752ae2c9340d720627b97040e5c9c41be8f204878a0cafc3d2",
+      "sha256": "e3bff07aaf40c6c0cb60a1f463e4c5aa6180d254505ec40afeca9a687ac89ddd",
       "encryptedBytes": 12911,
       "rawBytes": 47173,
       "schoolsCount": 281,
       "municipiosCount": 67
     },
     "uf_MT": {
-      "sha256": "dc2e652637dd5db5916d26ea237a8d5f73d061063fbee73cf58f5cf69fe7f715",
+      "sha256": "e943b8f52dcffd537426e8ee7c9d42a726ae000a87c1c6fa91fdb8ff9efe0f05",
       "encryptedBytes": 34995,
       "rawBytes": 146374,
       "schoolsCount": 1224,
       "municipiosCount": 128
     },
     "uf_PA": {
-      "sha256": "e8f5da6fcc17de0803fea5e601e987c184e4f9e7989f18962232233e505dd889",
+      "sha256": "a74daf0cec11bda281b95b75df8b3c7a0c74d693cebad1ca908e5489c07af4e4",
       "encryptedBytes": 181050,
       "rawBytes": 907768,
       "schoolsCount": 9920,
       "municipiosCount": 144
     },
     "uf_PB": {
-      "sha256": "aed8c99f14d83e756b04987a9b05011d3a9e8db770d5b8a9b5ada4cff3d2f01f",
+      "sha256": "5bc590bbfc6f0e9507cd9efb7f67a0f0c7b0590997d6a92bebc9b8d64c9096d4",
       "encryptedBytes": 88293,
       "rawBytes": 416467,
       "schoolsCount": 3955,
       "municipiosCount": 220
     },
     "uf_PE": {
-      "sha256": "efc1df4688b95d91a721a779167baeaba9e43b4e70af05a9fc9ce194640c22c3",
+      "sha256": "35f12d6d89e56b742691488b220d9634da86b0ce13197eeea9079bf139cd7273",
       "encryptedBytes": 121638,
       "rawBytes": 635083,
       "schoolsCount": 6092,
       "municipiosCount": 183
     },
     "uf_PI": {
-      "sha256": "68b30706a6960bd076e21ae2d2df2c725ede7c32ae374232ba042a6f93577306",
+      "sha256": "237e5c6da00105c782ec217afbcfc9d48c5060367e18a8c81c7656f59d2fe458",
       "encryptedBytes": 108161,
       "rawBytes": 564102,
       "schoolsCount": 5337,
       "municipiosCount": 224
     },
     "uf_PR": {
-      "sha256": "fa0fed7326a46f251f10b316b530373f879ee9c3d84806da3bdccfc5f48f451f",
+      "sha256": "3a42c9b0718fe4cb48f73fb03b10b87d9be0517351283c62bb41216fbeb93284",
       "encryptedBytes": 54559,
       "rawBytes": 226826,
       "schoolsCount": 1720,
       "municipiosCount": 255
     },
     "uf_RJ": {
-      "sha256": "922d02f0c3717f33b987bb92a76b99dd98c5ae8550d2209adf553fa6d7b75b13",
+      "sha256": "f98588afa9f15c412081837147235f5388c0553f02d9375e51e80388dfbf54c8",
       "encryptedBytes": 49983,
       "rawBytes": 223873,
       "schoolsCount": 2139,
       "municipiosCount": 84
     },
     "uf_RN": {
-      "sha256": "1639c98cbbd7ece97524af24daaf0212141ddc9238643003b07e2c38f5de1d1b",
+      "sha256": "f6603a8a1ba290753d66cddc2014a1e6ea6953d6e64d642341a92bcfe752dfed",
       "encryptedBytes": 63745,
       "rawBytes": 303263,
       "schoolsCount": 2769,
       "municipiosCount": 159
     },
     "uf_RO": {
-      "sha256": "819bae241a152f84a85f663cf4192f8074c94a3c9d3569fccaa9d39aa1327037",
+      "sha256": "f4200c4459714d7f5f8dc648ff7c406fe538bb79f7bdf87904a6ee68d233ea48",
       "encryptedBytes": 19480,
       "rawBytes": 80688,
       "schoolsCount": 759,
       "municipiosCount": 50
     },
     "uf_RR": {
-      "sha256": "d070c99291871252c19502b8c2f44f37aeaed0ee5afd8238e5b88255b93ce031",
+      "sha256": "b28ddcd445fe249582b6b41649e2e9fb85ce011175a6b37f688cebd9ddd4c33e",
       "encryptedBytes": 14809,
       "rawBytes": 72711,
       "schoolsCount": 668,
       "municipiosCount": 15
     },
     "uf_RS": {
-      "sha256": "b31f1e5d48d3149af9abc9b327126432262c763ffb2fe77dff0353bb3ebd9e13",
+      "sha256": "136c79912ca608974ca43dee613a45b640642f5be7563317082caec37ab970b5",
       "encryptedBytes": 97592,
       "rawBytes": 449723,
       "schoolsCount": 3437,
       "municipiosCount": 454
     },
     "uf_SC": {
-      "sha256": "de847093d0fdf29ba5cb1ce15b04ea9a1e9bedda177f63012aa37af146381840",
+      "sha256": "c344ad0aa6249abebafbdf1f5ee81ba4b7d41294090a4868b614d3a5adc28e7b",
       "encryptedBytes": 59083,
       "rawBytes": 245684,
       "schoolsCount": 2014,
       "municipiosCount": 258
     },
     "uf_SE": {
-      "sha256": "9954b93ed87142b59959d620c0dfd4496ac7b5c134112e341e5496777d1b15d7",
+      "sha256": "204825018ded4e4c03b0ce9e151d45042858700d8e6abf3c175530ff8f6314a2",
       "encryptedBytes": 34419,
       "rawBytes": 165750,
       "schoolsCount": 1451,
       "municipiosCount": 74
     },
     "uf_SP": {
-      "sha256": "6cff009d09b439a0c82719f74724885ecd14d58dbfb32079529d1bec1f059847",
+      "sha256": "2144211bc68c776915d5d9212291f8dffb3fb27dcf1e725ecfa4fa83264da6b1",
       "encryptedBytes": 65699,
       "rawBytes": 264359,
       "schoolsCount": 1958,
       "municipiosCount": 322
     },
     "uf_TO": {
-      "sha256": "0be478c1fa7f821be1be151d31f319ebc2f5ef1fef7c77de05b3c7d74081c45d",
+      "sha256": "5e917eface07f3a4e820c8bd15b0678bac22e1497b5206c6ddc1466766e29415",
       "encryptedBytes": 34325,
       "rawBytes": 175559,
       "schoolsCount": 1555,

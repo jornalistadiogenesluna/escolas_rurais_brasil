@@ -105,18 +105,23 @@ export function registerQgisInteractiveMapEngine() {
     return `rgb(${r}, ${g}, ${b})`;
   }
 
+  function getCssToken(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  }
+
   function getRampColors(metricKey) {
     const dark = isDarkTheme();
     if (metricKey === "ext_total") {
-      return dark ? ["#4c0519", "#fb7185"] : ["#ffe4e6", "#be123c"];
+      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-extinct", dark ? "#F43F5E" : "#E11D48")];
     }
     if (metricKey === "voltaram" || metricKey === "total_fim") {
-      return dark ? ["#11423b", "#2dd4bf"] : ["#dcfce7", "#0f766e"];
+      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-active", dark ? "#10B981" : "#059669")];
     }
     if (metricKey === "tempo_medio") {
-      return dark ? ["#2e1065", "#c084fc"] : ["#ede9fe", "#6d28d9"];
+      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-relapsed", dark ? "#A855F7" : "#7E22CE")];
     }
-    return dark ? ["#451a03", "#f59e0b"] : ["#fef3c7", "#b45309"];
+    return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--choro-5", dark ? "#FB7185" : "#B30000")];
   }
 
   function buildFotIndexes() {
