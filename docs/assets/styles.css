@@ -1411,3 +1411,104 @@ footer.site-footer {
   font-size: 12px;
   color: var(--muted, #8b9bb0);
 }
+
+
+/* =========================================================================
+   Abas "Retrato Municipal" e "Mapa Jornalístico": sem cartões KPI superiores;
+   Mapa Jornalístico em tela cheia abaixo do cabeçalho (mapa + painel editorial)
+   ========================================================================= */
+body[data-tab="municipios"] #kpiGrid,
+body[data-tab="mapagis"] #kpiGrid { display: none !important; }
+
+.gis-floating-hud { display: none !important; }
+
+body[data-tab="mapagis"] { overflow: hidden; }
+body[data-tab="mapagis"] footer.site-footer { display: none; }
+body[data-tab="mapagis"] main.container {
+  max-width: 100%;
+  padding: 0 8px;
+  margin: 0;
+}
+body[data-tab="mapagis"] #tab-mapagis.active {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: calc(100vh - var(--gis-top, 170px));
+  padding: 8px 0;
+}
+body[data-tab="mapagis"] #tab-mapagis .gis-toolbar { flex: 0 0 auto; margin: 0; }
+body[data-tab="mapagis"] #tab-mapagis .gis-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+body[data-tab="mapagis"] #tab-mapagis .gis-map-card {
+  min-height: 0;
+  height: 100%;
+}
+body[data-tab="mapagis"] #tab-mapagis .gis-canvas {
+  height: 100%;
+  min-height: 0;
+}
+body[data-tab="mapagis"] #tab-mapagis .gis-dossier {
+  max-height: 100%;
+  height: 100%;
+  min-height: 0;
+}
+@media (max-width: 1080px) {
+  body[data-tab="mapagis"] { overflow: auto; }
+  body[data-tab="mapagis"] #tab-mapagis.active { height: auto; }
+  body[data-tab="mapagis"] #tab-mapagis .gis-map-card { height: 62vh; min-height: 380px; }
+  body[data-tab="mapagis"] #tab-mapagis .gis-dossier { height: auto; max-height: 60vh; }
+}
+
+
+/* =========================================================================
+   Aba "1. Sumário Executivo": compacta os 3 primeiros blocos para caberem na tela
+   ========================================================================= */
+body[data-tab="visao"] #kpiGrid {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+body[data-tab="visao"] #kpiGrid .kpi-card {
+  padding: 8px 12px;
+}
+body[data-tab="visao"] #kpiGrid .kpi-value {
+  font-size: 20px;
+}
+body[data-tab="visao"] #tab-visao .grid-12 {
+  gap: 10px;
+}
+body[data-tab="visao"] #tab-visao .card {
+  padding: 12px 14px;
+}
+body[data-tab="visao"] #tab-visao .card-head {
+  margin-bottom: 6px;
+}
+body[data-tab="visao"] #tab-visao .timeline-rail {
+  gap: 4px;
+  margin-bottom: 8px;
+}
+body[data-tab="visao"] #tab-visao .t-node {
+  padding: 4px 4px;
+  gap: 2px;
+}
+body[data-tab="visao"] #tab-visao .year-detail-grid {
+  gap: 6px;
+}
+body[data-tab="visao"] #tab-visao .yd-box {
+  padding: 6px 8px;
+}
+body[data-tab="visao"] #tab-visao .yd-v {
+  font-size: 14px;
+}
+
+body[data-tab="visao"] #chartMainSeries,
+body[data-tab="visao"] #chartMainSeries svg {
+  max-height: 175px;
+  min-height: 0;
+}
+body[data-tab="visao"] #legendMainSeries {
+  margin-top: 4px;
+}

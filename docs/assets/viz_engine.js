@@ -20,7 +20,7 @@ window.__mountDashboardEngine = function() {
   });
 
   const STATE = {
-    tab: "visao",
+    tab: "mapagis",
     regiao: "TODAS",
     uf: "BRASIL", // 'BRASIL' ou nome da UF (NO_UF)
     anoIni: 2016,
@@ -382,7 +382,7 @@ window.__mountDashboardEngine = function() {
       ];
     }
 
-    const w = 720, h = 380, L = 58, R = 82, T = 20, B = 34;
+    const w = 960, h = 175, L = 56, R = 80, T = 12, B = 24;
     const pw = w - L - R, ph = h - T - B;
     const getVal = (s, d) => s.getter ? s.getter(d) : d[s.key];
 
@@ -1419,7 +1419,8 @@ window.__mountDashboardEngine = function() {
       r.SG_UF !== "BRASIL" && (!activeSiglas || activeSiglas.has(r.SG_UF))
     );
     const base2016 = semRows.reduce((a, r) => a + (r.total_2016 || 0), 0);
-    const entradas17_25 = semRows.reduce((a, r) => a + ((r.acumulado_2016_2025_inativas_rurais || 0) - (r.total_2016 || 0)), 0);
+    const unicasSem = semRows.reduce((a, r) => a + (r.acumulado_2016_2025_inativas_rurais || 0), 0);
+    const entradas17_25 = Math.max(0, unicasSem - base2016);
     const firstPar = semRows.reduce((a, r) => a + (r.paralisadas || 0), 0);
     const firstExt = semRows.reduce((a, r) => a + (r.extintas || 0), 0);
 
@@ -1437,7 +1438,7 @@ window.__mountDashboardEngine = function() {
     ];
 
     return {
-      unicasMun, base2016, entradas17_25, firstPar, firstExt,
+      unicasMun: unicasSem || unicasMun, base2016, entradas17_25, firstPar, firstExt,
       extTotal, extDir, parExt, voltaram, permAtivas, reincid,
       par2025, f1_2, f3_5, f6_9, f10, outcomes
     };
@@ -1707,19 +1708,36 @@ window.__mountDashboardEngine = function() {
   const ENCRYPTED_UF_LOADING = {};
 
   function classifyTimelineMask(mask) {
-    const hasPar = mask.includes("2");
-    const hasExt = mask.includes("3");
-    const last = mask[9];
-    if (last === "3") return "Permanece Extinta até 2025";
-    if (last === "2") return "Permanece Paralisada até 2025";
-    if (hasPar && mask.indexOf("1", mask.indexOf("2")) !== -1) {
-      return last === "1"
-        ? "Deixou de constar após Paralisada (provável reativação)"
-        : "Reativada temporariamente (hiato) e reinativada";
+    const m = String(mask || "0000000000").padEnd(10, "0");
+    const firstPar = m.indexOf("2");
+    const hasPar = firstPar !== -1;
+    const hasExt = m.includes("3") || m.includes("4");
+    const last = m[9];
+
+    if (!hasPar && !hasExt) {
+      return "Ativa Regular na Década";
     }
-    if (hasExt) return "Permanece Extinta até 2025";
-    if (hasPar) return "Deixou de constar após Paralisada (provável reativação)";
-    return "Ativa Regular na Década";
+    if (last === "3" || last === "4") {
+      return hasPar
+        ? "Permanece inativa até 2025 (Paralisada -> Extinta)"
+        : "Permanece Extinta até 2025";
+    }
+    if (last === "2") {
+      return (hasPar && m.slice(firstPar + 1, 9).includes("1"))
+        ? "Reativada temporariamente (hiato) e reinativada"
+        : "Permanece Paralisada até 2025";
+    }
+    if (last === "1") {
+      return "Deixou de constar após Paralisada (provável reativação)";
+    }
+    // last === "0" (saiu do cadastro antes de 2025)
+    if (hasPar && m.slice(firstPar + 1).includes("1")) {
+      return "Reativada temporariamente (hiato) e reinativada";
+    }
+    if (hasExt) {
+      return "Deixou de constar após Extinta (baixa definitiva / reativação rara)";
+    }
+    return "Deixou de constar após Paralisada (provável reativação)";
   }
 
   function ensureUfSchoolsDecrypted(ufSigla) {
@@ -1837,8 +1855,9 @@ window.__mountDashboardEngine = function() {
 
       const mask = String(s.mask || "0000000000");
       const cellsHtml = mask.split("").map((ch, idx) => {
-        const bg = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : ch === "3" ? "var(--c-ext)" : "var(--border)";
-        const stTxt = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : ch === "3" ? "Extinta" : "Sem registro";
+        const isExt = ch === "3" || ch === "4";
+        const bg = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : isExt ? "var(--c-ext)" : "var(--border)";
+        const stTxt = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : isExt ? "Extinta" : "Sem registro";
         return `<span class="timeline-10-cell" style="background:${bg}" title="${2016 + idx}: ${stTxt}"></span>`;
       }).join("");
 
@@ -2118,10 +2137,17 @@ window.__mountDashboardEngine = function() {
     const cGrid = getCssVar("--c-grid");
     const cSubtle = getCssVar("--bg-subtle");
 
+    const methodNoteHtml = yIni === "2016"
+      ? `<div style="margin-bottom:12px;padding:8px 11px;border-radius:8px;background:var(--bg-subtle);border-left:3px solid var(--c-par);font-size:11px;color:${cMuted};line-height:1.4">
+          <strong style="color:${cInk}">Nota metodológica (1ª ocorrência na série):</strong> Em <code>vw_qtd_escolas_sem_acumulado_ano</code>, o ano inicial <strong>2016</strong> agrupa todo o estoque de escolas já inativas na abertura da série (${br ? fmtInt(br.total_2016) : "33.377"}), enquanto os anos <strong>2017 a 2025</strong> contabilizam apenas as <em>novas entradas inéditas</em> na inatividade sem dupla contagem interanual.
+        </div>`
+      : "";
+
     const summaryHtml = `
+      ${methodNoteHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px">
         ${br ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
-          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">Consolidado Brasil (${yIni} → ${yFim})</div>
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">1ª Ocorrência Brasil (${yIni} → ${yFim})</div>
           <div style="font-size:18px;font-weight:800;color:${(br[pctKey] ?? 0) <= 0 ? cNeg : cPos};margin-top:2px" class="mono">${fmtPct(br[pctKey])}</div>
           <div style="font-size:11px;color:${cMuted}" class="num">${(br[absKey] || 0) >= 0 ? "+" : ""}${fmtInt(br[absKey])} escolas (${fmtInt(br[`total_${yIni}`])} → ${fmtInt(br[`total_${yFim}`])})</div>
         </div>` : ""}
@@ -2184,10 +2210,12 @@ window.__mountDashboardEngine = function() {
   function renderUnicasAcumuladosTable() {
     const box = document.getElementById("chartUnicasEstoqueInfographic");
     if (!box) return;
+    const lo = Math.min(STATE.anoIni, STATE.anoFim);
+    const hi = Math.max(STATE.anoIni, STATE.anoFim);
     let rows = [];
     if (STATE.uf === "BRASIL" && STATE.regiao === "TODAS") {
       rows = (VIEWS.vw_EstoqueAnual_NovasEscolasUnicasSemDuplaContagem_Acumulados || [])
-        .filter(r => r.ano >= STATE.anoIni && r.ano <= STATE.anoFim)
+        .filter(r => r.ano >= lo && r.ano <= hi)
         .map(r => ({
           ano: r.ano,
           ativas_no_ano: r.ativas_no_ano,
@@ -2200,7 +2228,7 @@ window.__mountDashboardEngine = function() {
     } else {
       const targetUfSigla = STATE.uf !== "BRASIL" ? UF_SIGLA_BY_NAME[STATE.uf] : null;
       const raw = (VIEWS.vw_comAcumuladoRegional || []).filter(r => {
-        if (r.ano < STATE.anoIni || r.ano > STATE.anoFim) return false;
+        if (r.ano < lo || r.ano > hi) return false;
         if (targetUfSigla) return r.SG_UF === targetUfSigla;
         if (STATE.regiao !== "TODAS") return r.regiao === STATE.regiao;
         return true;
@@ -2258,7 +2286,7 @@ window.__mountDashboardEngine = function() {
     try {
       if (window.location.protocol === "file:") return;
       const params = new URLSearchParams();
-      if (STATE.tab && STATE.tab !== "visao") params.set("tab", STATE.tab);
+      if (STATE.tab && STATE.tab !== "mapagis") params.set("tab", STATE.tab);
       if (STATE.uf && STATE.uf !== "BRASIL") {
         params.set("uf", UF_SIGLA_BY_NAME[STATE.uf] || STATE.uf);
       } else if (STATE.regiao && STATE.regiao !== "TODAS") {
@@ -2266,7 +2294,7 @@ window.__mountDashboardEngine = function() {
       }
       if (STATE.anoIni !== 2016) params.set("de", String(STATE.anoIni));
       if (STATE.anoFim !== 2025) params.set("ate", String(STATE.anoFim));
-      if (STATE.theme && STATE.theme !== "dark") params.set("theme", STATE.theme);
+      if (STATE.theme && STATE.theme !== "light") params.set("theme", STATE.theme);
       const qs = params.toString();
       const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
       window.history.replaceState(null, "", newUrl);
@@ -2282,8 +2310,9 @@ window.__mountDashboardEngine = function() {
 
     if (STATE.tab === "visao") {
       renderMainSeriesChart(data);
-      renderBrazilMap();
       renderTimelineScrubber(data);
+      renderRawAnnualTable(data);
+      renderUnicasAcumuladosTable();
     } else if (STATE.tab === "dinamica") {
       renderYoYChart(data);
       renderInatCompositionChart(data);
@@ -2299,10 +2328,6 @@ window.__mountDashboardEngine = function() {
       renderUFTable();
     } else if (STATE.tab === "trajetorias") {
       renderTrajetoriasTab();
-    } else if (STATE.tab === "municipios") {
-      renderMunicipiosTable();
-      renderRawAnnualTable(data);
-      renderUnicasAcumuladosTable();
     } else if (STATE.tab === "mapagis") {
       if (typeof window.__onActivateGisTab === "function") {
         window.__onActivateGisTab(STATE);
@@ -2313,7 +2338,7 @@ window.__mountDashboardEngine = function() {
   }
 
   function activateTab(tabId) {
-    const valid = ["visao", "dinamica", "estados", "trajetorias", "municipios", "mapagis"];
+    const valid = ["mapagis", "visao", "dinamica", "estados", "trajetorias"];
     if (!valid.includes(tabId)) return;
     document.querySelectorAll(".tab-btn").forEach(b => {
       const isMatch = b.getAttribute("data-tab") === tabId;
@@ -2321,10 +2346,23 @@ window.__mountDashboardEngine = function() {
       b.setAttribute("aria-selected", isMatch ? "true" : "false");
     });
     STATE.tab = tabId;
+    document.body.setAttribute("data-tab", tabId);
     document.querySelectorAll(".tab-panel").forEach(p => {
       p.classList.toggle("active", p.id === `tab-${tabId}`);
     });
+    updateGisTop();
+    window.scrollTo(0, 0);
+    if (tabId === "mapagis") setTimeout(updateGisTop, 150);
   }
+
+  function updateGisTop() {
+    const rib = document.querySelector(".control-ribbon");
+    if (!rib) return;
+    const r = rib.getBoundingClientRect();
+    const top = Math.round(r.bottom + window.scrollY);
+    document.documentElement.style.setProperty("--gis-top", top + "px");
+  }
+  window.addEventListener("resize", updateGisTop);
 
   function applyUrlParams() {
     try {
@@ -2352,7 +2390,7 @@ window.__mountDashboardEngine = function() {
       if (theme === "dark" || theme === "light") {
         STATE.theme = theme;
       } else {
-        STATE.theme = document.documentElement.getAttribute("data-theme") || "dark";
+        STATE.theme = document.documentElement.getAttribute("data-theme") || "light";
       }
       document.documentElement.setAttribute("data-theme", STATE.theme);
       const lbl = document.getElementById("themeLabel");
@@ -2401,7 +2439,7 @@ window.__mountDashboardEngine = function() {
       STATE.mainChartMode = b.getAttribute("data-mode");
       renderMainSeriesChart(getAnnualSeriesFiltered());
     }));
-    document.getElementById("mapMetricSelect").addEventListener("change", (e) => {
+    document.getElementById("mapMetricSelect")?.addEventListener("change", (e) => {
       STATE.mapMetric = e.target.value;
       renderBrazilMap();
     });
@@ -2451,12 +2489,12 @@ window.__mountDashboardEngine = function() {
     const btnSchNext = document.getElementById("btnSchoolNext");
     if (btnSchPrev) btnSchPrev.addEventListener("click", () => { if (SCHOOL_PAGE > 1) { SCHOOL_PAGE--; renderSchoolSamples(); } });
     if (btnSchNext) btnSchNext.addEventListener("click", () => { SCHOOL_PAGE++; renderSchoolSamples(); });
-    document.getElementById("txtSearchMun").addEventListener("input", () => { STATE.munPage = 1; renderMunicipiosTable(); });
-    document.getElementById("selMunSort").addEventListener("change", () => { STATE.munPage = 1; renderMunicipiosTable(); });
-    document.getElementById("btnMunPrev").addEventListener("click", () => { if (STATE.munPage > 1) { STATE.munPage--; renderMunicipiosTable(); } });
-    document.getElementById("btnMunNext").addEventListener("click", () => { STATE.munPage++; renderMunicipiosTable(); });
+    document.getElementById("txtSearchMun")?.addEventListener("input", () => { STATE.munPage = 1; renderMunicipiosTable(); });
+    document.getElementById("selMunSort")?.addEventListener("change", () => { STATE.munPage = 1; renderMunicipiosTable(); });
+    document.getElementById("btnMunPrev")?.addEventListener("click", () => { if (STATE.munPage > 1) { STATE.munPage--; renderMunicipiosTable(); } });
+    document.getElementById("btnMunNext")?.addEventListener("click", () => { STATE.munPage++; renderMunicipiosTable(); });
 
-    document.getElementById("btnExportScopeCsv").addEventListener("click", () => {
+    document.getElementById("btnExportScopeCsv")?.addEventListener("click", () => {
       const data = getAnnualSeriesFiltered();
       const cols = ["ano", "total_escolas_rurais", "escolas_rurais_ativas", "escolas_rurais_inativas", "escolas_rurais_paralisadas", "escolas_rurais_extintas", "escolas_rurais_municipais", "escolas_rurais_estaduais", "escolas_rurais_privadas", "escolas_rurais_federais", "total_matriculas_rurais", "total_docentes_rurais", "razao_aluno_docente", "variacao_percentual_total"];
       const rows = data.map(d => cols.map(c => d[c]));
@@ -2464,7 +2502,7 @@ window.__mountDashboardEngine = function() {
       exportCsvLocal(`censo_rural_${slug}.csv`, cols, rows);
     });
 
-    document.getElementById("btnExportMunCsv").addEventListener("click", () => {
+    document.getElementById("btnExportMunCsv")?.addEventListener("click", () => {
       const rows = getFilteredMunicipios();
       exportCsvLocal(`municipios_rurais_${getScopeLabel().toLowerCase().replace(/[^a-z0-9]+/g, "_")}.csv`, FILT.municipios_colunas, rows);
     });
@@ -2479,14 +2517,15 @@ window.__mountDashboardEngine = function() {
       });
     }
 
-    document.getElementById("btnThemeToggle").addEventListener("click", () => {
+    document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
       STATE.theme = STATE.theme === "light" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", STATE.theme);
-      document.getElementById("themeLabel").textContent = STATE.theme === "dark" ? "Tema Claro" : "Tema Escuro";
+      const lbl = document.getElementById("themeLabel");
+      if (lbl) lbl.textContent = STATE.theme === "dark" ? "Tema Claro" : "Tema Escuro";
       updateAll();
     });
 
-    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnPrint")?.addEventListener("click", () => window.print());
 
     // LayoutBuilder equivalente na Web: observa redimensionamento para celulares, tablets e notebooks
     if (typeof ResizeObserver === "function") {
@@ -2710,6 +2749,8 @@ window.__mountDashboardEngine = function() {
   initControls();
   bindEvents();
   applyUrlParams();
+  document.body.setAttribute("data-tab", STATE.tab);
+  updateGisTop();
   updateAll();
 })();
 
