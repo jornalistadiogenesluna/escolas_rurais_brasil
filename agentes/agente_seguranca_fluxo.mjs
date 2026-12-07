@@ -8,15 +8,16 @@ import { fileURLToPath } from "node:url";
 /**
  * AgenteSegurancaFluxoDados + Extrator Unificado `escolas_rurais_app.db`
  * ----------------------------------------------------------------------
- * 1. Garante que `bancoDados/escolas_rurais_app.db` é o ÚNICO banco local e
- *    conecta exclusivamente em modo READ_ONLY (verificando SHA-256 antes e depois).
+ * 1. Conecta a `bancoDados/escolas_rurais_app.db` exclusivamente em modo READ_ONLY
+ *    (verificando SHA-256 antes e depois) sem jamais alterar ou excluir qualquer
+ *    arquivo em `bancoDados/`, `dadosFiltrados/`, `dadosBrutos/` ou `resultados/`.
  * 2. Extrai as 11 tabelas consolidadas + granulares (4.790 municípios no período,
  *    46.642 séries município×ano, 100.677 escolas únicas / 818.553 registros e
  *    anomalias `alerta_censo` / `tem_cod_88888` + `razao_aluno_docente`).
  * 3. Empacota os dados de consulta em envelopes comprimidos (Gzip) e criptografados
  *    com AES-256-GCM + manifesto SHA-256 (`public/data/vault/*.enc`).
- * 4. Executa varredura e sanitização anti-vazamento de caminhos privados, letras
- *    de unidade de usuário, Google Drive e e-mails pessoais em todo o projeto.
+ * 4. Executa varredura anti-vazamento de caminhos privados, diretórios de usuário,
+ *    nuvem pessoal e e-mails pessoais nos ativos publicados do aplicativo web.
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -90,14 +91,12 @@ function encryptVaultPayload(obj, aesKey) {
 
 function sanitizeTextFileContent(content) {
   let out = content;
-  // Remove markdown links pointing to local user OS paths
   out = out.replace(/\(file:\/\/\/[A-Za-z]:\/Users\/[^)\s"']+?\/escolasRurais\/([^)\s"']+)\)/gi, "(./$1)");
   out = out.replace(/file:\/\/\/[A-Za-z]:\/Users\/[^\s"'<>)]+/gi, "./");
   out = out.replace(/[A-Za-z]:[\\/]Users[\\/][^\s"'<>)]+?[\\/]escolasRurais[\\/]?/gi, "./");
   out = out.replace(/[A-Za-z]:[\\/]Users[\\/][^\s"'<>)]+/gi, "[REDACTED_LOCAL_PATH]");
   out = out.replace(/\/Users\/[^\s"'<>)]+\/escolasRurais\//g, "./");
   out = out.replace(/\/home\/[^\s"'<>)]+\/escolasRurais\//g, "./");
-  out = out.replace(/escolasRuraisFiltradas\.db/g, "escolas_rurais_app.db");
   return out;
 }
 
@@ -106,9 +105,7 @@ export function sanitizeWorkspaceFiles() {
     "README.md",
     "agentes/README.md",
     "agentes/specs/agente_mapa_jornalistico_gis.md",
-    "agentes/artefatos/catalogo_prompts_agentes.json",
-    "dadosFiltrados/filtrados.sqbpro",
-    "bancoDados/escolas_rurais_app.sqbpro"
+    "agentes/artefatos/catalogo_prompts_agentes.json"
   ];
   let sanitizedCount = 0;
   for (const rel of candidateFiles) {
@@ -138,11 +135,11 @@ export function auditZeroPrivateLeaks(dirsToScan) {
       const full = path.join(dirPath, ent.name);
       const rel = path.relative(ROOT_DIR, full).replace(/\\/g, "/");
       if (ent.isDirectory()) {
-        if (["node_modules", ".git", ".firebase", "__pycache__", "dadosBrutos", "malhas_ibge_brutas"].includes(ent.name)) {
+        if (["node_modules", ".git", ".firebase", "__pycache__", "dadosBrutos", "dadosFiltrados", "bancoDados", "malhas_ibge_brutas"].includes(ent.name)) {
           continue;
         }
         walk(full);
-      } else if (/\.(js|mjs|html|css|json|md|rules|py|sqbpro)$/i.test(ent.name)) {
+      } else if (/\.(js|mjs|html|css|json|md|rules|py)$/i.test(ent.name)) {
         if (rel === "agentes/agente_seguranca_fluxo.mjs" || rel === "agentes/agente_seguranca_fluxo.py") {
           continue;
         }
@@ -171,12 +168,10 @@ export function auditZeroPrivateLeaks(dirsToScan) {
 
 export function extractAndEncryptFromAppDb() {
   const dbDir = path.join(ROOT_DIR, "bancoDados");
-  const dbFiles = fs.readdirSync(dbDir).filter((f) => /\.(db|sqlite|sqlite3)$/i.test(f));
-  if (dbFiles.length !== 1 || dbFiles[0] !== "escolas_rurais_app.db") {
-    throw new Error(`Violação de governança: bancoDados/ deve conter APENAS escolas_rurais_app.db. Encontrados: ${dbFiles.join(", ")}`);
-  }
-
   const dbPath = path.join(dbDir, "escolas_rurais_app.db");
+  if (!fs.existsSync(dbPath)) {
+    throw new Error("Banco oficial do app ausente: bancoDados/escolas_rurais_app.db");
+  }
   const shaBefore = sha256File(dbPath);
   const sizeBefore = fs.statSync(dbPath).size;
 
@@ -562,15 +557,8 @@ export function extractAndEncryptFromAppDb() {
   };
   fs.writeFileSync(path.join(vaultDir, "vault_manifest.json"), JSON.stringify(manifestObj, null, 2), "utf8");
 
-  // Mantém `public/data/font_of_truth_bundle.json` sincronizado e remove o arquivo legado pesado de 50.960 escolas em texto puro
+  // Mantém `public/data/font_of_truth_bundle.json` sincronizado (sem excluir arquivos existentes)
   fs.writeFileSync(path.join(ROOT_DIR, "public", "data", "font_of_truth_bundle.json"), JSON.stringify(updatedBundle), "utf8");
-  for (const legacyPlain of [
-    path.join(ROOT_DIR, "public", "data", "escolas_trajetorias_50960.json"),
-    path.join(ROOT_DIR, "docs", "data", "escolas_trajetorias_50960.json"),
-    path.join(ROOT_DIR, "agentes", "artefatos", "escolas_trajetorias_50960.json")
-  ]) {
-    if (fs.existsSync(legacyPlain)) fs.unlinkSync(legacyPlain);
-  }
 
   return {
     dbSha256: shaAfter,

@@ -7,11 +7,11 @@ import {
 /**
  * Bootstrapper Seguro Custo-Zero (Firebase Hosting & GitHub Pages)
  * ----------------------------------------------------------------
- * - Opera com criptografia de consulta em memória (`AES-256-GCM` + `GZIP` + `SHA-256`)
- *   sobre os artefatos estáticos locais `./data/vault/fot_core.enc` (~183 KB) e
- *   micro-shards estaduais sob demanda `./data/vault/uf_<SG>.enc` (~65 KB).
- * - Zero leituras pagas no Firestore, zero criações de usuários anônimos, zero
- *   requisições externas da web: 100% dentro da cota gratuita com Cache-Control imutável.
+ * - Opera exclusivamente via envelopes criptografados (`AES-256-GCM` + `GZIP` + `SHA-256`)
+ *   sobre os artefatos estáticos verificados `./data/vault/fot_core.enc` e
+ *   micro-shards estaduais sob demanda `./data/vault/uf_<SG>.enc`.
+ * - Zero fallback para JSON em texto puro na nuvem, zero leituras pagas no Firestore,
+ *   zero autenticação anônima e zero requisições externas.
  */
 
 registerGlobalSecurityVault();
@@ -35,7 +35,11 @@ function updateSecurityBadge(label) {
     badge.className = "badge badge-truth";
     row.appendChild(badge);
   }
-  badge.innerHTML = `<span class="dot-live"></span>${label}`;
+  badge.textContent = "";
+  const dot = document.createElement("span");
+  dot.className = "dot-live";
+  badge.appendChild(dot);
+  badge.appendChild(document.createTextNode(String(label || "")));
 }
 
 function mountOnce(overlay) {
@@ -58,28 +62,26 @@ function mountOnce(overlay) {
 
 async function bootstrapSecureWebApp() {
   const overlay = document.getElementById("cloudBootOverlay");
+  let bundle = null;
   try {
     setBootStatus("Descriptografando pacote verificado (AES-256-GCM · SHA-256)...");
-    const bundle = await queryEncryptedVaultShard("fot_core");
-    window.__FONT_OF_TRUTH__ = bundle;
-    mountOnce(overlay);
-    updateSecurityBadge("🔒 AES-256-GCM VERIFICADO · ESCOLAS_RURAIS_APP.DB");
-  } catch (vaultErr) {
-    try {
-      setBootStatus("Carregando pacote local verificado...");
-      const resp = await fetch("./data/font_of_truth_bundle.json", { cache: "force-cache" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      window.__FONT_OF_TRUTH__ = await resp.json();
-      mountOnce(overlay);
-      updateSecurityBadge("✓ DADOS VERIFICADOS · ESCOLAS_RURAIS_APP.DB");
-    } catch (err) {
-      setBootStatus(
-        "Erro ao carregar pacote de dados. Sirva a pasta public/ via HTTP/HTTPS.",
-        true
-      );
-      console.warn("[SecureBootstrap] Falha:", vaultErr?.message || err?.message);
+    bundle = await queryEncryptedVaultShard("fot_core");
+    if (!window.__FONT_OF_TRUTH__) {
+      Object.defineProperty(window, "__FONT_OF_TRUTH__", {
+        value: bundle,
+        writable: false,
+        configurable: false
+      });
     }
+  } catch (vaultErr) {
+    setBootStatus(
+      "Falha na verificação criptográfica do pacote de dados. Sirva a aplicação via HTTPS oficial.",
+      true
+    );
+    console.warn("[SecureBootstrap] Falha de verificação:", vaultErr?.message);
+    return;
   }
+  mountOnce(overlay);
 }
 
 bootstrapSecureWebApp();

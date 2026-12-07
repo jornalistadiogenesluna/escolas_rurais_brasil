@@ -175,7 +175,7 @@ service cloud.firestore {
     // ===============================================================
 
     match /fot_core/{docId} {
-      allow read: if isAuthenticated();
+      allow read: if isAdmin();
       allow create: if isAdmin() && uidUnchanged() && isValidFotCoreDoc(request.resource.data, docId);
       allow update: if isAdmin() && isDocOwner() && uidNotModified() &&
         areImmutableFieldsUnchanged(['docId', 'authorUid']) &&
@@ -184,7 +184,7 @@ service cloud.firestore {
     }
 
     match /fot_municipios_uf/{ufSigla} {
-      allow read: if isAuthenticated();
+      allow read: if isAdmin();
       allow create: if isAdmin() && uidUnchanged() && isValidFotMunicipioUfDoc(request.resource.data, ufSigla);
       allow update: if isAdmin() && isDocOwner() && uidNotModified() &&
         areImmutableFieldsUnchanged(['uf', 'regiao', 'authorUid']) &&
@@ -193,7 +193,7 @@ service cloud.firestore {
     }
 
     match /fot_cloud_registry/{assetId} {
-      allow read: if isAuthenticated();
+      allow read: if isAdmin();
       allow create: if isAdmin() && uidUnchanged() && isValidCloudRegistryDoc(request.resource.data, assetId);
       allow update: if isAdmin() && isDocOwner() && uidNotModified() &&
         areImmutableFieldsUnchanged(['assetId', 'authorUid']) &&

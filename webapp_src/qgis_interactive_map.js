@@ -286,7 +286,7 @@ export function registerQgisInteractiveMapEngine() {
     if (!map || !Array.isArray(bbox) || bbox.length !== 4) return;
     // bbox: [minLng, minLat, maxLng, maxLat] -> Leaflet LatLngBounds: [[minLat, minLng], [maxLat, maxLng]]
     const bounds = L.latLngBounds([bbox[1], bbox[0]], [bbox[3], bbox[2]]);
-    map.fitBounds(bounds, { padding: [padPx, padPx], maxZoom: GIS.level === 3 ? 11 : 9, animate: true });
+    map.fitBounds(bounds, { padding: [padPx, padPx], maxZoom: GIS.level === 3 ? 13 : 9, animate: true });
   }
 
   function setLoading(visible, text = "Carregando camada municipal QGIS / IBGE...") {
@@ -296,19 +296,10 @@ export function registerQgisInteractiveMapEngine() {
     pill.classList.toggle("hidden", !visible);
   }
 
-  function showFloatingHud(eyebrow, title, rows, hint) {
+  function showFloatingHud() {
+    // Popup do mapa removido: as mesmas informações municipais estão no painel editorial.
     const hud = document.getElementById("gisFloatingHud");
-    if (!hud) return;
-    const gridHtml = rows
-      .map(([k, v]) => `<span class="gis-hud-k">${escHtml(k)}</span><span class="gis-hud-v">${escHtml(v)}</span>`)
-      .join("");
-    hud.innerHTML = `
-      <div class="gis-hud-eyebrow">${escHtml(eyebrow)}</div>
-      <div class="gis-hud-title">${escHtml(title)}</div>
-      <div class="gis-hud-grid">${gridHtml}</div>
-      ${hint ? `<div class="gis-hud-hint">${escHtml(hint)}</div>` : ""}
-    `;
-    hud.classList.remove("hidden");
+    if (hud) hud.classList.add("hidden");
   }
 
   function hideFloatingHud() {
@@ -336,18 +327,16 @@ export function registerQgisInteractiveMapEngine() {
     if (!el) return;
     const [cLow, cHigh] = getRampColors(GIS.level === 1 ? GIS.metricL1 : GIS.metricL2);
     const fmt = (n) => (isPercentOrDec ? fmtDec(n, 1) : fmtInt(n));
-    const qgisTag = qgisSpec?.qgis_version ? `QGIS ${qgisSpec.qgis_version.split("-")[0]} · EPSG:4326` : "QGIS · IBGE";
     el.innerHTML = `
       <strong style="color:var(--ink)">${escHtml(metricLabel)}:</strong>
       <span class="mono">${fmt(minVal)}</span>
-      <span class="gis-grad-Ramp" style="background:linear-gradient(90deg, ${cLow}, ${cHigh})"></span>
+      <span class="gis-grad-Ramp" style="flex:1 1 auto;min-width:120px;background:linear-gradient(90deg, ${cLow}, ${cHigh})"></span>
       <span class="mono">${fmt(maxVal)}</span>
       ${
         showZeroChip
           ? `<span class="gis-zero-chip"><span class="swatch" style="background:rgba(148,163,184,0.28);border:1px solid #94a3b8"></span>Sem inativas rurais</span>`
           : ""
       }
-      <span class="gis-zero-chip" style="color:var(--c-active);font-weight:700">${escHtml(qgisTag)}</span>
     `;
   }
 
@@ -415,51 +404,28 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const LocalGraticuleLayer = L.GridLayer.extend({
-    createTile: function () {
-      const tile = document.createElement("canvas");
-      const size = this.getTileSize();
-      tile.width = size.x;
-      tile.height = size.y;
-      const ctx = tile.getContext("2d");
-      const effId = resolveEffectiveBasemapId();
-      const cfg = BASEMAP_TILES[effId] || BASEMAP_TILES.qgis_dark;
-      ctx.fillStyle = cfg.bg;
-      ctx.fillRect(0, 0, size.x, size.y);
-      ctx.strokeStyle = cfg.grid;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(size.x, 0);
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, size.y);
-      ctx.stroke();
-      return tile;
-    }
-  });
+  const GOOGLE_HYBRID_XYZ_URL = "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}";
+  const GOOGLE_HYBRID_ATTRIBUTION = "Google Satellite Hybrid &middot; Malha Municipal IBGE / QGIS";
 
   function applyBasemapStyle() {
     if (!map) return;
-    const effId = resolveEffectiveBasemapId();
-    const cfg = BASEMAP_TILES[effId] || BASEMAP_TILES.qgis_dark;
     const container = map.getContainer();
     if (container) {
-      container.style.backgroundColor = cfg.bg;
+      container.style.backgroundColor = "#06101b";
     }
-    if (tileLayer) {
-      map.removeLayer(tileLayer);
+    if (!tileLayer) {
+      tileLayer = L.tileLayer(GOOGLE_HYBRID_XYZ_URL, {
+        subdomains: ["0", "1", "2", "3"],
+        maxZoom: 20,
+        maxNativeZoom: 19,
+        attribution: GOOGLE_HYBRID_ATTRIBUTION
+      }).addTo(map);
+      tileLayer.bringToBack();
     }
-    tileLayer = new LocalGraticuleLayer({
-      maxZoom: 18,
-      attribution: cfg.attribution
-    }).addTo(map);
-    tileLayer.bringToBack();
   }
 
   function computeStyleUf(feature) {
     const sg = feature.properties.uf;
-    const dark = isDarkTheme() || resolveEffectiveBasemapId() === "high_contrast";
-    const isHighContrast = resolveEffectiveBasemapId() === "high_contrast";
 
     if (GIS.level === 1) {
       const vals = Object.keys(ufStatsBySigla).map((k) => getL1Value(k));
@@ -470,18 +436,20 @@ export function registerQgisInteractiveMapEngine() {
       const norm = Math.pow(Math.max(0, (val - mn) / (mx - mn || 1)), 0.68);
       const isHov = GIS.hoveredId === sg;
       return {
-        fillColor: lerpColor(cLow, cHigh, norm),
-        fillOpacity: isHov ? 0.94 : isHighContrast ? 0.88 : 0.82,
-        color: isHov ? (dark ? "#ffffff" : "#0f172a") : dark ? "#1e293b" : "#ffffff",
-        weight: isHov ? 2.6 : 1.15
+        fill: true,
+        fillColor: isHov ? "transparent" : lerpColor(cLow, cHigh, norm),
+        fillOpacity: isHov ? 0.0 : 0.44,
+        color: isHov ? "#fde047" : "rgba(255, 255, 255, 0.85)",
+        weight: isHov ? 2.8 : 1.25
       };
     }
 
     const isCurrentUf = sg === GIS.uf;
     return {
-      fillColor: "#0f172a",
-      fillOpacity: isCurrentUf ? 0.0 : 0.25,
-      color: isCurrentUf ? "#0d9488" : "#64748b",
+      fill: true,
+      fillColor: isCurrentUf ? "transparent" : "#020617",
+      fillOpacity: isCurrentUf ? 0.0 : 0.16,
+      color: isCurrentUf ? "#38bdf8" : "rgba(255, 255, 255, 0.45)",
       weight: isCurrentUf ? 2.4 : 0.8,
       interactive: !isCurrentUf
     };
@@ -491,8 +459,6 @@ export function registerQgisInteractiveMapEngine() {
     if (GIS.level < 2 || !GIS.uf) {
       return { opacity: 0, fillOpacity: 0, interactive: false };
     }
-    const dark = isDarkTheme() || resolveEffectiveBasemapId() === "high_contrast";
-    const isHighContrast = resolveEffectiveBasemapId() === "high_contrast";
     const munsInUf = fotMunsByUf[GIS.uf] || [];
     const vals = munsInUf
       .map((r) => {
@@ -512,41 +478,36 @@ export function registerQgisInteractiveMapEngine() {
     const isSelected = GIS.level === 3 && GIS.munCode === cod;
     const isHovered = GIS.hoveredId === cod;
 
+    // No hover/toque ou no município em foco no Nível 3: retira totalmente o preenchimento (0% cor)
+    // preservando apenas o contorno nítido sobre a imagem do Google Satellite Hybrid
+    if (isSelected || isHovered) {
+      return {
+        fill: true,
+        fillColor: "transparent",
+        fillOpacity: 0.0,
+        color: isSelected ? "#38bdf8" : "#fde047",
+        weight: isSelected ? 3.4 : 2.6
+      };
+    }
+
     if (val === null || val === 0) {
       return {
-        fillColor: dark ? "#1e293b" : "#e2e8f0",
-        fillOpacity: isSelected ? 0.55 : isHovered ? 0.48 : 0.24,
-        color: isSelected
-          ? "#2dd4bf"
-          : isHovered
-          ? dark
-            ? "#f8fafc"
-            : "#0f172a"
-          : dark
-          ? "#334155"
-          : "#94a3b8",
-        weight: isSelected ? 3.2 : isHovered ? 2.0 : 0.65
+        fill: true,
+        fillColor: "#e2e8f0",
+        fillOpacity: GIS.level === 3 ? 0.04 : 0.07,
+        color: GIS.level === 3 ? "rgba(255, 255, 255, 0.42)" : "rgba(255, 255, 255, 0.62)",
+        weight: GIS.level === 3 ? 0.7 : 0.85
       };
     }
 
     const norm = Math.pow(Math.max(0, (val - mn) / (mx - mn || 1)), 0.62);
-    const dimOthers = GIS.level === 3 && !isSelected && !isHovered;
 
     return {
+      fill: true,
       fillColor: lerpColor(cLow, cHigh, norm),
-      fillOpacity: isSelected ? 0.92 : isHovered ? 0.88 : dimOthers ? 0.36 : isHighContrast ? 0.86 : 0.8,
-      color: isSelected
-        ? dark
-          ? "#5eead4"
-          : "#0f172a"
-        : isHovered
-        ? dark
-          ? "#ffffff"
-          : "#0f172a"
-        : dark
-        ? "#0f172a"
-        : "#ffffff",
-      weight: isSelected ? 3.4 : isHovered ? 2.1 : 0.75
+      fillOpacity: GIS.level === 3 ? 0.16 : 0.28,
+      color: GIS.level === 3 ? "rgba(255, 255, 255, 0.5)" : "rgba(255, 255, 255, 0.78)",
+      weight: GIS.level === 3 ? 0.8 : 0.95
     };
   }
 
@@ -796,6 +757,16 @@ export function registerQgisInteractiveMapEngine() {
               <div class="k-note">2016: ${fmtInt(vm.matriculas2016)} · Docentes 25: ${fmtInt(vm.docentes2025)}</div>
             </div>
             <div class="gis-mini-kpi">
+              <div class="k-lbl">Estudantes / Docentes (2025)</div>
+              <div class="k-val" style="color:var(--c-total)">${fmtInt(vm.matriculas2025)} <span style="color:var(--muted);font-weight:400">/</span> ${fmtInt(vm.docentes2025)}</div>
+              <div class="k-note">Matrículas rurais / docentes rurais</div>
+            </div>
+            <div class="gis-mini-kpi">
+              <div class="k-lbl">Proporção Estudante/Docente</div>
+              <div class="k-val">${vm.docentes2025 ? fmtDec(vm.matriculas2025 / vm.docentes2025, 1) : "—"} <span style="font-size:11px;font-weight:500;color:var(--muted)">estud./doc.</span></div>
+              <div class="k-note">${vm.matriculas2025 ? fmtDec((vm.docentes2025 * 100) / vm.matriculas2025, 1) : "—"}% (docentes por 100 estudantes)</div>
+            </div>
+            <div class="gis-mini-kpi">
               <div class="k-lbl">Únicas Inativas (16–25)</div>
               <div class="k-val">${fmtInt(vm.unicasInativas)}</div>
               <div class="k-note">De ${fmtInt(vm.escolasUnicasPeriodo)} escolas únicas</div>
@@ -858,8 +829,9 @@ export function registerQgisInteractiveMapEngine() {
               return shown.map((s) => {
                 const mask = String(s[5] || "0000000000");
                 const blocks = mask.split("").map((ch, idx) => {
-                  const col = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : ch === "3" ? "var(--c-ext)" : "var(--border)";
-                  const stLbl = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : ch === "3" ? "Extinta" : "Sem registro";
+                  const isExt = ch === "3" || ch === "4";
+                  const col = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : isExt ? "var(--c-ext)" : "var(--border)";
+                  const stLbl = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : isExt ? "Extinta" : "Sem registro";
                   return `<span title="${2016 + idx}: ${stLbl}" style="flex:1;height:7px;border-radius:2px;background:${col}"></span>`;
                 }).join("");
                 const alertHtml = s[9] >= 2
@@ -871,7 +843,7 @@ export function registerQgisInteractiveMapEngine() {
                   <div style="padding:8px 9px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border);margin-bottom:6px">
                     <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
                       <strong style="font-size:11.5px;color:var(--ink);line-height:1.25">${escHtml(s[1])}</strong>
-                      <span class="mono" style="font-size:10px;color:var(--muted)">#${s[0]}</span>
+                      <span class="mono" style="font-size:10px;color:var(--muted)">#${escHtml(s[0])}</span>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:10.5px;color:var(--muted)">
                       <span>${depLabels[s[4]] || "Municipal"}</span>
@@ -925,7 +897,7 @@ export function registerQgisInteractiveMapEngine() {
       const p = lyr.feature?.properties || {};
       const cod = String(p.codarea || "");
 
-      lyr.on("mouseover", () => {
+      const onMunHighlight = () => {
         if (GIS.level < 2) return;
         GIS.hoveredId = cod;
         refreshLayerStyles();
@@ -954,7 +926,15 @@ export function registerQgisInteractiveMapEngine() {
               : `Clique para alternar o Nível 3 para ${vm.nome} (ao sair com o mouse, retorna a ${GIS.munProps?.nome || "selecionado"})`
           );
         }
-      });
+      };
+
+      lyr.on("mouseover", onMunHighlight);
+      lyr.on("mousedown", onMunHighlight);
+
+      const el = lyr.getElement && lyr.getElement();
+      if (el) {
+        el.addEventListener("touchstart", onMunHighlight, { passive: true });
+      }
 
       lyr.on("mouseout", () => {
         if (GIS.level === 2) {
@@ -964,7 +944,6 @@ export function registerQgisInteractiveMapEngine() {
         } else if (GIS.level === 3 && GIS.munProps) {
           GIS.hoveredId = String(GIS.munProps.codarea);
           refreshLayerStyles();
-          // CORREÇÃO CRÍTICA (FUNÇÃO 6): Restaura imediatamente o município selecionado no Nível 3!
           showPinnedLevel3Hud();
         }
       });
@@ -986,8 +965,12 @@ export function registerQgisInteractiveMapEngine() {
     clearMunicipalityLayer();
     hideFloatingHud();
 
-    if (spatialIndex?.brasil_bbox) {
-      fitBbox(spatialIndex.brasil_bbox, 20);
+    if (map) {
+      map.fitBounds([[-33.75, -73.99], [5.27, -34.79]], {
+        padding: [8, 8],
+        maxZoom: 6,
+        animate: true
+      });
     }
     syncToolbarControls();
     refreshLayerStyles();
@@ -1012,13 +995,22 @@ export function registerQgisInteractiveMapEngine() {
     if (!ufGeoJsonCache[sg]) {
       setLoading(true, `Carregando malha QGIS / IBGE de ${sg}...`);
       try {
-        const resp = await fetch(`./data/gis/uf/UF_${sg}.geojson`);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        ufGeoJsonCache[sg] = await resp.json();
+        if (!ufGeoJsonCache[`__inflight_${sg}`]) {
+          ufGeoJsonCache[`__inflight_${sg}`] = fetch(`./data/gis/uf/UF_${sg}.geojson`, {
+            cache: "force-cache",
+            credentials: "same-origin"
+          }).then((resp) => {
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return resp.json();
+          });
+        }
+        ufGeoJsonCache[sg] = await ufGeoJsonCache[`__inflight_${sg}`];
       } catch (err) {
         console.error("[QGIS WebMap] Erro ao carregar UF GeoJSON:", err);
         setLoading(false);
         return;
+      } finally {
+        delete ufGeoJsonCache[`__inflight_${sg}`];
       }
       setLoading(false);
     }
@@ -1050,13 +1042,11 @@ export function registerQgisInteractiveMapEngine() {
       fitBbox(munProps.bbox, 52);
     }
 
-    // Exibe exatamente o mesmo ViewModel canônico no Popup Panel (#gisFloatingHud) e no Painel Editorial (#gisDossierPanel)
     showPinnedLevel3Hud();
     syncToolbarControls();
     refreshLayerStyles();
     renderDossierPanel();
 
-    // Notifica o banner editorial superior sobre o município inspecionado no Nível 3
     const vm = getCanonicalMunicipioViewModel(munProps.codarea, munProps);
     const ufNome = ufStatsBySigla[vm.uf]?.nome;
     if (ufNome && window.__DASHBOARD_API__) {
@@ -1072,9 +1062,9 @@ export function registerQgisInteractiveMapEngine() {
       buildFotIndexes();
 
       const [idxResp, brResp, specResp] = await Promise.all([
-        fetch("./data/gis/gis_spatial_index.json"),
-        fetch("./data/gis/brasil_ufs.geojson"),
-        fetch("./data/gis/qgis_map_spec.json").catch(() => null)
+        fetch("./data/gis/gis_spatial_index.json", { cache: "force-cache", credentials: "same-origin" }),
+        fetch("./data/gis/brasil_ufs.geojson", { cache: "force-cache", credentials: "same-origin" }),
+        fetch("./data/gis/qgis_map_spec.json", { cache: "force-cache", credentials: "same-origin" }).catch(() => null)
       ]);
       spatialIndex = await idxResp.json();
       brasilUfsGeoJson = await brResp.json();
@@ -1087,10 +1077,12 @@ export function registerQgisInteractiveMapEngine() {
       container.innerHTML = "";
 
       map = L.map(container, {
-        center: [-14.235, -51.925],
-        zoom: 4,
+        center: [-14.235, -53.2],
+        zoom: 4.5,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
         minZoom: 3,
-        maxZoom: 17,
+        maxZoom: 20,
         zoomControl: true,
         preferCanvas: false
       });
@@ -1103,7 +1095,7 @@ export function registerQgisInteractiveMapEngine() {
 
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
-        lyr.on("mouseover", () => {
+        const onUfHighlight = () => {
           if (GIS.level !== 1) return;
           GIS.hoveredId = sg;
           refreshLayerStyles();
@@ -1124,7 +1116,9 @@ export function registerQgisInteractiveMapEngine() {
               "Clique ou toque no polígono para Zoom In nos municípios (Nível 2)"
             );
           }
-        });
+        };
+        lyr.on("mouseover", onUfHighlight);
+        lyr.on("mousedown", onUfHighlight);
 
         lyr.on("mouseout", () => {
           if (GIS.level !== 1) return;
@@ -1177,18 +1171,7 @@ export function registerQgisInteractiveMapEngine() {
         });
       }
 
-      document.querySelectorAll("#segGisBasemap .seg-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#segGisBasemap .seg-btn").forEach((x) => x.classList.remove("active"));
-          btn.classList.add("active");
-          GIS.mapType = btn.getAttribute("data-maptype") || "auto";
-          applyBasemapStyle();
-          refreshLayerStyles();
-        });
-      });
-
       const obs = new MutationObserver(() => {
-        applyBasemapStyle();
         refreshLayerStyles();
       });
       obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -1204,6 +1187,11 @@ export function registerQgisInteractiveMapEngine() {
       await initQgisLeafletOnce();
       if (map) {
         setTimeout(() => map.invalidateSize(), 60);
+        setTimeout(() => map.invalidateSize(), 300);
+        if (!window.__gisResizeBound) {
+          window.__gisResizeBound = true;
+          window.addEventListener("resize", () => map && map.invalidateSize());
+        }
       }
       if (dashboardState && dashboardState.uf && dashboardState.uf !== "BRASIL") {
         const fot = window.__FONT_OF_TRUTH__;

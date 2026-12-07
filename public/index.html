@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,16 +22,6 @@
       <div class="eyebrow-row"></div>
       <h1>Atlas Analítico das Escolas Rurais no Brasil (2016–2025)</h1>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-gis" id="btnOpenJournalisticMap" type="button" title="Abrir Mapa Jornalístico Interativo em 3 Níveis (Brasil → UF → Município)">
-        🗺️ Mapa Interativo (3 Níveis)
-      </button>
-      <button class="btn" id="btnThemeToggle" type="button" title="Alternar entre Tema Claro (padrão) e Tema Escuro">
-        <span id="themeIcon">◐</span> <span id="themeLabel">Tema Escuro</span>
-      </button>
-      <button class="btn" id="btnPrint" type="button" title="Imprimir ou salvar relatório em PDF">Imprimir / PDF</button>
-      <button class="btn btn-primary" id="btnExportScopeCsv" type="button">Exportar Recorte (CSV)</button>
-    </div>
   </div>
 </header>
 
@@ -39,12 +29,11 @@
   <div class="ribbon-inner">
     <div class="ribbon-top">
       <div class="tabs-nav" role="tablist">
-        <button class="tab-btn active" data-tab="visao" role="tab" aria-selected="true">1. Visão Executiva &amp; Mapa</button>
+        <button class="tab-btn active" data-tab="mapagis" role="tab" aria-selected="true">🗺️ Mapa Interativo</button>
+        <button class="tab-btn" data-tab="visao" role="tab" aria-selected="false">1. Sumário Executivo</button>
         <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false">2. Dinâmica &amp; Alertas Censo</button>
         <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false">3. Panorama Estadual <span class="tab-count">27 UFs</span></button>
         <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false">4. Trajetórias Escolares <span class="tab-count">100,6 mil</span></button>
-        <button class="tab-btn" data-tab="municipios" role="tab" aria-selected="false">5. Retrato Municipal <span class="tab-count">4.790</span></button>
-        <button class="tab-btn" data-tab="mapagis" role="tab" aria-selected="false">6. Mapa Jornalístico <span class="tab-count">3 Níveis</span></button>
       </div>
 
       <div class="filters-bar">
@@ -83,10 +72,10 @@
   <!-- Strip de KPIs Executivos com Micro-Sparklines -->
   <section class="kpi-grid" id="kpiGrid" aria-label="Indicadores executivos"></section>
 
-  <!-- ABA 1: VISÃO EXECUTIVA & MAPA -->
-  <section class="tab-panel active" id="tab-visao" role="tabpanel">
+  <!-- ABA 1: SUMÁRIO EXECUTIVO -->
+  <section class="tab-panel" id="tab-visao" role="tabpanel">
     <div class="grid-12">
-      <article class="card col-7">
+      <article class="card col-12">
         <div class="card-head">
           <div>
             <h2 class="card-title">Trajetória Histórica da Rede Rural (<span id="lblSpanMain">2016–2025</span>)</h2>
@@ -102,26 +91,6 @@
         <div class="legend-row" id="legendMainSeries"></div>
       </article>
 
-      <article class="card col-5">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Mapa Interativo por UF (27 Estados)</h2>
-            <p class="card-sub">Toque ou clique em qualquer estado para filtrar todo o painel instantaneamente</p>
-          </div>
-          <select id="mapMetricSelect" aria-label="Métrica do mapa">
-            <option value="inativas_fim">Inativas no Ano Final</option>
-            <option value="pct_inat_fim">Taxa de Inatividade (%)</option>
-            <option value="total_fim">Total de Escolas Rurais</option>
-            <option value="saldo_inat">Saldo de Inativas (Ini → Fim)</option>
-            <option value="unicas_inat">Únicas Inativas (2016–2025)</option>
-          </select>
-        </div>
-        <div class="map-wrap">
-          <div class="chart-box" id="chartBrazilMap"></div>
-          <div class="map-legend" id="mapLegend"></div>
-        </div>
-      </article>
-
       <article class="card col-12">
         <div class="card-head">
           <div>
@@ -132,6 +101,26 @@
         </div>
         <div class="timeline-rail" id="timelineRail"></div>
         <div class="year-detail-grid" id="yearDetailGrid"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Infográfico Decenal: Ativas vs. Inativas por Ano</h2>
+            <p class="card-sub">Proporção visual anual da rede rural no recorte ativo</p>
+          </div>
+        </div>
+        <div class="annual-infog-stack" id="chartRedeAnualInfographic"></div>
+      </article>
+
+      <article class="card col-6">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Infográfico de Estoque Único (Sem Dupla Contagem)</h2>
+            <p class="card-sub">Novas escolas únicas inativas a cada ano e acumulado histórico</p>
+          </div>
+        </div>
+        <div class="annual-infog-stack" id="chartUnicasEstoqueInfographic"></div>
       </article>
     </div>
   </section>
@@ -382,66 +371,9 @@
     </div>
   </section>
 
-  <!-- ABA 5: RETRATO MUNICIPAL (4.790 MUNICÍPIOS) & ESTOQUE DECENAL -->
-  <section class="tab-panel" id="tab-municipios" role="tabpanel">
-    <div class="grid-12">
-      <article class="card col-12">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Retratos Municipais da Educação do Campo (4.790 Municípios · 2016–2025)</h2>
-            <p class="card-sub">Cartões visuais com balanço de escolas ativas, matrículas, docentes e paralisação — toque para abrir no Mapa 3 Níveis</p>
-          </div>
-          <button class="btn btn-primary btn-sm" id="btnExportMunCsv" type="button">Baixar Dados Filtrados (CSV)</button>
-        </div>
-        <div class="table-toolbar">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">
-            <input type="text" id="txtSearchMun" placeholder="Buscar município, UF ou código IBGE..." style="flex:2 1 230px" />
-            <select id="selMunSort" style="flex:1 1 220px">
-              <option value="unicas">Ordenar: Maior Nº de Escolas Inativas na Década</option>
-              <option value="par_2025">Ordenar: Paralisadas em 2025</option>
-              <option value="queda_ativas">Ordenar: Maior Perda de Escolas Ativas (16→25)</option>
-              <option value="ext_total">Ordenar: Maior Nº de Escolas Extintas</option>
-              <option value="mat_2025">Ordenar: Maior Volume de Matrículas em 2025</option>
-              <option value="alertas">Ordenar: Ocorrências Ativas sem Equipe/Alunos</option>
-            </select>
-          </div>
-          <span class="mono" id="munMatchSummary" style="font-size:12px;color:var(--muted)"></span>
-        </div>
-        <div class="mun-card-grid" id="munInfographicGrid"></div>
-        <div class="pagination-bar">
-          <span id="munPageInfo"></span>
-          <div style="display:flex;gap:6px">
-            <button class="btn btn-sm" id="btnMunPrev" type="button">← Anterior</button>
-            <button class="btn btn-sm" id="btnMunNext" type="button">Próxima →</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Infográfico Decenal: Ativas vs. Inativas por Ano</h2>
-            <p class="card-sub">Proporção visual anual da rede rural no recorte ativo</p>
-          </div>
-        </div>
-        <div class="annual-infog-stack" id="chartRedeAnualInfographic"></div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Infográfico de Estoque Único (Sem Dupla Contagem)</h2>
-            <p class="card-sub">Novas escolas únicas inativas a cada ano e acumulado histórico</p>
-          </div>
-        </div>
-        <div class="annual-infog-stack" id="chartUnicasEstoqueInfographic"></div>
-      </article>
-    </div>
-  </section>
-  
-  <!-- ABA 6: MAPA JORNALÍSTICO INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + MALHA MUNICIPAL IBGE) -->
-  <section class="tab-panel" id="tab-mapagis" role="tabpanel">
-    <div class="gis-toolbar" role="region" aria-label="Controles do Mapa Jornalístico QGIS em 3 Níveis">
+  <!-- MAPA INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + MALHA MUNICIPAL IBGE) -->
+  <section class="tab-panel active" id="tab-mapagis" role="tabpanel">
+    <div class="gis-toolbar" role="region" aria-label="Controles do Mapa Interativo">
       <div class="gis-nav-group">
         <button class="btn-gis-back" id="btnGisBackLevel" type="button" disabled title="Retornar ao nível geográfico anterior">
           ← Voltar ao Nível Anterior
@@ -455,13 +387,6 @@
         <div class="filter-field">
           <label for="gisMetricSelect">Camada Coroplética QGIS</label>
           <select id="gisMetricSelect" aria-label="Métrica coroplética do mapa"></select>
-        </div>
-
-        <div class="seg-group" id="segGisBasemap" role="group" aria-label="Fundo cartográfico vetorial local">
-          <button class="seg-btn active" data-maptype="auto" type="button">Editorial (Auto)</button>
-          <button class="seg-btn" data-maptype="qgis_dark" type="button">Slate Escuro</button>
-          <button class="seg-btn" data-maptype="qgis_light" type="button">Papel Mineral</button>
-          <button class="seg-btn" data-maptype="high_contrast" type="button">Alto Contraste</button>
         </div>
       </div>
     </div>
