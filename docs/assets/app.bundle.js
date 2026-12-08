@@ -27,7 +27,7 @@ var sa=Object.create;var An=Object.defineProperty;var ra=Object.getOwnPropertyDe
             <div class="k-note">Escolas distintas inativas</div>
           </div>
           <div class="gis-mini-kpi">
-            <div class="k-lbl">Malha QGIS / IBGE</div>
+            <div class="k-lbl">Malha Municipal Total</div>
             <div class="k-val">5.570</div>
             <div class="k-note">4.124 com inativas rurais</div>
           </div>
