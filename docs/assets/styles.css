@@ -1565,11 +1565,44 @@ body[data-tab="visao"] #legendMainSeries {
 
 /* Cabeçalho Executivo com Design Tokens */
 .topbar {
-  background: #0284C7;
+  background: #DCD6CC;
   border-top: 3px solid var(--accent-brand);
   border-bottom: 1px solid var(--border-subtle);
   color: #D97706;
 }
 .topbar h1 {
   color: #D97706;
+}
+
+/* Refinamento Mobile (<= 768px) */
+@media (max-width: 768px) {
+  .topbar { padding: 12px 14px; }
+  .topbar h1 { font-size: 17px; line-height: 1.25; }
+  .tabs-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  .tab-btn { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding: 7px 11px; }
+  .filters-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .filters-bar .btn { grid-column: 1 / -1; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-value { font-size: 18px; }
+  .gis-toolbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
+  .gis-nav-group { flex-wrap: wrap; gap: 6px; }
+  .gis-controls-right { width: 100%; }
+  .gis-controls-right .filter-field,
+  .gis-controls-right select { width: 100%; }
+  body[data-tab="mapagis"] #tab-mapagis .gis-map-card { height: 52vh; min-height: 320px; }
+  body[data-tab="mapagis"] #tab-mapagis .gis-dossier { max-height: none; padding: 14px; }
+  .gis-mini-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .annual-infog-row { grid-template-columns: 44px 1fr 90px; gap: 8px; }
 }
