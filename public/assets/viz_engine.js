@@ -641,7 +641,7 @@ window.__mountDashboardEngine = function() {
       <div class="yd-box">
         <div class="yd-k">Total Rurais</div>
         <div class="yd-v num">${fmtInt(cur.total_escolas_rurais)}</div>
-        <div class="yd-s num">Var. anual: ${fmtPct(cur.variacao_percentual_total)}</div>
+        <div class="yd-s num">Var.: ${fmtPct(cur.variacao_percentual_total)}</div>
       </div>
       <div class="yd-box">
         <div class="yd-k">Ativas (Cód. 1)</div>
@@ -654,19 +654,19 @@ window.__mountDashboardEngine = function() {
         <div class="yd-s num">${fmtDec(pctIna, 1)}% · ${fmtInt(cur.escolas_rurais_paralisadas)} paral. / ${fmtInt(cur.escolas_rurais_extintas)} ext.</div>
       </div>
       <div class="yd-box">
-        <div class="yd-k">Todas as Escolas</div>
-        <div class="yd-v num" style="color:var(--c-total)">${fmtInt(cur.total_escolas_rurais)}</div>
-        <div class="yd-s num">Mun: ${fmtInt(cur.escolas_rurais_municipais)} · Est: ${fmtInt(cur.escolas_rurais_estaduais)} · Fed: ${fmtInt(cur.escolas_rurais_federais)} · Priv: ${fmtInt(cur.escolas_rurais_privadas || 0)}</div>
+        <div class="yd-k">Rede Pública</div>
+        <div class="yd-v num" style="color:var(--c-total)">${fmtInt(cur.escolas_rurais_municipais + cur.escolas_rurais_estaduais + cur.escolas_rurais_federais)}</div>
+        <div class="yd-s num">Mun: ${fmtInt(cur.escolas_rurais_municipais)} · Est: ${fmtInt(cur.escolas_rurais_estaduais)}</div>
       </div>
       <div class="yd-box">
         <div class="yd-k">Matrículas Rurais</div>
         <div class="yd-v num">${fmtInt(cur.total_matriculas_rurais)}</div>
-        <div class="yd-s num">Var. anual: ${fmtPct(cur.variacao_percentual_matriculas)}</div>
+        <div class="yd-s num">Var.: ${fmtPct(cur.variacao_percentual_matriculas)}</div>
       </div>
       <div class="yd-box">
         <div class="yd-k">Docentes Rurais</div>
         <div class="yd-v num" style="color:var(--c-doc)">${fmtInt(cur.total_docentes_rurais)}</div>
-        <div class="yd-s num">Var. anual: ${fmtPct(cur.variacao_percentual_docentes)}</div>
+        <div class="yd-s num">Var.: ${fmtPct(cur.variacao_percentual_docentes)}</div>
       </div>
     `;
   }
