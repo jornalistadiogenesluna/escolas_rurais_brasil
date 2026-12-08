@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Web App Interativo — Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · FONT_OF_TRUTH SQLite Views, Dados Filtrados & Cartografia QGIS 3 Níveis." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Web App Interativo — Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · Dados Consolidados & Cartografia Interativa." />
   <title>Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · Web App</title>
   <link rel="canonical" href="https://escolasrurais.web.app/" />
   <link rel="stylesheet" href="./assets/app.bundle.css" />
@@ -29,11 +32,11 @@
   <div class="ribbon-inner">
     <div class="ribbon-top">
       <div class="tabs-nav" role="tablist">
-        <button class="tab-btn active" data-tab="mapagis" role="tab" aria-selected="true">🗺️ Mapa Interativo</button>
-        <button class="tab-btn" data-tab="visao" role="tab" aria-selected="false">1. Sumário Executivo</button>
-        <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false">2. Dinâmica &amp; Alertas Censo</button>
-        <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false">3. Panorama Estadual <span class="tab-count">27 UFs</span></button>
-        <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false">4. Trajetórias Escolares <span class="tab-count">100,6 mil</span></button>
+        <button class="tab-btn active" data-tab="mapagis" role="tab" aria-selected="true" type="button">🗺️ Mapa Interativo</button>
+        <button class="tab-btn" data-tab="visao" role="tab" aria-selected="false" type="button">1. Sumário Executivo</button>
+        <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false" type="button">2. Dinâmica &amp; Alertas Censo</button>
+        <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false" type="button">3. Panorama Estadual <span class="tab-count">27 UFs</span></button>
+        <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false" type="button">4. Trajetórias Escolares <span class="tab-count">100,6 mil</span></button>
       </div>
 
       <div class="filters-bar">
@@ -411,6 +414,7 @@
 
 <div class="hud-tooltip" id="hudTooltip" role="status" aria-live="polite"></div>
 
+  <script src="./assets/dom_shield.js"></script>
   <script src="./assets/viz_engine.js"></script>
   <script type="module" src="./assets/app.bundle.js"></script>
 </body>

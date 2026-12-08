@@ -1,6 +1,6 @@
 {
   "protocol": "ERF3-AES-256-GCM-GZIP-SHA256",
-  "source_db": "bancoDados/escolas_rurais_app.db",
+  "source_db": "protected-source",
   "source_sha256": "5dff898946ca118e156ead1f2eb23918bddbc577ffdd371d38085dc98742bd94",
   "generated_at": "2026-12-07T04:47:42.861Z",
   "total_encrypted_bytes": 2345688,
