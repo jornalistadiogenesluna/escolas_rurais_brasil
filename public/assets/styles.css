@@ -1565,13 +1565,14 @@ body[data-tab="visao"] #legendMainSeries {
 
 /* Cabeçalho Executivo com Design Tokens */
 .topbar {
-  background: #DCD6CC;
-  border-top: 3px solid var(--accent-brand);
-  border-bottom: 1px solid var(--border-subtle);
-  color: #D97706;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  border-top: 3px solid #F59E0B;
+  border-bottom: 1px solid #334155;
+  color: #F8FAFC;
 }
 .topbar h1 {
-  color: #D97706;
+  color: #F8FAFC;
+  letter-spacing: -0.02em;
 }
 
 /* Refinamento Mobile (<= 768px) */
