@@ -656,7 +656,7 @@ window.__mountDashboardEngine = function() {
       <div class="yd-box">
         <div class="yd-k">Todas as Escolas</div>
         <div class="yd-v num" style="color:var(--c-total)">${fmtInt(cur.total_escolas_rurais)}</div>
-        <div class="yd-s num">Mun: ${fmtInt(cur.escolas_rurais_municipais)} · Est: ${fmtInt(cur.escolas_rurais_estaduais)} · Fed: ${fmtInt(cur.escolas_rurais_federais)}</div>
+        <div class="yd-s num">Mun: ${fmtInt(cur.escolas_rurais_municipais)} · Est: ${fmtInt(cur.escolas_rurais_estaduais)} · Fed: ${fmtInt(cur.escolas_rurais_federais)} · Priv: ${fmtInt(cur.escolas_rurais_privadas || 0)}</div>
       </div>
       <div class="yd-box">
         <div class="yd-k">Matrículas Rurais</div>
