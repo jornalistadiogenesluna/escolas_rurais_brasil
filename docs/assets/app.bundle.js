@@ -106,6 +106,7 @@ var as=Object.create;var Bn=Object.defineProperty;var rs=Object.getOwnPropertyDe
             <span class="gis-level-tag">N\xEDvel 3 \xB7 Dossi\xEA Granular Criptografado</span>
             <h3 class="gis-dossier-title">${W(u.nome)} (${W(u.uf)})</h3>
             <p class="gis-dossier-sub">C\xF3digo IBGE: <span class="mono">${W(u.codarea)}</span> \xB7 ${W(u.nomeUf)}</p>
+            <p class="gis-dossier-sub" style="margin-top:4px;font-size:11px;opacity:0.85;">\u{1F4CD} Georreferenciamento: escolas agrupadas ao munic\xEDpio (microdados sem logradouro/bairro/n\xFAmero).</p>
           </div>
 
           <div class="gis-mini-kpis">

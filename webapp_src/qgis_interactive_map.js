@@ -747,6 +747,7 @@ export function registerQgisInteractiveMapEngine() {
             <span class="gis-level-tag">Nível 3 · Dossiê Granular Criptografado</span>
             <h3 class="gis-dossier-title">${escHtml(vm.nome)} (${escHtml(vm.uf)})</h3>
             <p class="gis-dossier-sub">Código IBGE: <span class="mono">${escHtml(vm.codarea)}</span> · ${escHtml(vm.nomeUf)}</p>
+            <p class="gis-dossier-sub" style="margin-top:4px;font-size:11px;opacity:0.85;">📍 Georreferenciamento: escolas agrupadas ao município (microdados sem logradouro/bairro/número).</p>
           </div>
 
           <div class="gis-mini-kpis">
