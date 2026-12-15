@@ -409,8 +409,8 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const BASEMAP_XYZ_URL = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5qk1_1_4cb94e2ca59ed010737607b5";
-  const BASEMAP_ATTRIBUTION = "&copy; OpenStreetMap &copy; CARTO (Voyager) &middot; Malha Municipal IBGE";
+  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
     if (!map) return;
@@ -420,7 +420,7 @@ export function registerQgisInteractiveMapEngine() {
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
-        maxZoom: 20,
+        maxZoom: 19,
         maxNativeZoom: 19,
         attribution: BASEMAP_ATTRIBUTION
       }).addTo(map);
