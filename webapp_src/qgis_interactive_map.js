@@ -29,6 +29,7 @@ export function registerQgisInteractiveMapEngine() {
   let tileLayer = null;
   let ufLayer = null;
   let munLayer = null;
+  let munPinLayer = null;
   let spatialIndex = null;
   let qgisSpec = null;
   let brasilUfsGeoJson = null;
@@ -898,9 +899,34 @@ export function registerQgisInteractiveMapEngine() {
   }
 
   function bindMunLayerEvents(layerInstance) {
+    if (map) {
+      if (!munPinLayer) {
+        munPinLayer = L.layerGroup().addTo(map);
+      } else {
+        munPinLayer.clearLayers();
+      }
+    }
     layerInstance.eachLayer((lyr) => {
       const p = lyr.feature?.properties || {};
       const cod = String(p.codarea || "");
+      if (munPinLayer && typeof lyr.getBounds === "function") {
+        const center = lyr.getBounds().getCenter();
+        const vmPin = getCanonicalMunicipioViewModel(cod, p);
+        const pin = L.circleMarker(center, {
+          radius: 4.5,
+          fillColor: "#F59E0B",
+          color: "#0B0F14",
+          weight: 1.5,
+          opacity: 1,
+          fillOpacity: 0.92
+        });
+        pin.bindTooltip(
+          `<div class="gis-pop-card" style="min-width:170px;gap:4px;"><div class="gis-pop-loc" style="padding:4px 7px;"><span class="gis-pop-loc-name" style="font-size:11.5px;">📍 ${escHtml(vmPin.nome || cod)} (${escHtml(vmPin.uf || GIS.uf || "")})</span></div><div style="font-size:11px;opacity:0.85;">Agrupado ao município · <strong>${fmtInt(vmPin.total2025 || 0)}</strong> escolas (2025)</div></div>`,
+          { sticky: true, direction: "top", opacity: 1, className: "gis-editorial-popup" }
+        );
+        pin.on("click", () => lyr.fire("click"));
+        pin.addTo(munPinLayer);
+      }
 
       const onMunHighlight = () => {
         if (GIS.level < 2) return;
