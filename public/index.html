@@ -361,9 +361,6 @@
   <section class="tab-panel active" id="tab-mapagis" role="tabpanel">
     <div class="gis-toolbar" role="region" aria-label="Controles do Mapa Interativo">
       <div class="gis-nav-group">
-        <button class="btn-gis-back" id="btnGisBackLevel" type="button" disabled title="Retornar ao nível geográfico anterior">
-          ← Voltar ao Nível Anterior
-        </button>
         <nav class="gis-breadcrumb" id="gisBreadcrumb" aria-label="Hierarquia geográfica">
           <button class="gis-crumb active" data-target-level="1" type="button">Nível 1 · Brasil (27 UFs)</button>
         </nav>
@@ -374,6 +371,9 @@
           <label for="gisMetricSelect">Camada Coroplética QGIS</label>
           <select id="gisMetricSelect" aria-label="Métrica coroplética do mapa"></select>
         </div>
+        <button class="btn-gis-back" id="btnGisBackLevel" type="button" disabled title="Retornar ao nível geográfico anterior" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);">
+          ← Voltar ao Nível Anterior
+        </button>
       </div>
     </div>
 
