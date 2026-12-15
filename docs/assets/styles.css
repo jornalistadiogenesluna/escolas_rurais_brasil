@@ -1860,19 +1860,23 @@ body[data-tab="visao"] #legendMainSeries {
   }
 }
 
-/* Rótulos dos Municípios sobre o Mapa */
+/* Rótulos dos Municípios sobre o Mapa (apenas Nível 3) */
 .leaflet-tooltip.gis-mun-label {
+  display: none !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   color: #FFFFFF !important;
-  font-size: 10px !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
   letter-spacing: 0.01em;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.85);
   pointer-events: none !important;
   padding: 0 !important;
   white-space: nowrap;
+}
+.gis-show-mun-labels .leaflet-tooltip.gis-mun-label {
+  display: block !important;
 }
 .leaflet-tooltip.gis-mun-label::before {
   display: none !important;

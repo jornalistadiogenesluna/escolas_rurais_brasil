@@ -516,6 +516,9 @@ export function registerQgisInteractiveMapEngine() {
   }
 
   function refreshLayerStyles() {
+    if (map && map.getContainer()) {
+      map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 3);
+    }
     if (ufLayer) ufLayer.setStyle(computeStyleUf);
     if (munLayer) munLayer.setStyle(computeStyleMun);
 
