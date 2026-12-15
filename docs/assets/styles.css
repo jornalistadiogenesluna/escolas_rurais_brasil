@@ -1618,3 +1618,108 @@ body[data-tab="visao"] #legendMainSeries {
   .gis-mini-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
   .annual-infog-row { grid-template-columns: 44px 1fr 90px; gap: 8px; }
 }
+
+/* ==========================================================================
+   POPUPS EDITORIAIS FROSTED-GLASS (Mapa & Gráficos)
+   ========================================================================== */
+.leaflet-tooltip.gis-editorial-popup,
+.hud-tooltip,
+.gis-floating-hud {
+  background: var(--bg-glass) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 36px rgba(6, 78, 59, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+  color: var(--text-primary) !important;
+  padding: 12px !important;
+  font-family: inherit !important;
+}
+.leaflet-tooltip.gis-editorial-popup::before {
+  display: none !important;
+}
+.gis-pop-card {
+  min-width: 244px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gis-pop-loc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid #047857;
+  box-shadow: 0 1px 3px rgba(6, 78, 59, 0.08);
+}
+.gis-pop-loc-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.gis-pop-loc-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(6, 95, 70, 0.12);
+  color: #065F46;
+  white-space: nowrap;
+}
+[data-theme="dark"] .gis-pop-loc-badge {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6EE7B7;
+}
+.gis-pop-headline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+.gis-pop-headline-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.gis-pop-headline-val {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.gis-pop-delta {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+.gis-pop-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.gis-pop-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+.gis-pop-box-lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.gis-pop-box-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}

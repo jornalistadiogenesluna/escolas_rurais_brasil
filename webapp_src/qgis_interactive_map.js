@@ -1109,23 +1109,40 @@ export function registerQgisInteractiveMapEngine() {
           const somaMat = ufTot.soma_matriculas_periodo ?? 0;
           const saldoStr = `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)} inat.`;
           return `
-            <div style="min-width:210px;font-family:inherit;font-size:12px;line-height:1.45;">
-              <div style="font-weight:700;font-size:13px;margin-bottom:2px;">${escHtml(st.nome)} (${escHtml(st.uf)})</div>
-              <div style="opacity:0.75;font-size:11px;margin-bottom:6px;">Região ${escHtml(st.regiao)}</div>
-              <div style="display:grid;grid-template-columns:1fr auto;gap:2px 10px;">
-                <span>Saldo (16 → 25)</span><strong>${saldoStr}</strong>
-                <span>Taxa Inat. Década</span><strong>${fmtDec(taxaDecada, 1)}%</strong>
-                <span>Únicas Rurais</span><strong>${fmtInt(unicasRurais)}</strong>
-                <span>Únicas Inativas</span><strong>${fmtInt(st.unicasInat)}</strong>
-                <span>Inativas 16 → 25</span><strong>${fmtInt(st.inat16)} → ${fmtInt(st.inat25)}</strong>
-                <span>Matrículas (Soma)</span><strong>${fmtInt(somaMat)}</strong>
+            <div class="gis-pop-card">
+              <div class="gis-pop-loc">
+                <span class="gis-pop-loc-name">📍 ${escHtml(st.nome)} (${escHtml(st.uf)})</span>
+                <span class="gis-pop-loc-badge">Região ${escHtml(st.regiao)}</span>
+              </div>
+              <div class="gis-pop-headline">
+                <span class="gis-pop-headline-lbl">Taxa Inat. Década</span>
+                <span class="gis-pop-headline-val">${fmtDec(taxaDecada, 1)}% <span class="gis-pop-delta">${saldoStr}</span></span>
+              </div>
+              <div class="gis-pop-boxes">
+                <div class="gis-pop-box">
+                  <div class="gis-pop-box-lbl">Únicas Rurais</div>
+                  <div class="gis-pop-box-val">${fmtInt(unicasRurais)}</div>
+                </div>
+                <div class="gis-pop-box">
+                  <div class="gis-pop-box-lbl">Únicas Inativas</div>
+                  <div class="gis-pop-box-val">${fmtInt(st.unicasInat)}</div>
+                </div>
+                <div class="gis-pop-box">
+                  <div class="gis-pop-box-lbl">Inativas 16 → 25</div>
+                  <div class="gis-pop-box-val">${fmtInt(st.inat16)} → ${fmtInt(st.inat25)}</div>
+                </div>
+                <div class="gis-pop-box">
+                  <div class="gis-pop-box-lbl">Matrículas (Soma)</div>
+                  <div class="gis-pop-box-val">${fmtInt(somaMat)}</div>
+                </div>
               </div>
             </div>`;
         };
         lyr.bindTooltip(buildUfTooltipHtml, {
           sticky: true,
           direction: "auto",
-          opacity: 0.96
+          opacity: 1,
+          className: "gis-editorial-popup"
         });
         const onUfHighlight = () => {
           if (GIS.level !== 1) return;
