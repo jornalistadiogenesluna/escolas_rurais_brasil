@@ -409,7 +409,7 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const BASEMAP_XYZ_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  const BASEMAP_XYZ_URL = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5qk1_1_4cb94e2ca59ed010737607b5";
   const BASEMAP_ATTRIBUTION = "&copy; OpenStreetMap &copy; CARTO (Voyager) &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
@@ -420,7 +420,6 @@ export function registerQgisInteractiveMapEngine() {
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
-        subdomains: "abcd",
         maxZoom: 20,
         maxNativeZoom: 19,
         attribution: BASEMAP_ATTRIBUTION
