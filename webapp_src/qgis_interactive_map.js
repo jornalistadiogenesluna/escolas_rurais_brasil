@@ -593,9 +593,9 @@ export function registerQgisInteractiveMapEngine() {
             <div class="k-note">Escolas distintas inativas</div>
           </div>
           <div class="gis-mini-kpi">
-            <div class="k-lbl">Malha QGIS / IBGE</div>
+            <div class="k-lbl">Municípios (IBGE)</div>
             <div class="k-val">5.570</div>
-            <div class="k-note">4.124 com inativas rurais</div>
+            <div class="k-note">74% com escolas rurais inativas (4.124)</div>
           </div>
         </div>
 
