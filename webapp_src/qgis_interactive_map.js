@@ -29,7 +29,6 @@ export function registerQgisInteractiveMapEngine() {
   let tileLayer = null;
   let ufLayer = null;
   let munLayer = null;
-  let munPinLayer = null;
   let spatialIndex = null;
   let qgisSpec = null;
   let brasilUfsGeoJson = null;
@@ -899,71 +898,9 @@ export function registerQgisInteractiveMapEngine() {
   }
 
   function bindMunLayerEvents(layerInstance) {
-    if (map) {
-      if (!munPinLayer) {
-        munPinLayer = L.layerGroup().addTo(map);
-      } else {
-        munPinLayer.clearLayers();
-      }
-    }
     layerInstance.eachLayer((lyr) => {
       const p = lyr.feature?.properties || {};
       const cod = String(p.codarea || "");
-      if (munPinLayer && typeof lyr.getBounds === "function") {
-        const center = lyr.getBounds().getCenter();
-        const vmPin = getCanonicalMunicipioViewModel(cod, p);
-        const pin = L.circleMarker(center, {
-          radius: 4.5,
-          fillColor: "#F59E0B",
-          color: "#0B0F14",
-          weight: 1.5,
-          opacity: 1,
-          fillOpacity: 0.92
-        });
-        pin.bindTooltip(
-          `<div class="gis-pop-card" style="min-width:170px;gap:4px;"><div class="gis-pop-loc" style="padding:4px 7px;"><span class="gis-pop-loc-name" style="font-size:11.5px;">📍 ${escHtml(vmPin.nome || cod)} (${escHtml(vmPin.uf || GIS.uf || "")})</span></div><div style="font-size:11px;opacity:0.85;">Agrupado ao município · <strong>${fmtInt(vmPin.total2025 || 0)}</strong> escolas (2025)</div></div>`,
-          { sticky: true, direction: "top", opacity: 1, className: "gis-editorial-popup" }
-        );
-        pin.bindPopup(() => {
-          const vmNow = getCanonicalMunicipioViewModel(cod, p);
-          const escolas = Array.isArray(vmNow.escolas) ? vmNow.escolas.slice(0, 6) : [];
-          const listaHtml = escolas.length
-            ? `<div style="margin-top:4px;border-top:1px solid var(--border-subtle);padding-top:4px;max-height:110px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;">${escolas.map(e => `<div style="font-size:10.5px;display:flex;justify-content:space-between;gap:6px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(e.NO_ENTIDADE || e.nome || e.CO_ENTIDADE || "Escola")}</span><span style="opacity:0.75;white-space:nowrap;">${escHtml(e.situacao || e.status || "")}</span></div>`).join("")}${vmNow.escolas.length > 6 ? `<div style="font-size:10px;opacity:0.7;">+ ${fmtInt(vmNow.escolas.length - 6)} escolas no município</div>` : ""}</div>`
-            : "";
-          return `
-            <div class="gis-pop-card" style="min-width:220px;gap:6px;">
-              <div class="gis-pop-loc" style="padding:5px 8px;">
-                <span class="gis-pop-loc-name" style="font-size:12px;">📍 ${escHtml(vmNow.nome || cod)} (${escHtml(vmNow.uf || GIS.uf || "")})</span>
-                <span class="gis-pop-loc-badge">IBGE ${escHtml(cod)}</span>
-              </div>
-              <div style="font-size:10.5px;opacity:0.8;">Agrupado ao município (sem logradouro/número nos microdados)</div>
-              <div class="gis-pop-boxes" style="gap:4px;">
-                <div class="gis-pop-box" style="padding:4px 7px;">
-                  <div class="gis-pop-box-lbl">Ativas (2025)</div>
-                  <div class="gis-pop-box-val" style="font-size:12px;">${fmtInt(vmNow.ativas2025 || 0)}</div>
-                </div>
-                <div class="gis-pop-box" style="padding:4px 7px;">
-                  <div class="gis-pop-box-lbl">Inativas (2025)</div>
-                  <div class="gis-pop-box-val" style="font-size:12px;">${fmtInt(vmNow.inativas2025 || 0)}</div>
-                </div>
-                <div class="gis-pop-box" style="padding:4px 7px;">
-                  <div class="gis-pop-box-lbl">Paralisadas (2025)</div>
-                  <div class="gis-pop-box-val" style="font-size:12px;">${fmtInt(vmNow.paralisadas2025 || 0)}</div>
-                </div>
-                <div class="gis-pop-box" style="padding:4px 7px;">
-                  <div class="gis-pop-box-lbl">Extintas (16–25)</div>
-                  <div class="gis-pop-box-val" style="font-size:12px;">${fmtInt(vmNow.extintasTotal || 0)}</div>
-                </div>
-              </div>
-              ${listaHtml}
-            </div>`;
-        }, { maxWidth: 280, className: "gis-editorial-popup" });
-        pin.on("click", () => {
-          lyr.fire("click");
-          pin.openPopup();
-        });
-        pin.addTo(munPinLayer);
-      }
 
       const onMunHighlight = () => {
         if (GIS.level < 2) return;
