@@ -1100,6 +1100,33 @@ export function registerQgisInteractiveMapEngine() {
 
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
+        const buildUfTooltipHtml = () => {
+          const st = ufStatsBySigla[sg];
+          if (!st || GIS.level !== 1) return "";
+          const ufTot = (window.__FONT_OF_TRUTH__?.views?.vw_totais_por_uf || []).find(u => u.SG_UF === sg) || {};
+          const taxaDecada = ufTot.pct_inat ?? st.pctInat25;
+          const unicasRurais = ufTot.escolas_unicas_2016_2025 ?? st.tot25;
+          const somaMat = ufTot.soma_matriculas_periodo ?? 0;
+          const saldoStr = `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)} inat.`;
+          return `
+            <div style="min-width:210px;font-family:inherit;font-size:12px;line-height:1.45;">
+              <div style="font-weight:700;font-size:13px;margin-bottom:2px;">${escHtml(st.nome)} (${escHtml(st.uf)})</div>
+              <div style="opacity:0.75;font-size:11px;margin-bottom:6px;">Região ${escHtml(st.regiao)}</div>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:2px 10px;">
+                <span>Saldo (16 → 25)</span><strong>${saldoStr}</strong>
+                <span>Taxa Inat. Década</span><strong>${fmtDec(taxaDecada, 1)}%</strong>
+                <span>Únicas Rurais</span><strong>${fmtInt(unicasRurais)}</strong>
+                <span>Únicas Inativas</span><strong>${fmtInt(st.unicasInat)}</strong>
+                <span>Inativas 16 → 25</span><strong>${fmtInt(st.inat16)} → ${fmtInt(st.inat25)}</strong>
+                <span>Matrículas (Soma)</span><strong>${fmtInt(somaMat)}</strong>
+              </div>
+            </div>`;
+        };
+        lyr.bindTooltip(buildUfTooltipHtml, {
+          sticky: true,
+          direction: "auto",
+          opacity: 0.96
+        });
         const onUfHighlight = () => {
           if (GIS.level !== 1) return;
           GIS.hoveredId = sg;
@@ -1107,25 +1134,8 @@ export function registerQgisInteractiveMapEngine() {
           if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
             lyr.bringToFront();
           }
-          const st = ufStatsBySigla[sg];
-          if (st) {
-            const ufTot = (window.__FONT_OF_TRUTH__?.views?.vw_totais_por_uf || []).find(u => u.SG_UF === sg) || {};
-            const taxaDecada = ufTot.pct_inat ?? st.pctInat25;
-            const unicasRurais = ufTot.escolas_unicas_2016_2025 ?? st.tot25;
-            const somaMat = ufTot.soma_matriculas_periodo ?? 0;
-            showFloatingHud(
-              `Região ${st.regiao}`,
-              `${st.nome} (${st.uf})`,
-              [
-                ["Saldo (16 → 25)", `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)} inat.`],
-                ["Taxa Inat. Década", `${fmtDec(taxaDecada, 1)}%`],
-                ["Únicas Rurais", fmtInt(unicasRurais)],
-                ["Únicas Inativas", fmtInt(st.unicasInat)],
-                ["Inativas 16 → 25", `${fmtInt(st.inat16)} → ${fmtInt(st.inat25)}`],
-                ["Matrículas (Soma)", fmtInt(somaMat)]
-              ],
-              "Clique ou toque no polígono para Zoom In nos municípios (Nível 2)"
-            );
+          if (lyr.getTooltip()) {
+            lyr.setTooltipContent(buildUfTooltipHtml());
           }
         };
         lyr.on("mouseover", onUfHighlight);
