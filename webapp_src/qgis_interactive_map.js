@@ -901,6 +901,14 @@ export function registerQgisInteractiveMapEngine() {
     layerInstance.eachLayer((lyr) => {
       const p = lyr.feature?.properties || {};
       const cod = String(p.codarea || "");
+      const vmLbl = getCanonicalMunicipioViewModel(cod, p);
+      if (vmLbl.nome) {
+        lyr.bindTooltip(escHtml(vmLbl.nome), {
+          permanent: true,
+          direction: "center",
+          className: "gis-mun-label"
+        });
+      }
 
       const onMunHighlight = () => {
         if (GIS.level < 2) return;

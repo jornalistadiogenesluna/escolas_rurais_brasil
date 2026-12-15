@@ -1859,3 +1859,21 @@ body[data-tab="visao"] #legendMainSeries {
     grid-template-columns: 1fr;
   }
 }
+
+/* Rótulos dos Municípios sobre o Mapa */
+.leaflet-tooltip.gis-mun-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none !important;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+.leaflet-tooltip.gis-mun-label::before {
+  display: none !important;
+}
