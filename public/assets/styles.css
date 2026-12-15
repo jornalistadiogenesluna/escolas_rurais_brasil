@@ -1686,4 +1686,52 @@ button:focus-visible {
   text-decoration: underline;
 }
 
+/* Visual Redesign — Mapa WebGIS & Interfaces */
+body {
+  background-color: #F1F5F9;
+}
+.kpi-card {
+  border-radius: 16px;
+  border-top: 3px solid var(--accent-brand);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+.card {
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+}
+.gis-controls {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+.gis-map-card {
+  border-radius: 18px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.14);
+  overflow: hidden;
+}
+.gis-legend-bar {
+  background: rgba(15, 23, 42, 0.88);
+  color: #F8FAFC;
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.gis-dossier {
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+.gis-mini-kpi {
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+
+
 
