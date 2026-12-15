@@ -1565,11 +1565,11 @@ body[data-tab="visao"] #legendMainSeries {
 
 /* Identidade Visual — Costa, Terra & Dourado */
 .topbar {
-  background: linear-gradient(135deg, #0B0F14 0%, #131A22 60%, #1C2632 100%);
+  background: linear-gradient(135deg, #0F3452 0%, #164A70 55%, #1D6191 100%);
   border-top: 3px solid #F59E0B;
-  border-bottom: 1px solid #263342;
+  border-bottom: 1px solid #1D6191;
   color: #FFFFFF;
-  box-shadow: 0 4px 18px rgba(11, 15, 20, 0.22);
+  box-shadow: 0 4px 18px rgba(15, 52, 82, 0.28);
 }
 .topbar h1 {
   color: #FFFFFF;
