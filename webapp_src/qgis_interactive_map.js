@@ -409,21 +409,21 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const GOOGLE_HYBRID_XYZ_URL = "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}";
-  const GOOGLE_HYBRID_ATTRIBUTION = "Google Satellite Hybrid &middot; Malha Municipal IBGE / QGIS";
+  const BASEMAP_XYZ_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+  const BASEMAP_ATTRIBUTION = "&copy; OpenStreetMap &copy; CARTO (Dark Matter) &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
     if (!map) return;
     const container = map.getContainer();
     if (container) {
-      container.style.backgroundColor = "#06101b";
+      container.style.backgroundColor = "#0B0F14";
     }
     if (!tileLayer) {
-      tileLayer = L.tileLayer(GOOGLE_HYBRID_XYZ_URL, {
-        subdomains: ["0", "1", "2", "3"],
+      tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
+        subdomains: "abcd",
         maxZoom: 20,
         maxNativeZoom: 19,
-        attribution: GOOGLE_HYBRID_ATTRIBUTION
+        attribution: BASEMAP_ATTRIBUTION
       }).addTo(map);
       tileLayer.bringToBack();
     }
