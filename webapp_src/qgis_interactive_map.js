@@ -1102,37 +1102,21 @@ export function registerQgisInteractiveMapEngine() {
         const buildUfTooltipHtml = () => {
           const st = ufStatsBySigla[sg];
           if (!st || GIS.level !== 1) return "";
-          const ufTot = (window.__FONT_OF_TRUTH__?.views?.vw_totais_por_uf || []).find(u => u.SG_UF === sg) || {};
-          const taxaDecada = ufTot.pct_inat ?? st.pctInat25;
-          const unicasRurais = ufTot.escolas_unicas_2016_2025 ?? st.tot25;
-          const somaMat = ufTot.soma_matriculas_periodo ?? 0;
-          const saldoStr = `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)} inat.`;
+          const ativas25 = Math.max(0, (st.tot25 || 0) - (st.inat25 || 0));
           return `
-            <div class="gis-pop-card">
-              <div class="gis-pop-loc">
-                <span class="gis-pop-loc-name">📍 ${escHtml(st.nome)} (${escHtml(st.uf)})</span>
-                <span class="gis-pop-loc-badge">Região ${escHtml(st.regiao)}</span>
+            <div class="gis-pop-card" style="min-width:190px;gap:6px;">
+              <div class="gis-pop-loc" style="padding:5px 8px;">
+                <span class="gis-pop-loc-name" style="font-size:12px;">📍 ${escHtml(st.nome)} (${escHtml(st.uf)})</span>
+                <span class="gis-pop-loc-badge">${escHtml(st.regiao)}</span>
               </div>
-              <div class="gis-pop-headline">
-                <span class="gis-pop-headline-lbl">Taxa Inat. Década</span>
-                <span class="gis-pop-headline-val">${fmtDec(taxaDecada, 1)}% <span class="gis-pop-delta">${saldoStr}</span></span>
-              </div>
-              <div class="gis-pop-boxes">
-                <div class="gis-pop-box">
-                  <div class="gis-pop-box-lbl">Únicas Rurais</div>
-                  <div class="gis-pop-box-val">${fmtInt(unicasRurais)}</div>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div class="gis-pop-box" style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;">
+                  <span class="gis-pop-box-lbl" style="margin:0;">Escolas ativas (2025)</span>
+                  <span class="gis-pop-box-val" style="font-size:12.5px;">${fmtInt(ativas25)}</span>
                 </div>
-                <div class="gis-pop-box">
-                  <div class="gis-pop-box-lbl">Únicas Inativas</div>
-                  <div class="gis-pop-box-val">${fmtInt(st.unicasInat)}</div>
-                </div>
-                <div class="gis-pop-box">
-                  <div class="gis-pop-box-lbl">Inativas 16 → 25</div>
-                  <div class="gis-pop-box-val">${fmtInt(st.inat16)} → ${fmtInt(st.inat25)}</div>
-                </div>
-                <div class="gis-pop-box">
-                  <div class="gis-pop-box-lbl">Matrículas (Soma)</div>
-                  <div class="gis-pop-box-val">${fmtInt(somaMat)}</div>
+                <div class="gis-pop-box" style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;">
+                  <span class="gis-pop-box-lbl" style="margin:0;">Escolas inativas (2025)</span>
+                  <span class="gis-pop-box-val" style="font-size:12.5px;">${fmtInt(st.inat25)}</span>
                 </div>
               </div>
             </div>`;
