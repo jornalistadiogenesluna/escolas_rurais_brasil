@@ -1109,14 +1109,20 @@ export function registerQgisInteractiveMapEngine() {
           }
           const st = ufStatsBySigla[sg];
           if (st) {
+            const ufTot = (window.__FONT_OF_TRUTH__?.views?.vw_totais_por_uf || []).find(u => u.SG_UF === sg) || {};
+            const taxaDecada = ufTot.pct_inat ?? st.pctInat25;
+            const unicasRurais = ufTot.escolas_unicas_2016_2025 ?? st.tot25;
+            const somaMat = ufTot.soma_matriculas_periodo ?? 0;
             showFloatingHud(
-              `Nível 1 · Estado (${st.regiao})`,
+              `Região ${st.regiao}`,
               `${st.nome} (${st.uf})`,
               [
-                ["Total Rural (2025)", fmtInt(st.tot25)],
-                ["Inativas em 2025", `${fmtInt(st.inat25)} (${fmtDec(st.pctInat25, 1)}%)`],
-                ["Únicas Inativas (Década)", fmtInt(st.unicasInat)],
-                ["Saldo (2016 → 2025)", `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)}`]
+                ["Saldo (16 → 25)", `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)} inat.`],
+                ["Taxa Inat. Década", `${fmtDec(taxaDecada, 1)}%`],
+                ["Únicas Rurais", fmtInt(unicasRurais)],
+                ["Únicas Inativas", fmtInt(st.unicasInat)],
+                ["Inativas 16 → 25", `${fmtInt(st.inat16)} → ${fmtInt(st.inat25)}`],
+                ["Matrículas (Soma)", fmtInt(somaMat)]
               ],
               "Clique ou toque no polígono para Zoom In nos municípios (Nível 2)"
             );
