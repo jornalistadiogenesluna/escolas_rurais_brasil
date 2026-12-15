@@ -1659,79 +1659,64 @@ button:focus-visible {
   color: var(--text-muted);
 }
 
-/* Modern Analytics Dashboard Polish */
-.card,
-.kpi-card {
-  border-radius: 14px;
-}
-.num,
-.kpi-val,
-.gis-mini-kpi .k-val {
-  font-variant-numeric: tabular-nums;
-}
-.tabs-nav {
-  gap: 6px;
-}
-.tab-btn {
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-weight: 600;
-}
-.site-footer a {
-  color: var(--accent-brand);
-  text-decoration: none;
-  font-weight: 500;
-}
-.site-footer a:hover {
-  text-decoration: underline;
+/* ==========================================================================
+   Fuselab Tactile Blue-Slate & Signal Orange Identity (Reference Frames)
+   ========================================================================== */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --accent-brand: #F97316;
+  --accent-brand-hover: #EA580C;
+  --accent-brand-soft: rgba(249, 115, 22, 0.14);
+  --border-focus: #F97316;
+
+  /* Escala Coroplética Steel-Blue / Slate-Blue */
+  --choro-1: #E2E8F0;
+  --choro-2: #B8CCE0;
+  --choro-3: #7FA4C9;
+  --choro-4: #3E6B9C;
+  --choro-5: #183861;
+  --map-stroke: #F8FAFC;
+  --map-highlight-stroke: #F97316;
 }
 
-/* Visual Redesign — Mapa WebGIS & Interfaces */
-body {
-  background-color: #F1F5F9;
+.topbar {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(62, 107, 156, 0.28), transparent 48%),
+    linear-gradient(135deg, #060B12 0%, #0D192B 55%, #132B4C 100%);
+  border-top: 3px solid #F97316;
+  border-image: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F8FAFC;
 }
-.kpi-card {
-  border-radius: 16px;
-  border-top: 3px solid var(--accent-brand);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-}
-.card {
-  border-radius: 16px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
-}
-.gis-controls {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 14px;
-  padding: 10px 14px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+.tab-btn.active {
+  background: #F97316;
+  color: #FFFFFF;
+  border-color: #F97316;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
 }
 .gis-map-card {
-  border-radius: 18px;
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.14);
-  overflow: hidden;
-}
-.gis-legend-bar {
-  background: rgba(15, 23, 42, 0.88);
-  color: #F8FAFC;
-  backdrop-filter: blur(8px);
-  border-radius: 12px;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #060B12;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
 }
 .gis-dossier {
-  border-radius: 18px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  background: rgba(241, 245, 249, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  color: #0F172A;
 }
-.gis-mini-kpi {
-  border-radius: 12px;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+.gis-floating-hud {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  color: #0F172A;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
 }
-
 
 
