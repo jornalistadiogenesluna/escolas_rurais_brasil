@@ -1563,27 +1563,30 @@ body[data-tab="visao"] #legendMainSeries {
   margin-top: 4px;
 }
 
-/* Identidade Visual Editorial Rural — Cabeçalho & Navegação */
+/* Identidade Visual — Costa, Terra & Dourado */
 .topbar {
-  background: linear-gradient(135deg, #064E3B 0%, #065F46 55%, #047857 100%);
+  background: linear-gradient(135deg, #0B0F14 0%, #131A22 60%, #1C2632 100%);
   border-top: 3px solid #F59E0B;
-  border-bottom: 1px solid #047857;
-  color: #FFFDF7;
-  box-shadow: 0 4px 16px rgba(6, 78, 59, 0.18);
+  border-bottom: 1px solid #263342;
+  color: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(11, 15, 20, 0.22);
 }
 .topbar h1 {
-  color: #FFFDF7;
+  color: #FFFFFF;
   letter-spacing: -0.02em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.topbar h1 .title-highlight {
+  color: #FBBF24;
 }
 .control-ribbon {
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
 }
 .tab-btn.active {
-  background: #065F46;
-  color: #FFFDF7;
-  border-color: #065F46;
+  background: #18181B;
+  color: #FFFFFF;
+  border-color: #34D399;
 }
 
 /* Refinamento Mobile (<= 768px) */
@@ -1652,8 +1655,8 @@ body[data-tab="visao"] #legendMainSeries {
   padding: 7px 10px;
   border-radius: 9px;
   background: var(--bg-surface);
-  border: 1px solid #047857;
-  box-shadow: 0 1px 3px rgba(6, 78, 59, 0.08);
+  border: 1px solid #0EA5E9;
+  box-shadow: 0 1px 3px rgba(14, 165, 233, 0.12);
 }
 .gis-pop-loc-name {
   font-weight: 700;
@@ -1665,8 +1668,8 @@ body[data-tab="visao"] #legendMainSeries {
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(6, 95, 70, 0.12);
-  color: #065F46;
+  background: rgba(52, 211, 153, 0.16);
+  color: #047857;
   white-space: nowrap;
 }
 [data-theme="dark"] .gis-pop-loc-badge {
