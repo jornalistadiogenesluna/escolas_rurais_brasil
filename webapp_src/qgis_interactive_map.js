@@ -287,11 +287,11 @@ export function registerQgisInteractiveMapEngine() {
     return row[11]; // par_2025
   }
 
-  function fitBbox(bbox, padPx = 28) {
+  function fitBbox(bbox, padPx = 12) {
     if (!map || !Array.isArray(bbox) || bbox.length !== 4) return;
     // bbox: [minLng, minLat, maxLng, maxLat] -> Leaflet LatLngBounds: [[minLat, minLng], [maxLat, maxLng]]
     const bounds = L.latLngBounds([bbox[1], bbox[0]], [bbox[3], bbox[2]]);
-    map.fitBounds(bounds, { padding: [padPx, padPx], maxZoom: GIS.level === 3 ? 13 : 9, animate: true });
+    map.fitBounds(bounds, { padding: [padPx, padPx], maxZoom: GIS.level === 3 ? 15 : 11, animate: true });
   }
 
   function setLoading(visible, text = "Carregando camada municipal QGIS / IBGE...") {
