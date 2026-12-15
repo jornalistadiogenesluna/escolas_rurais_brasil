@@ -110,18 +110,34 @@ export function registerQgisInteractiveMapEngine() {
     return val || fallback;
   }
 
+  function getChoro5Stops() {
+    return [
+      getCssToken("--choro-1", "#FEF0D9"),
+      getCssToken("--choro-2", "#FDCC8A"),
+      getCssToken("--choro-3", "#FC8D59"),
+      getCssToken("--choro-4", "#E34A33"),
+      getCssToken("--choro-5", "#B30000")
+    ];
+  }
+
+  function sampleChoro5(t) {
+    const stops = getChoro5Stops();
+    const clamped = Math.max(0, Math.min(1, t));
+    const scaled = clamped * (stops.length - 1);
+    const idx = Math.min(stops.length - 2, Math.floor(scaled));
+    const frac = scaled - idx;
+    return lerpColor(stops[idx], stops[idx + 1], frac);
+  }
+
   function getRampColors(metricKey) {
-    const dark = isDarkTheme();
-    if (metricKey === "ext_total") {
-      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-extinct", dark ? "#F43F5E" : "#E11D48")];
-    }
-    if (metricKey === "voltaram" || metricKey === "total_fim") {
-      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-active", dark ? "#10B981" : "#059669")];
+    const stops = getChoro5Stops();
+    if (metricKey === "voltaram") {
+      return [stops[0], getCssToken("--status-active", "#059669")];
     }
     if (metricKey === "tempo_medio") {
-      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-relapsed", dark ? "#A855F7" : "#7E22CE")];
+      return [stops[0], getCssToken("--status-relapsed", "#7E22CE")];
     }
-    return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--choro-5", dark ? "#FB7185" : "#B30000")];
+    return [stops[0], stops[4]];
   }
 
   function buildFotIndexes() {
@@ -165,9 +181,13 @@ export function registerQgisInteractiveMapEngine() {
       const tot25 = rLast.total_escolas_rurais || 0;
       const inat25 = rLast.escolas_rurais_inativas || 0;
       const at25 = rLast.escolas_rurais_ativas || 0;
+      const at16 = rFirst.escolas_rurais_ativas || 0;
       const par25 = rLast.escolas_rurais_paralisadas || 0;
       const ext25 = rLast.escolas_rurais_extintas || 0;
       const inat16 = rFirst.escolas_rurais_inativas || 0;
+      const mat16 = rFirst.total_matriculas_rurais || 0;
+      const mat25 = rLast.total_matriculas_rurais || 0;
+      const doc25 = rLast.total_docentes_rurais || 0;
 
       ufStatsBySigla[u.uf] = {
         uf: u.uf,
@@ -176,13 +196,18 @@ export function registerQgisInteractiveMapEngine() {
         tot25,
         inat25,
         at25,
+        at16,
+        varAtivas: at25 - at16,
         par25,
         ext25,
         pctInat25: tot25 ? (inat25 * 100.0) / tot25 : 0,
         saldoInat: inat25 - inat16,
         unicasInat: unicasByUf[u.uf] || 0,
-        mat25: rLast.total_matriculas_rurais || 0,
-        doc25: rLast.total_docentes_rurais || 0
+        mat16,
+        mat25,
+        varMatPct: mat16 ? ((mat25 - mat16) * 100.0) / mat16 : 0,
+        doc25,
+        razao25: doc25 ? mat25 / doc25 : 0
       };
     });
   }
@@ -301,13 +326,152 @@ export function registerQgisInteractiveMapEngine() {
     pill.classList.toggle("hidden", !visible);
   }
 
-  function showFloatingHud() {
-    // Popup do mapa removido: as mesmas informações municipais estão no painel editorial.
+  let hudHideTimer = null;
+  let hudBound = false;
+  let touchSelectedUf = null;
+
+  function bindFloatingHudEvents() {
+    if (hudBound) return;
     const hud = document.getElementById("gisFloatingHud");
-    if (hud) hud.classList.add("hidden");
+    if (!hud) return;
+    hudBound = true;
+    hud.addEventListener("mouseenter", () => {
+      if (hudHideTimer) {
+        clearTimeout(hudHideTimer);
+        hudHideTimer = null;
+      }
+    });
+    hud.addEventListener("mouseleave", () => {
+      if (GIS.level === 1 && !touchSelectedUf) {
+        scheduleHideFloatingHud(140);
+      }
+    });
+  }
+
+  function cancelHideFloatingHud() {
+    if (hudHideTimer) {
+      clearTimeout(hudHideTimer);
+      hudHideTimer = null;
+    }
+  }
+
+  function scheduleHideFloatingHud(delayMs = 180) {
+    cancelHideFloatingHud();
+    hudHideTimer = setTimeout(() => {
+      if (GIS.level === 1 && !touchSelectedUf) {
+        GIS.hoveredId = null;
+        refreshLayerStyles();
+        hideFloatingHud();
+      }
+    }, delayMs);
+  }
+
+  function showLevel1StateCard(st, options = {}) {
+    const hud = document.getElementById("gisFloatingHud");
+    if (!hud || !st || GIS.level !== 1) return;
+    bindFloatingHudEvents();
+    cancelHideFloatingHud();
+
+    const metricLabelMap = {
+      inativas_fim: "Inativas em 2025",
+      pct_inat_fim: "Taxa de Inatividade",
+      unicas_inat: "Únicas Inativas (Década)",
+      total_fim: "Escolas Rurais (2025)"
+    };
+    const heroVal =
+      GIS.metricL1 === "pct_inat_fim"
+        ? `${fmtDec(st.pctInat25, 1)}%`
+        : GIS.metricL1 === "unicas_inat"
+          ? fmtInt(st.unicasInat)
+          : GIS.metricL1 === "total_fim"
+            ? fmtInt(st.tot25)
+            : fmtInt(st.inat25);
+    const heroLabel = metricLabelMap[GIS.metricL1] || "Inativas em 2025";
+    const saldoSign = st.saldoInat > 0 ? "+" : "";
+    const varMatSign = st.varMatPct > 0 ? "+" : "";
+
+    hud.innerHTML = `
+      <div class="fuselab-hud-head">
+        <div>
+          <span class="fuselab-hud-region">${escHtml(st.regiao)} · Educação Rural Estadual</span>
+          <h4 class="fuselab-hud-title">${escHtml(st.nome)}</h4>
+        </div>
+        <div class="fuselab-hud-head-right">
+          <span class="fuselab-hud-uf">(${escHtml(st.uf)})</span>
+          ${options.isTouch ? `<button type="button" class="fuselab-hud-close" aria-label="Fechar painel">×</button>` : ""}
+        </div>
+      </div>
+
+      <div class="fuselab-hud-hero">
+        <span class="fuselab-hud-accent-bar"></span>
+        <span class="fuselab-hud-big num">${heroVal}</span>
+        <span class="fuselab-hud-hero-meta">
+          <span class="fuselab-hud-hero-lbl">${escHtml(heroLabel)}</span>
+          <span class="fuselab-hud-pill ${st.saldoInat > 0 ? "neg" : "pos"}">${saldoSign}${fmtInt(st.saldoInat)} vs 2016</span>
+        </span>
+      </div>
+
+      <div class="fuselab-hud-grid">
+        <div class="fuselab-hud-stat">
+          <span class="fuselab-hud-stat-k">Escolas Ativas (2025)</span>
+          <span class="fuselab-hud-stat-v num">${fmtInt(st.at25)}</span>
+          <span class="fuselab-hud-stat-sub">de ${fmtInt(st.tot25)} rurais</span>
+        </div>
+        <div class="fuselab-hud-stat">
+          <span class="fuselab-hud-stat-k">Taxa de Inatividade</span>
+          <span class="fuselab-hud-stat-v num">${fmtDec(st.pctInat25, 1)}%</span>
+          <span class="fuselab-hud-stat-sub">${fmtInt(st.par25)} paral. · ${fmtInt(st.ext25)} ext.</span>
+        </div>
+        <div class="fuselab-hud-stat">
+          <span class="fuselab-hud-stat-k">Matrículas Rurais (2025)</span>
+          <span class="fuselab-hud-stat-v num">${fmtInt(st.mat25)}</span>
+          <span class="fuselab-hud-stat-sub">${varMatSign}${fmtDec(st.varMatPct, 1)}% desde 2016</span>
+        </div>
+        <div class="fuselab-hud-stat">
+          <span class="fuselab-hud-stat-k">Docentes Rurais (2025)</span>
+          <span class="fuselab-hud-stat-v num">${fmtInt(st.doc25)}</span>
+          <span class="fuselab-hud-stat-sub">${fmtDec(st.razao25, 1)} alunos/docente</span>
+        </div>
+      </div>
+
+      <button type="button" class="fuselab-hud-cta" data-uf-cta="${escHtml(st.uf)}">
+        <span>EXPLORAR MUNICÍPIOS (${escHtml(st.uf)})</span>
+        <span class="fuselab-hud-arrow" aria-hidden="true">→</span>
+      </button>
+    `;
+
+    hud.classList.remove("hidden");
+
+    const ctaBtn = hud.querySelector("[data-uf-cta]");
+    if (ctaBtn) {
+      ctaBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        touchSelectedUf = null;
+        goToLevel2(st.uf);
+      });
+    }
+    const closeBtn = hud.querySelector(".fuselab-hud-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        touchSelectedUf = null;
+        GIS.hoveredId = null;
+        refreshLayerStyles();
+        hideFloatingHud();
+      });
+    }
+  }
+
+  function showFloatingHud() {
+    // No Nível 2 e 3, as informações municipais permanecem no painel editorial 1:1.
+    if (GIS.level !== 1) {
+      const hud = document.getElementById("gisFloatingHud");
+      if (hud) hud.classList.add("hidden");
+    }
   }
 
   function hideFloatingHud() {
+    cancelHideFloatingHud();
     const hud = document.getElementById("gisFloatingHud");
     if (hud) hud.classList.add("hidden");
   }
@@ -330,12 +494,18 @@ export function registerQgisInteractiveMapEngine() {
   function updateLegendBar(minVal, maxVal, metricLabel, isPercentOrDec = false, showZeroChip = false) {
     const el = document.getElementById("gisLegendBar");
     if (!el) return;
-    const [cLow, cHigh] = getRampColors(GIS.level === 1 ? GIS.metricL1 : GIS.metricL2);
+    const stops = getChoro5Stops();
+    const metricKey = GIS.level === 1 ? GIS.metricL1 : GIS.metricL2;
+    const [cLow, cHigh] = getRampColors(metricKey);
+    const use5Stops = metricKey !== "voltaram" && metricKey !== "tempo_medio";
+    const gradCss = use5Stops
+      ? `linear-gradient(90deg, ${stops[0]} 0%, ${stops[1]} 25%, ${stops[2]} 50%, ${stops[3]} 75%, ${stops[4]} 100%)`
+      : `linear-gradient(90deg, ${cLow}, ${cHigh})`;
     const fmt = (n) => (isPercentOrDec ? fmtDec(n, 1) : fmtInt(n));
     el.innerHTML = `
       <strong style="color:var(--ink)">${escHtml(metricLabel)}:</strong>
       <span class="mono">${fmt(minVal)}</span>
-      <span class="gis-grad-Ramp" style="flex:1 1 auto;min-width:120px;background:linear-gradient(90deg, ${cLow}, ${cHigh})"></span>
+      <span class="gis-grad-Ramp" style="flex:1 1 auto;min-width:120px;background:${gradCss}"></span>
       <span class="mono">${fmt(maxVal)}</span>
       ${
         showZeroChip
@@ -436,16 +606,16 @@ export function registerQgisInteractiveMapEngine() {
       const vals = Object.keys(ufStatsBySigla).map((k) => getL1Value(k));
       const mn = Math.min(...vals);
       const mx = Math.max(...vals, 1);
-      const [cLow, cHigh] = getRampColors(GIS.metricL1);
       const val = getL1Value(sg);
       const norm = Math.pow(Math.max(0, (val - mn) / (mx - mn || 1)), 0.68);
+      const hasFocus = Boolean(GIS.hoveredId);
       const isHov = GIS.hoveredId === sg;
       return {
         fill: true,
-        fillColor: isHov ? "transparent" : lerpColor(cLow, cHigh, norm),
-        fillOpacity: isHov ? 0.0 : 0.44,
-        color: isHov ? "#fde047" : "rgba(255, 255, 255, 0.85)",
-        weight: isHov ? 2.8 : 1.25
+        fillColor: sampleChoro5(norm),
+        fillOpacity: isHov ? 0.94 : hasFocus ? 0.56 : 0.78,
+        color: isHov ? "#FFFFFF" : "rgba(255, 255, 255, 0.85)",
+        weight: isHov ? 3.0 : 1.25
       };
     }
 
@@ -454,7 +624,7 @@ export function registerQgisInteractiveMapEngine() {
       fill: true,
       fillColor: isCurrentUf ? "transparent" : "#020617",
       fillOpacity: isCurrentUf ? 0.0 : 0.16,
-      color: isCurrentUf ? "#38bdf8" : "rgba(255, 255, 255, 0.45)",
+      color: isCurrentUf ? "#F97316" : "rgba(255, 255, 255, 0.45)",
       weight: isCurrentUf ? 2.4 : 0.8,
       interactive: !isCurrentUf
     };
@@ -477,6 +647,7 @@ export function registerQgisInteractiveMapEngine() {
     const mn = vals.length ? Math.min(...vals) : 0;
     const mx = vals.length ? Math.max(...vals) : 1;
     const [cLow, cHigh] = getRampColors(GIS.metricL2);
+    const use5Stops = GIS.metricL2 !== "voltaram" && GIS.metricL2 !== "tempo_medio";
 
     const cod = String(feature.properties.codarea);
     const val = getL2Value(cod);
@@ -490,7 +661,7 @@ export function registerQgisInteractiveMapEngine() {
         fill: true,
         fillColor: "transparent",
         fillOpacity: 0.0,
-        color: isSelected ? "#38bdf8" : "#fde047",
+        color: isSelected ? "#F97316" : "#fde047",
         weight: isSelected ? 3.4 : 2.6
       };
     }
@@ -509,15 +680,24 @@ export function registerQgisInteractiveMapEngine() {
 
     return {
       fill: true,
-      fillColor: lerpColor(cLow, cHigh, norm),
-      fillOpacity: GIS.level === 3 ? 0.16 : 0.28,
+      fillColor: use5Stops ? sampleChoro5(norm) : lerpColor(cLow, cHigh, norm),
+      fillOpacity: GIS.level === 3 ? 0.2 : 0.42,
       color: GIS.level === 3 ? "rgba(255, 255, 255, 0.5)" : "rgba(255, 255, 255, 0.78)",
       weight: GIS.level === 3 ? 0.8 : 0.95
     };
   }
 
   function refreshLayerStyles() {
-    if (ufLayer) ufLayer.setStyle(computeStyleUf);
+    if (ufLayer) {
+      ufLayer.setStyle(computeStyleUf);
+      ufLayer.eachLayer((lyr) => {
+        const el = lyr.getElement && lyr.getElement();
+        if (!el) return;
+        const sg = lyr.feature?.properties?.uf;
+        const elevated = GIS.level === 1 && GIS.hoveredId === sg;
+        el.classList.toggle("gis-uf-elevated", elevated);
+      });
+    }
     if (munLayer) munLayer.setStyle(computeStyleMun);
 
     if (GIS.level === 1) {
@@ -572,9 +752,8 @@ export function registerQgisInteractiveMapEngine() {
 
       panel.innerHTML = `
         <div>
-          <span class="gis-level-tag">Nível 1 · Escala Nacional (QGIS + IBGE)</span>
           <h3 class="gis-dossier-title">Brasil · 27 Unidades da Federação</h3>
-          <p class="gis-dossier-sub">Passe o cursor ou clique sobre qualquer estado no mapa para aplicar <strong>Zoom In</strong> aos municípios (Nível 2).</p>
+          <p class="gis-dossier-sub">Passe o cursor ou toque sobre qualquer estado no mapa para ver a educação rural estadual, ou clique para aplicar <strong>Zoom In</strong> aos municípios (Nível 2).</p>
         </div>
 
         <div class="gis-mini-kpis">
@@ -594,9 +773,9 @@ export function registerQgisInteractiveMapEngine() {
             <div class="k-note">Escolas distintas inativas</div>
           </div>
           <div class="gis-mini-kpi">
-            <div class="k-lbl">Malha QGIS / IBGE</div>
+            <div class="k-lbl">Malha Municipal Total</div>
             <div class="k-val">5.570</div>
-            <div class="k-note">4.124 com inativas rurais</div>
+            <div class="k-note">4.124 municípios com escolas rurais inativas</div>
           </div>
         </div>
 
@@ -967,6 +1146,7 @@ export function registerQgisInteractiveMapEngine() {
     GIS.munProps = null;
     GIS.searchQuery = "";
     GIS.hoveredId = null;
+    touchSelectedUf = null;
     clearMunicipalityLayer();
     hideFloatingHud();
 
@@ -990,6 +1170,7 @@ export function registerQgisInteractiveMapEngine() {
     GIS.munCode = null;
     GIS.munProps = null;
     GIS.hoveredId = null;
+    touchSelectedUf = null;
     hideFloatingHud();
 
     const ufMeta = spatialIndex?.ufs?.[sg];
@@ -1098,10 +1279,29 @@ export function registerQgisInteractiveMapEngine() {
         style: computeStyleUf
       }).addTo(map);
 
+      let lastPointerType = "mouse";
+
+      map.on("click", () => {
+        if (GIS.level === 1 && touchSelectedUf) {
+          touchSelectedUf = null;
+          GIS.hoveredId = null;
+          refreshLayerStyles();
+          hideFloatingHud();
+        }
+      });
+
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
-        const onUfHighlight = () => {
+        const el = lyr.getElement && lyr.getElement();
+        if (el) {
+          el.addEventListener("pointerdown", (e) => {
+            lastPointerType = e.pointerType || "mouse";
+          }, { passive: true });
+        }
+
+        const focusState = (isTouch = false) => {
           if (GIS.level !== 1) return;
+          cancelHideFloatingHud();
           GIS.hoveredId = sg;
           refreshLayerStyles();
           if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
@@ -1109,32 +1309,41 @@ export function registerQgisInteractiveMapEngine() {
           }
           const st = ufStatsBySigla[sg];
           if (st) {
-            showFloatingHud(
-              `Nível 1 · Estado (${st.regiao})`,
-              `${st.nome} (${st.uf})`,
-              [
-                ["Total Rural (2025)", fmtInt(st.tot25)],
-                ["Inativas em 2025", `${fmtInt(st.inat25)} (${fmtDec(st.pctInat25, 1)}%)`],
-                ["Únicas Inativas (Década)", fmtInt(st.unicasInat)],
-                ["Saldo (2016 → 2025)", `${st.saldoInat >= 0 ? "+" : ""}${fmtInt(st.saldoInat)}`]
-              ],
-              "Clique ou toque no polígono para Zoom In nos municípios (Nível 2)"
-            );
+            showLevel1StateCard(st, { isTouch });
           }
         };
-        lyr.on("mouseover", onUfHighlight);
-        lyr.on("mousedown", onUfHighlight);
+
+        lyr.on("mouseover", () => {
+          if (lastPointerType === "touch") return;
+          focusState(false);
+        });
 
         lyr.on("mouseout", () => {
-          if (GIS.level !== 1) return;
-          GIS.hoveredId = null;
-          refreshLayerStyles();
-          hideFloatingHud();
+          if (GIS.level !== 1 || touchSelectedUf) return;
+          scheduleHideFloatingHud(180);
         });
 
         lyr.on("click", (ev) => {
           if (GIS.level !== 1) return;
           L.DomEvent.stopPropagation(ev);
+          const orig = ev.originalEvent;
+          const isTouch =
+            lastPointerType === "touch" ||
+            (orig && orig.pointerType === "touch") ||
+            (window.matchMedia && window.matchMedia("(hover: none)").matches);
+
+          if (isTouch) {
+            if (touchSelectedUf !== sg) {
+              touchSelectedUf = sg;
+              focusState(true);
+              return;
+            }
+            touchSelectedUf = null;
+            goToLevel2(sg);
+            return;
+          }
+
+          touchSelectedUf = null;
           goToLevel2(sg);
         });
       });

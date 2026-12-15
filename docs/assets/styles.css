@@ -1670,12 +1670,12 @@ button:focus-visible {
   --accent-brand-soft: rgba(249, 115, 22, 0.14);
   --border-focus: #F97316;
 
-  /* Escala Coroplética Steel-Blue / Slate-Blue */
-  --choro-1: #E2E8F0;
-  --choro-2: #B8CCE0;
-  --choro-3: #7FA4C9;
-  --choro-4: #3E6B9C;
-  --choro-5: #183861;
+  /* Escala Coroplética (5 Classes — Solicitada pelo Usuário) */
+  --choro-1: #FEF0D9;
+  --choro-2: #FDCC8A;
+  --choro-3: #FC8D59;
+  --choro-4: #E34A33;
+  --choro-5: #B30000;
   --map-stroke: #F8FAFC;
   --map-highlight-stroke: #F97316;
 }
@@ -1710,13 +1710,218 @@ button:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.72);
   color: #0F172A;
 }
-.gis-floating-hud {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  color: #0F172A;
-  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+
+/* Elevação Tátil 3D no Hover/Toque do Estado (Nível 1 — Referência MP4) */
+path.leaflet-interactive {
+  transition: fill-opacity 0.2s ease, stroke-width 0.18s ease, filter 0.22s ease;
 }
+path.gis-uf-elevated {
+  filter: drop-shadow(0 12px 16px rgba(2, 6, 23, 0.72)) drop-shadow(0 3px 6px rgba(249, 115, 22, 0.35));
+}
+
+/* Card Flutuante Interativo de Educação Estadual (Hover & Toque — Nível 1) */
+.gis-floating-hud {
+  pointer-events: auto;
+  top: 14px;
+  right: 14px;
+  left: auto;
+  width: min(330px, calc(100% - 28px));
+  padding: 15px 16px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  color: #0F172A;
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.42), 0 2px 8px rgba(15, 23, 42, 0.12);
+  z-index: 650;
+  animation: fuselabHudIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fuselabHudIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fuselab-hud-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.fuselab-hud-region {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748B;
+  margin-bottom: 2px;
+}
+.fuselab-hud-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.fuselab-hud-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fuselab-hud-uf {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748B;
+}
+.fuselab-hud-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fuselab-hud-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 11px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
+}
+.fuselab-hud-accent-bar {
+  width: 3px;
+  height: 30px;
+  border-radius: 99px;
+  background: #F97316;
+  flex-shrink: 0;
+}
+.fuselab-hud-big {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.fuselab-hud-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fuselab-hud-hero-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+.fuselab-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #F1F5F9;
+  color: #334155;
+}
+.fuselab-hud-pill.neg {
+  background: rgba(227, 74, 51, 0.12);
+  color: #B30000;
+}
+.fuselab-hud-pill.pos {
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
+}
+.fuselab-hud-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fuselab-hud-stat {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fuselab-hud-stat-k {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.fuselab-hud-stat-v {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.15;
+}
+.fuselab-hud-stat-sub {
+  font-size: 10.5px;
+  color: #475569;
+  line-height: 1.2;
+}
+.fuselab-hud-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+.fuselab-hud-cta:hover,
+.fuselab-hud-cta:focus-visible,
+.fuselab-hud-cta:active {
+  background: #F97316;
+  border-color: #F97316;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+}
+.fuselab-hud-arrow {
+  font-size: 15px;
+  transition: transform 0.16s ease;
+}
+.fuselab-hud-cta:hover .fuselab-hud-arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 768px) {
+  .gis-floating-hud {
+    top: auto;
+    bottom: 44px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    padding: 12px 13px;
+  }
+  .fuselab-hud-big { font-size: 22px; }
+  .fuselab-hud-cta {
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF;
+  }
+}
+
 
 
