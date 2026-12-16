@@ -1110,12 +1110,44 @@ export function registerQgisInteractiveMapEngine() {
         style: computeStyleUf
       }).addTo(map);
 
+      const getUfLabelLatLng = (lyr) => {
+        const geom = lyr.feature?.geometry;
+        if (!geom || !geom.coordinates) return lyr.getBounds().getCenter();
+        const polys = geom.type === "MultiPolygon" ? geom.coordinates : geom.type === "Polygon" ? [geom.coordinates] : [];
+        let bestRing = null;
+        let bestArea = -1;
+        for (const poly of polys) {
+          const ring = poly[0];
+          if (!Array.isArray(ring) || ring.length < 3) continue;
+          let area = 0;
+          for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            area += (ring[j][0] * ring[i][1]) - (ring[i][0] * ring[j][1]);
+          }
+          const absArea = Math.abs(area) * 0.5;
+          if (absArea > bestArea) {
+            bestArea = absArea;
+            bestRing = ring;
+          }
+        }
+        if (!bestRing) return lyr.getBounds().getCenter();
+        let a2 = 0, cx = 0, cy = 0;
+        for (let i = 0, j = bestRing.length - 1; i < bestRing.length; j = i++) {
+          const x0 = bestRing[j][0], y0 = bestRing[j][1];
+          const x1 = bestRing[i][0], y1 = bestRing[i][1];
+          const cross = x0 * y1 - x1 * y0;
+          a2 += cross;
+          cx += (x0 + x1) * cross;
+          cy += (y0 + y1) * cross;
+        }
+        if (Math.abs(a2) < 1e-9) return lyr.getBounds().getCenter();
+        return L.latLng(cy / (3 * a2), cx / (3 * a2));
+      };
       const ufLabelLayer = L.layerGroup().addTo(map);
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
         if (sg && typeof lyr.getBounds === "function") {
           const ufNome = ufStatsBySigla[sg]?.nome || sg;
-          L.marker(lyr.getBounds().getCenter(), {
+          L.marker(getUfLabelLatLng(lyr), {
             icon: L.divIcon({
               className: "gis-uf-label",
               html: `<span>${escHtml(ufNome)}</span>`,
