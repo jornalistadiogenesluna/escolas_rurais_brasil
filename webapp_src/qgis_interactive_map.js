@@ -1146,7 +1146,7 @@ export function registerQgisInteractiveMapEngine() {
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
         if (sg && typeof lyr.getBounds === "function") {
-          const ufNome = ufStatsBySigla[sg]?.nome || sg;
+          const ufNome = sg === "DF" ? "DF" : (ufStatsBySigla[sg]?.nome || sg);
           L.marker(getUfLabelLatLng(lyr), {
             icon: L.divIcon({
               className: "gis-uf-label",
