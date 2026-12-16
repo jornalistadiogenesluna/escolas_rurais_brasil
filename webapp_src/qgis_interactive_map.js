@@ -1091,7 +1091,7 @@ export function registerQgisInteractiveMapEngine() {
 
       const container = document.getElementById("qgisMapCanvas");
       if (!container) return;
-      container.innerHTML = "";
+      container.replaceChildren();
 
       map = L.map(container, {
         center: [-14.235, -53.2],
