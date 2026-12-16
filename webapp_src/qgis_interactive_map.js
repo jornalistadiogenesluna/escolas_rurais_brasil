@@ -517,6 +517,7 @@ export function registerQgisInteractiveMapEngine() {
 
   function refreshLayerStyles() {
     if (map && map.getContainer()) {
+      map.getContainer().classList.toggle("gis-show-uf-labels", GIS.level === 1);
       map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 3);
     }
     if (ufLayer) ufLayer.setStyle(computeStyleUf);
@@ -1109,8 +1110,20 @@ export function registerQgisInteractiveMapEngine() {
         style: computeStyleUf
       }).addTo(map);
 
+      const ufLabelLayer = L.layerGroup().addTo(map);
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
+        if (sg && typeof lyr.getBounds === "function") {
+          L.marker(lyr.getBounds().getCenter(), {
+            icon: L.divIcon({
+              className: "gis-uf-label",
+              html: `<span>${escHtml(sg)}</span>`,
+              iconSize: [28, 14],
+              iconAnchor: [14, 7]
+            }),
+            interactive: false
+          }).addTo(ufLabelLayer);
+        }
         const buildUfTooltipHtml = () => {
           const st = ufStatsBySigla[sg];
           if (!st || GIS.level !== 1) return "";

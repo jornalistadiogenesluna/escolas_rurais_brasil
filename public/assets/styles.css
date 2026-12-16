@@ -1881,3 +1881,21 @@ body[data-tab="visao"] #legendMainSeries {
 .leaflet-tooltip.gis-mun-label::before {
   display: none !important;
 }
+
+/* Rótulos das UFs sobre o Mapa (apenas Nível 1) */
+.gis-uf-label {
+  display: none !important;
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-align: center;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none !important;
+}
+.gis-show-uf-labels .gis-uf-label {
+  display: block !important;
+}
