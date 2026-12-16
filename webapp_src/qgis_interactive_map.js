@@ -1114,12 +1114,13 @@ export function registerQgisInteractiveMapEngine() {
       ufLayer.eachLayer((lyr) => {
         const sg = lyr.feature?.properties?.uf;
         if (sg && typeof lyr.getBounds === "function") {
+          const ufNome = ufStatsBySigla[sg]?.nome || sg;
           L.marker(lyr.getBounds().getCenter(), {
             icon: L.divIcon({
               className: "gis-uf-label",
-              html: `<span>${escHtml(sg)}</span>`,
-              iconSize: [28, 14],
-              iconAnchor: [14, 7]
+              html: `<span>${escHtml(ufNome)}</span>`,
+              iconSize: [110, 14],
+              iconAnchor: [55, 7]
             }),
             interactive: false
           }).addTo(ufLabelLayer);
