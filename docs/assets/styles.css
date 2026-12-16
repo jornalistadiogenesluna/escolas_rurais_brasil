@@ -1900,3 +1900,15 @@ body[data-tab="visao"] #legendMainSeries {
 .gis-show-uf-labels .gis-uf-label {
   display: block !important;
 }
+
+/* Refinamentos Visuais (Botão Voltar & Painel Editorial) */
+.btn-gis-back:not(:disabled):hover {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: #F59E0B !important;
+}
+.btn-gis-back:focus-visible,
+.tab-btn:focus-visible,
+select:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 2px;
+}

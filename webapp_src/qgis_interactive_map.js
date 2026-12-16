@@ -1157,43 +1157,12 @@ export function registerQgisInteractiveMapEngine() {
             interactive: false
           }).addTo(ufLabelLayer);
         }
-        const buildUfTooltipHtml = () => {
-          const st = ufStatsBySigla[sg];
-          if (!st || GIS.level !== 1) return "";
-          const ativas25 = Math.max(0, (st.tot25 || 0) - (st.inat25 || 0));
-          return `
-            <div class="gis-pop-card" style="min-width:190px;gap:6px;">
-              <div class="gis-pop-loc" style="padding:5px 8px;">
-                <span class="gis-pop-loc-name" style="font-size:12px;">📍 ${escHtml(st.nome)} (${escHtml(st.uf)})</span>
-                <span class="gis-pop-loc-badge">${escHtml(st.regiao)}</span>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:4px;">
-                <div class="gis-pop-box" style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;">
-                  <span class="gis-pop-box-lbl" style="margin:0;">Escolas ativas (2025)</span>
-                  <span class="gis-pop-box-val" style="font-size:12.5px;">${fmtInt(ativas25)}</span>
-                </div>
-                <div class="gis-pop-box" style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;">
-                  <span class="gis-pop-box-lbl" style="margin:0;">Escolas inativas (2025)</span>
-                  <span class="gis-pop-box-val" style="font-size:12.5px;">${fmtInt(st.inat25)}</span>
-                </div>
-              </div>
-            </div>`;
-        };
-        lyr.bindTooltip(buildUfTooltipHtml, {
-          sticky: true,
-          direction: "auto",
-          opacity: 1,
-          className: "gis-editorial-popup"
-        });
         const onUfHighlight = () => {
           if (GIS.level !== 1) return;
           GIS.hoveredId = sg;
           refreshLayerStyles();
           if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
             lyr.bringToFront();
-          }
-          if (lyr.getTooltip()) {
-            lyr.setTooltipContent(buildUfTooltipHtml());
           }
         };
         lyr.on("mouseover", onUfHighlight);
