@@ -1908,7 +1908,95 @@ body[data-tab="visao"] #legendMainSeries {
 }
 .btn-gis-back:focus-visible,
 .tab-btn:focus-visible,
-select:focus-visible {
-  outline: 2px solid #38BDF8;
+select:focus-visible,
+.btn-theme-toggle:focus-visible {
+  outline: 2px solid #F97316;
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+   DESIGN SYSTEM — TACTILE BLUE-SLATE & SIGNAL ORANGE (Palco Imersivo)
+   ========================================================================== */
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.btn-theme-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+.btn-theme-toggle:hover {
+  background: rgba(249, 115, 22, 0.18);
+  border-color: #F97316;
+}
+
+/* Grade Técnica Obsidian no Nível 1 (sem satélite) */
+.gis-map-card.gis-level-1 .leaflet-container {
+  background-color: #0D1117 !important;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+[data-theme="light"] .gis-map-card.gis-level-1 .leaflet-container {
+  background-color: #EBF0F5 !important;
+  background-image:
+    linear-gradient(rgba(30, 58, 95, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 95, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Palco Imersivo 100% + Dossiê Flutuante Frosted-Glass (Desktop > 1024px) */
+@media (min-width: 1025px) {
+  .gis-stage {
+    position: relative;
+    display: block !important;
+  }
+  .gis-map-card {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.28);
+  }
+  .gis-canvas {
+    height: 680px !important;
+  }
+  .gis-dossier {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    bottom: 56px;
+    width: 356px;
+    z-index: 500;
+    overflow-y: auto;
+    background: var(--bg-glass) !important;
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid var(--border-subtle) !important;
+    border-top: 2px solid #F97316 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 16px 40px rgba(2, 6, 23, 0.34);
+    padding: 16px !important;
+  }
+}
+
+/* Harmonização da Legenda Horizontal */
+.gis-legend-bar {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
 }

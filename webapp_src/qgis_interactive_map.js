@@ -287,11 +287,17 @@ export function registerQgisInteractiveMapEngine() {
     return row[11]; // par_2025
   }
 
-  function fitBbox(bbox, padPx = 12) {
+  function fitBbox(bbox, padPx = 16) {
     if (!map || !Array.isArray(bbox) || bbox.length !== 4) return;
     // bbox: [minLng, minLat, maxLng, maxLat] -> Leaflet LatLngBounds: [[minLat, minLng], [maxLat, maxLng]]
     const bounds = L.latLngBounds([bbox[1], bbox[0]], [bbox[3], bbox[2]]);
-    map.fitBounds(bounds, { padding: [padPx, padPx], maxZoom: GIS.level === 3 ? 15 : 11, animate: true });
+    const padRight = window.innerWidth > 1024 ? 380 : padPx;
+    map.fitBounds(bounds, {
+      paddingTopLeft: [padPx, padPx],
+      paddingBottomRight: [padRight, padPx],
+      maxZoom: GIS.level === 3 ? 15 : 11,
+      animate: true
+    });
   }
 
   function setLoading(visible, text = "Carregando camada municipal QGIS / IBGE...") {
@@ -441,10 +447,10 @@ export function registerQgisInteractiveMapEngine() {
       const isHov = GIS.hoveredId === sg;
       return {
         fill: true,
-        fillColor: isHov ? "transparent" : lerpColor(cLow, cHigh, norm),
-        fillOpacity: isHov ? 0.0 : 0.44,
-        color: isHov ? "#fde047" : "rgba(255, 255, 255, 0.85)",
-        weight: isHov ? 2.8 : 1.25
+        fillColor: lerpColor(cLow, cHigh, norm),
+        fillOpacity: isHov ? 1.0 : 0.92,
+        color: isHov ? "#F97316" : "rgba(15, 23, 42, 0.72)",
+        weight: isHov ? 2.6 : 1.0
       };
     }
 
@@ -519,6 +525,11 @@ export function registerQgisInteractiveMapEngine() {
     if (map && map.getContainer()) {
       map.getContainer().classList.toggle("gis-show-uf-labels", GIS.level === 1);
       map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 3);
+      const mapCard = map.getContainer().closest(".gis-map-card");
+      if (mapCard) mapCard.classList.toggle("gis-level-1", GIS.level === 1);
+    }
+    if (tileLayer && typeof tileLayer.setOpacity === "function") {
+      tileLayer.setOpacity(GIS.level === 1 ? 0 : 1);
     }
     if (ufLayer) ufLayer.setStyle(computeStyleUf);
     if (munLayer) munLayer.setStyle(computeStyleMun);
@@ -983,8 +994,10 @@ export function registerQgisInteractiveMapEngine() {
     hideFloatingHud();
 
     if (map) {
+      const padRight = window.innerWidth > 1024 ? 380 : 12;
       map.fitBounds([[-33.75, -73.99], [5.27, -34.79]], {
-        padding: [8, 8],
+        paddingTopLeft: [16, 16],
+        paddingBottomRight: [padRight, 16],
         maxZoom: 6,
         animate: true
       });
@@ -993,6 +1006,26 @@ export function registerQgisInteractiveMapEngine() {
     refreshLayerStyles();
     renderDossierPanel();
   }
+
+  (function initThemeSwitcher() {
+    const btn = document.getElementById("btnThemeToggle");
+    const saved = (() => { try { return localStorage.getItem("er_theme"); } catch (_) { return null; } })();
+    const applyTheme = (mode) => {
+      const next = mode === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      if (btn) btn.textContent = next === "dark" ? "☀️ Claro" : "🌙 Escuro";
+      try { localStorage.setItem("er_theme", next); } catch (_) {}
+      refreshLayerStyles();
+    };
+    if (saved) applyTheme(saved);
+    else if (btn) btn.textContent = document.documentElement.dataset.theme === "light" ? "🌙 Escuro" : "☀️ Claro";
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
+    }
+  })();
 
   async function goToLevel2(ufSigla) {
     if (!ufSigla) return;
