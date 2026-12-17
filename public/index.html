@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com; connect-src 'self'; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Web App Interativo — Atlas Analítico das Escolas Rurais no Brasil (2016–2025) · Dados Consolidados & Cartografia Interativa." />
-  <title>Censo da educação básica rural no Brasil no decênio 2016/2025</title>
+  <meta name="description" content="Web App Interativo — Censo da educação rural no Brasil - 2016/2025 · Dados Consolidados & Cartografia Interativa." />
+  <title>Censo da educação rural no Brasil - 2016/2025</title>
   <link rel="canonical" href="https://escolasrurais.web.app/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Zilla+Slab:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="./assets/app.bundle.css" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
   <div class="cloud-boot-overlay" id="cloudBootOverlay" role="status" aria-live="polite">
     <div class="cloud-spinner" aria-hidden="true"></div>
-    <div class="cloud-boot-title">Censo da educação básica rural no Brasil (2016–2025)</div>
+    <div class="cloud-boot-title">Censo da educação rural no Brasil - 2016/2025</div>
     <div class="cloud-boot-status" id="cloudBootStatus">Carregando pacote local imutável FONT_OF_TRUTH...</div>
   </div>
 
@@ -23,7 +26,7 @@
   <div class="topbar-inner">
     <div class="topbar-brand">
       <div class="eyebrow-row"></div>
-      <h1>Censo da <span class="title-highlight">educação básica rural</span> no Brasil no decênio 2016/2025</h1>
+      <h1>Censo da <span class="title-highlight">educação rural</span> no Brasil - 2016/2025</h1>
     </div>
     <nav class="tabs-nav topbar-menu" role="tablist" aria-label="Menu principal">
       <button class="tab-btn active" data-tab="mapagis" role="tab" aria-selected="true" type="button">🗺️ Mapa</button>

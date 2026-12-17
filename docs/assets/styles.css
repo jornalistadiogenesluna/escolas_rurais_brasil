@@ -2101,3 +2101,32 @@ body[data-tab="mapagis"] #kpiGrid {
     font-size: 11.5px !important;
   }
 }
+
+/* ==========================================================================
+   TIPOGRAFIA (Archistico + St. Marie) & CABEÇALHO COM IMAGEM DOS LÁPIS
+   ========================================================================== */
+body {
+  font-family: 'St. Marie', 'ST Marie', 'Zilla Slab', Georgia, serif !important;
+}
+h1, h2, h3,
+.card-title,
+.gis-dossier-title,
+.cloud-boot-title {
+  font-family: 'Archistico', 'Fredericka the Great', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.015em;
+}
+.topbar {
+  background:
+    linear-gradient(115deg, rgba(13, 17, 23, 0.80) 0%, rgba(22, 34, 49, 0.72) 52%, rgba(30, 58, 95, 0.78) 100%),
+    url('./header_pencils.webp') 12% 18% / 132% auto no-repeat !important;
+  border-top: 3px solid #F97316;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.topbar-brand h1 {
+  font-size: clamp(1.18rem, 1.8vw, 1.55rem) !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+.topbar h1 .title-highlight {
+  color: #E2F6B3 !important;
+}
