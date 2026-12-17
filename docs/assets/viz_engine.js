@@ -1554,35 +1554,79 @@ window.__mountDashboardEngine = function() {
     // 2. Faixas de Duração (Paralisadas em 2025) + Desfecho das Reativadas
     const durEl = document.getElementById("chartDurationBands");
     const bands = [
-      { label: "1 a 2 anos", val: s.f1_2, color: getCssVar("--c-total") },
-      { label: "3 a 5 anos", val: s.f3_5, color: "#0284c7" },
-      { label: "6 a 9 anos", val: s.f6_9, color: getCssVar("--c-par") },
-      { label: "10 anos (2016–2025)", val: s.f10, color: getCssVar("--c-ext") }
+      { label: "1 a 2 anos", val: s.f1_2, color: "#DFF2B6" },
+      { label: "3 a 5 anos", val: s.f3_5, color: "#7CC6B8" },
+      { label: "6 a 9 anos", val: s.f6_9, color: "#2F6C7A" },
+      { label: "10 anos (2016–2025)", val: s.f10, color: "#D97706" }
     ];
-    const maxB = Math.max(1, ...bands.map(b => b.val));
-    const dw = 960, dh = 154;
-    let dSvg = `<text x="6" y="18" font-size="12" font-weight="700" fill="var(--ink-2)">Paralisadas em 2025 por Duração (Total: ${fmtInt(s.par2025)})</text>`;
+    const dw = 960, dh = 340;
+    const R = 98, C = 2 * Math.PI * R;
+    const cx1 = 155, cy1 = 178;
+    const parTot = s.par2025 || 1;
+    let accLen = 0;
+    let dSvg = `<text x="18" y="28" font-size="13.5" font-weight="700" fill="var(--ink)">Duração Contínua em 2025</text>`;
+    dSvg += `<circle cx="${cx1}" cy="${cy1}" r="${R}" fill="none" stroke="var(--bg-subtle)" stroke-width="26"></circle>`;
     bands.forEach((b, i) => {
-      const y = 32 + i * 28;
-      const bw = (b.val / maxB) * 185;
-      const pct = s.par2025 ? fmtDec((b.val * 100) / s.par2025, 1) : "0,0";
-      dSvg += `<text x="6" y="${y + 14}" font-size="11.5" font-weight="600" fill="var(--ink-2)">${b.label}</text>`;
-      dSvg += `<rect x="145" y="${y + 2}" width="185" height="16" rx="3" fill="var(--bg-subtle)"></rect>`;
-      dSvg += `<rect x="145" y="${y + 2}" width="${Math.max(2, bw).toFixed(1)}" height="16" rx="3" fill="${b.color}"></rect>`;
-      dSvg += `<text x="338" y="${y + 14}" font-size="11.5" font-weight="700" fill="var(--ink)" class="num">${fmtInt(b.val)} (${pct}%)</text>`;
+      const frac = b.val / parTot;
+      const segLen = Math.max(0, frac * C - 3);
+      const offset = -accLen;
+      accLen += frac * C;
+      const pct = fmtDec(frac * 100, 1);
+      dSvg += `<circle class="traj-ring-seg" data-kind="band" data-idx="${i}" cx="${cx1}" cy="${cy1}" r="${R}" fill="none" stroke="${b.color}" stroke-width="26" stroke-dasharray="${segLen.toFixed(1)} ${(C - segLen).toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 ${cx1} ${cy1})" style="cursor:pointer"></circle>`;
+      const ly = 96 + i * 48;
+      dSvg += `<g class="traj-ring-seg" data-kind="band" data-idx="${i}" style="cursor:pointer">
+        <rect x="282" y="${ly - 12}" width="12" height="12" fill="${b.color}"></rect>
+        <text x="302" y="${ly - 2}" font-size="12.5" font-weight="700" fill="var(--ink)">${b.label}</text>
+        <text x="302" y="${ly + 16}" font-size="13" font-weight="700" fill="var(--muted)" class="num">${fmtInt(b.val)} · ${pct}%</text>
+      </g>`;
     });
+    dSvg += `<text x="${cx1}" y="${cy1 - 4}" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)" class="num">${fmtInt(s.par2025)}</text>`;
+    dSvg += `<text x="${cx1}" y="${cy1 + 18}" text-anchor="middle" font-size="11.5" fill="var(--muted)">paralisadas</text>`;
 
     const retTot = s.voltaram || 1;
-    const wPerm = (s.permAtivas / retTot) * 440;
-    const wReinc = 440 - wPerm;
-    dSvg += `<line x1="478" y1="8" x2="478" y2="144" stroke="var(--border)" />`;
-    dSvg += `<text x="500" y="18" font-size="12" font-weight="700" fill="var(--ink-2)">Desfecho das ${fmtInt(s.voltaram)} Escolas que Voltaram a Funcionar</text>`;
-    dSvg += `<rect x="500" y="42" width="${Math.max(0, wPerm).toFixed(1)}" height="24" rx="4" fill="var(--c-active)"></rect>`;
-    dSvg += `<rect x="${(500 + wPerm).toFixed(1)}" y="42" width="${Math.max(0, wReinc).toFixed(1)}" height="24" rx="4" fill="var(--c-par)"></rect>`;
-    dSvg += `<text x="500" y="94" font-size="12" font-weight="700" fill="var(--c-active)" class="num">● Permaneceram ativas em 2025: ${fmtInt(s.permAtivas)} (${fmtDec(s.permAtivas * 100 / retTot, 1)}%)</text>`;
-    dSvg += `<text x="500" y="120" font-size="12" font-weight="700" fill="var(--c-par)" class="num">● Reincidiram: ${fmtInt(s.reincid)} (${fmtDec(s.reincid * 100 / retTot, 1)}%)</text>`;
+    const permFrac = s.permAtivas / retTot;
+    const reincFrac = Math.max(0, 1 - permFrac);
+    const outcomes = [
+      { label: "Permaneceram ativas", val: s.permAtivas, frac: permFrac, color: "#DFF2B6" },
+      { label: "Reincidiram", val: s.reincid, frac: reincFrac, color: "#D97706" }
+    ];
+    const cx2 = 625, cy2 = 178;
+    dSvg += `<line x1="482" y1="22" x2="482" y2="318" stroke="var(--border-subtle)" stroke-opacity="0.55" />`;
+    dSvg += `<text x="510" y="28" font-size="13.5" font-weight="700" fill="var(--ink)">Retorno &amp; Reincidência (${fmtInt(s.voltaram)})</text>`;
+    dSvg += `<circle cx="${cx2}" cy="${cy2}" r="${R}" fill="none" stroke="var(--bg-subtle)" stroke-width="26"></circle>`;
+    let acc2 = 0;
+    outcomes.forEach((o, i) => {
+      const segLen = Math.max(0, o.frac * C - 3);
+      const offset = -acc2;
+      acc2 += o.frac * C;
+      const pct = fmtDec(o.frac * 100, 1);
+      dSvg += `<circle class="traj-ring-seg" data-kind="out" data-idx="${i}" cx="${cx2}" cy="${cy2}" r="${R}" fill="none" stroke="${o.color}" stroke-width="26" stroke-dasharray="${segLen.toFixed(1)} ${(C - segLen).toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 ${cx2} ${cy2})" style="cursor:pointer"></circle>`;
+      const ly = 132 + i * 74;
+      dSvg += `<g class="traj-ring-seg" data-kind="out" data-idx="${i}" style="cursor:pointer">
+        <rect x="752" y="${ly - 12}" width="12" height="12" fill="${o.color}"></rect>
+        <text x="772" y="${ly - 2}" font-size="12.5" font-weight="700" fill="var(--ink)">${o.label}</text>
+        <text x="772" y="${ly + 20}" font-size="18" font-weight="700" fill="var(--ink)" class="num">${pct}%</text>
+        <text x="842" y="${ly + 20}" font-size="12" fill="var(--muted)" class="num">(${fmtInt(o.val)})</text>
+      </g>`;
+    });
+    dSvg += `<text x="${cx2}" y="${cy2 - 4}" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)" class="num">${fmtDec(permFrac * 100, 1)}%</text>`;
+    dSvg += `<text x="${cx2}" y="${cy2 + 18}" text-anchor="middle" font-size="11.5" fill="var(--muted)">mantiveram-se ativas</text>`;
 
-    durEl.innerHTML = `<svg viewBox="0 0 ${dw} ${dh}" style="max-height:143px;width:100%;height:auto;display:block" role="img" aria-label="Duração da paralisação e retorno">${dSvg}</svg>`;
+    durEl.innerHTML = `<svg class="traj-infog-svg" viewBox="0 0 ${dw} ${dh}" role="img" aria-label="Duração contínua da paralisação em 2025 e reincidência">${dSvg}</svg>`;
+    durEl.querySelectorAll(".traj-ring-seg").forEach(el => {
+      const kind = el.getAttribute("data-kind");
+      const idx = Number(el.getAttribute("data-idx"));
+      const item = kind === "band" ? bands[idx] : outcomes[idx];
+      const tot = kind === "band" ? parTot : retTot;
+      el.addEventListener("mouseenter", (e) => {
+        showHud(e, item.label, `
+          <div class="hud-row"><span class="hud-k"><span class="swatch" style="background:${item.color}"></span>Escolas</span><span class="hud-v">${fmtInt(item.val)}</span></div>
+          <div class="hud-row"><span class="hud-k">Participação</span><span class="hud-v">${fmtDec(item.val * 100 / tot, 1)}%</span></div>
+        `);
+      });
+      el.addEventListener("mousemove", moveHud);
+      el.addEventListener("mouseleave", hideHud);
+    });
 
     // 3. Fluxo Anual de Transições (Brasil)
     renderTransitionsChart();
