@@ -448,9 +448,9 @@ export function registerQgisInteractiveMapEngine() {
       return {
         fill: true,
         fillColor: lerpColor(cLow, cHigh, norm),
-        fillOpacity: isHov ? 1.0 : 0.92,
+        fillOpacity: isHov ? 0.25 : 0.62,
         color: isHov ? "#F97316" : "rgba(15, 23, 42, 0.72)",
-        weight: isHov ? 2.6 : 1.0
+        weight: isHov ? 2.6 : 1.1
       };
     }
 
@@ -526,10 +526,10 @@ export function registerQgisInteractiveMapEngine() {
       map.getContainer().classList.toggle("gis-show-uf-labels", GIS.level === 1);
       map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 3);
       const mapCard = map.getContainer().closest(".gis-map-card");
-      if (mapCard) mapCard.classList.toggle("gis-level-1", GIS.level === 1);
+      if (mapCard) mapCard.classList.remove("gis-level-1");
     }
     if (tileLayer && typeof tileLayer.setOpacity === "function") {
-      tileLayer.setOpacity(GIS.level === 1 ? 0 : 1);
+      tileLayer.setOpacity(1);
     }
     if (ufLayer) ufLayer.setStyle(computeStyleUf);
     if (munLayer) munLayer.setStyle(computeStyleMun);
