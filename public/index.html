@@ -67,22 +67,18 @@
           <select id="fAnoFim"></select>
         </div>
         <button class="btn btn-sm" id="btnResetFilters" type="button">Resetar</button>
-      </div>
-    </div>
-    <div class="gis-toolbar gis-ribbon-row" role="region" aria-label="Controles do Mapa Interativo">
-      <div class="gis-nav-group">
-        <nav class="gis-breadcrumb" id="gisBreadcrumb" aria-label="Hierarquia geográfica">
-          <button class="gis-crumb active" data-target-level="1" type="button">Nível 1 · Brasil (27 UFs)</button>
-        </nav>
-      </div>
-      <div class="gis-controls-right">
-        <div class="filter-field">
-          <label for="gisMetricSelect">Camada Coroplética</label>
-          <select id="gisMetricSelect" aria-label="Métrica coroplética do mapa"></select>
+        <div class="gis-inline-controls gis-ribbon-row" role="region" aria-label="Controles do Mapa Interativo">
+          <nav class="gis-breadcrumb" id="gisBreadcrumb" aria-label="Hierarquia geográfica">
+            <button class="gis-crumb active" data-target-level="1" type="button">Nível 1 · Brasil (27 UFs)</button>
+          </nav>
+          <div class="filter-field">
+            <label for="gisMetricSelect">Camada Coroplética</label>
+            <select id="gisMetricSelect" aria-label="Métrica coroplética do mapa"></select>
+          </div>
+          <button class="btn-gis-back" id="btnGisBackLevel" type="button" disabled title="Retornar ao nível geográfico anterior" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);">
+            ← Voltar ao Nível Anterior
+          </button>
         </div>
-        <button class="btn-gis-back" id="btnGisBackLevel" type="button" disabled title="Retornar ao nível geográfico anterior" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);">
-          ← Voltar ao Nível Anterior
-        </button>
       </div>
     </div>
   </div>

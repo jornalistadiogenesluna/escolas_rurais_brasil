@@ -2008,15 +2008,15 @@ body[data-tab="trajetorias"] #kpiGrid {
   display: none !important;
 }
 
-/* Controles do Mapa integrados ao container de filtros (.control-ribbon) */
-.gis-toolbar.gis-ribbon-row {
-  margin: 8px 0 0 !important;
-  padding: 8px 0 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px solid var(--border-subtle) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+/* Controles do Mapa integrados à direita do botão Resetar (.filters-bar) */
+.gis-inline-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 8px;
+  margin-left: 4px;
+  border-left: 1px solid var(--border-subtle);
 }
 body[data-tab="visao"] .gis-ribbon-row,
 body[data-tab="dinamica"] .gis-ribbon-row,
