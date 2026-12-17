@@ -2271,3 +2271,53 @@ body[data-tab="trajetorias"] .gis-ribbon-row {
   border-radius: var(--radius-none) !important;
   border-color: var(--color-secondary) !important;
 }
+
+/* Tema Claro Editorial Educacional (Padrão) — Cores de Fontes & Superfícies */
+[data-theme="light"] {
+  --bg-canvas: #EDEDED;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #E3E8EC;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --border-subtle: #2F6C7A;
+  --border-focus: #2F6C7A;
+  --text-primary: #2C4456;
+  --text-secondary: #544B47;
+  --text-muted: #544B47;
+  --ink: #2C4456;
+  --ink-2: #544B47;
+  --muted: #544B47;
+  --accent-brand: #2F6C7A;
+  --accent-brand-hover: #2C4456;
+}
+[data-theme="light"] .gis-dossier {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #2C4456 !important;
+  border: 2px solid #2F6C7A !important;
+  border-top: 4px solid #2C4456 !important;
+}
+[data-theme="light"] .gis-dossier .gis-mini-kpi {
+  background: #EDEDED !important;
+  color: #2C4456 !important;
+  border: 1px solid #2F6C7A !important;
+}
+[data-theme="light"] .gis-dossier .k-lbl,
+[data-theme="light"] .gis-dossier .k-note,
+[data-theme="light"] .gis-dossier .gis-dossier-sub {
+  color: #544B47 !important;
+}
+[data-theme="light"] .gis-dossier .gis-dossier-title,
+[data-theme="light"] .gis-dossier .k-val {
+  color: #2C4456 !important;
+}
+@media (min-width: 1025px) {
+  .gis-dossier {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .gis-dossier .gis-rank-list {
+    overflow-y: auto !important;
+    max-height: 210px !important;
+    padding-right: 4px;
+  }
+}

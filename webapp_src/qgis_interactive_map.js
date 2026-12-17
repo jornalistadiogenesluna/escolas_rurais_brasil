@@ -614,11 +614,11 @@ export function registerQgisInteractiveMapEngine() {
           </div>
         </div>
 
-        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">
-          Top 6 Estados — Clique para Nível 2
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">
+          Ranking Estadual — Clique para Nível 2
         </div>
         <div class="gis-rank-list">
-          ${sortedUfs.slice(0, 6)
+          ${sortedUfs
             .map((u, idx) => {
               const v = getL1Value(u.uf);
               const vTxt = GIS.metricL1 === "pct_inat_fim" ? `${fmtDec(v, 1)}%` : fmtInt(v);
@@ -1009,16 +1009,15 @@ export function registerQgisInteractiveMapEngine() {
 
   (function initThemeSwitcher() {
     const btn = document.getElementById("btnThemeToggle");
-    const saved = (() => { try { return localStorage.getItem("er_theme"); } catch (_) { return null; } })();
+    const saved = (() => { try { return localStorage.getItem("er_theme_v2"); } catch (_) { return null; } })();
     const applyTheme = (mode) => {
-      const next = mode === "light" ? "light" : "dark";
+      const next = mode === "dark" ? "dark" : "light";
       document.documentElement.dataset.theme = next;
       if (btn) btn.textContent = next === "dark" ? "☀️ Claro" : "🌙 Escuro";
-      try { localStorage.setItem("er_theme", next); } catch (_) {}
+      try { localStorage.setItem("er_theme_v2", next); } catch (_) {}
       refreshLayerStyles();
     };
-    if (saved) applyTheme(saved);
-    else if (btn) btn.textContent = document.documentElement.dataset.theme === "light" ? "🌙 Escuro" : "☀️ Claro";
+    applyTheme(saved || "light");
     if (btn && !btn.dataset.bound) {
       btn.dataset.bound = "1";
       btn.addEventListener("click", () => {
