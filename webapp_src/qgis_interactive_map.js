@@ -415,8 +415,8 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const BASEMAP_XYZ_URL = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5qk1_1_4cb94e2ca59ed010737607b5";
-  const BASEMAP_ATTRIBUTION = "&copy; OpenStreetMap &copy; CARTO (Voyager) &middot; Malha Municipal IBGE";
+  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
     if (!map) return;
@@ -426,7 +426,7 @@ export function registerQgisInteractiveMapEngine() {
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
-        maxZoom: 20,
+        maxZoom: 19,
         maxNativeZoom: 19,
         attribution: BASEMAP_ATTRIBUTION
       }).addTo(map);
@@ -614,11 +614,11 @@ export function registerQgisInteractiveMapEngine() {
           </div>
         </div>
 
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">
-          Ranking Estadual — Clique para Nível 2
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">
+          Top 6 Estados — Clique para Nível 2
         </div>
         <div class="gis-rank-list">
-          ${sortedUfs
+          ${sortedUfs.slice(0, 6)
             .map((u, idx) => {
               const v = getL1Value(u.uf);
               const vTxt = GIS.metricL1 === "pct_inat_fim" ? `${fmtDec(v, 1)}%` : fmtInt(v);
@@ -994,11 +994,11 @@ export function registerQgisInteractiveMapEngine() {
     hideFloatingHud();
 
     if (map) {
-      const padRight = window.innerWidth > 1024 ? 380 : 12;
-      map.fitBounds([[-33.75, -73.99], [5.27, -34.79]], {
-        paddingTopLeft: [16, 16],
-        paddingBottomRight: [padRight, 16],
-        maxZoom: 6,
+      const padRight = window.innerWidth > 1024 ? 365 : 8;
+      map.fitBounds([[-32.5, -72.8], [4.6, -35.2]], {
+        paddingTopLeft: [4, 4],
+        paddingBottomRight: [padRight, 8],
+        maxZoom: 6.5,
         animate: true
       });
     }
