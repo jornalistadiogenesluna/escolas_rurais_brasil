@@ -1980,7 +1980,7 @@ select:focus-visible,
     position: absolute;
     top: 16px;
     right: 16px;
-    bottom: 56px;
+    bottom: 96px;
     width: 356px;
     z-index: 500;
     overflow-y: auto;
