@@ -586,7 +586,6 @@ export function registerQgisInteractiveMapEngine() {
 
       panel.innerHTML = `
         <div>
-          <span class="gis-level-tag">Nível 1 · Escala Nacional (QGIS + IBGE)</span>
           <h3 class="gis-dossier-title">Brasil · 27 Unidades da Federação</h3>
           <p class="gis-dossier-sub">Passe o cursor ou clique sobre qualquer estado no mapa para aplicar <strong>Zoom In</strong> aos municípios (Nível 2).</p>
         </div>
