@@ -2007,3 +2007,20 @@ body[data-tab="estados"] #kpiGrid,
 body[data-tab="trajetorias"] #kpiGrid {
   display: none !important;
 }
+
+/* Controles do Mapa integrados ao container de filtros (.control-ribbon) */
+.gis-toolbar.gis-ribbon-row {
+  margin: 8px 0 0 !important;
+  padding: 8px 0 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body[data-tab="visao"] .gis-ribbon-row,
+body[data-tab="dinamica"] .gis-ribbon-row,
+body[data-tab="estados"] .gis-ribbon-row,
+body[data-tab="trajetorias"] .gis-ribbon-row {
+  display: none !important;
+}
