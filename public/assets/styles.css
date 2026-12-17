@@ -2124,8 +2124,8 @@ body[data-tab="mapagis"] #kpiGrid {
   --color-neutral: #544B47;
   --color-overlay: rgba(44, 68, 86, 0.82);
 
-  --font-heading: 'Archistico', 'Fredericka the Great', Georgia, serif;
-  --font-body: 'ST Marie', 'St. Marie', 'Zilla Slab', Georgia, serif;
+  --font-heading: 'Archistico', 'Fredericka the Great';
+  --font-body: 'ST Marie', 'St. Marie', 'Zilla Slab';
 
   --text-h1: 3.75rem;
   --text-h2: 1.875rem;
@@ -2309,15 +2309,56 @@ body[data-tab="trajetorias"] .gis-ribbon-row {
 [data-theme="light"] .gis-dossier .k-val {
   color: #2C4456 !important;
 }
+[data-theme="light"] .gis-dossier .gis-rank-item {
+  background: #FFFFFF !important;
+  color: #2C4456 !important;
+  border: 1px solid rgba(47, 108, 122, 0.35) !important;
+}
+[data-theme="light"] .gis-dossier .gis-rank-item * {
+  color: #2C4456 !important;
+}
+[data-theme="light"] .gis-dossier .gis-rank-item:hover {
+  background: #2C4456 !important;
+  border-color: #2F6C7A !important;
+}
+[data-theme="light"] .gis-dossier .gis-rank-item:hover * {
+  color: #DFF2B6 !important;
+}
+[data-theme="dark"] .gis-dossier .gis-rank-item {
+  background: rgba(44, 68, 86, 0.92) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(47, 108, 122, 0.55) !important;
+}
+[data-theme="dark"] .gis-dossier .gis-rank-item * {
+  color: #FFFFFF !important;
+}
+[data-theme="dark"] .gis-dossier .gis-rank-item:hover {
+  background: #2F6C7A !important;
+}
+[data-theme="dark"] .gis-dossier .gis-rank-item:hover * {
+  color: #DFF2B6 !important;
+}
+.gis-level-tag,
+.gis-crumb.active {
+  background: #2C4456 !important;
+  color: #DFF2B6 !important;
+  border-color: #2F6C7A !important;
+}
+button, select, input, label, p, span, div, td, th {
+  font-family: var(--font-body);
+}
 @media (min-width: 1025px) {
   .gis-dossier {
     display: flex !important;
     flex-direction: column !important;
+    max-height: calc(100% - 76px) !important;
     overflow: hidden !important;
   }
   .gis-dossier .gis-rank-list {
+    flex: 1 1 auto !important;
+    min-height: 220px !important;
+    max-height: 360px !important;
     overflow-y: auto !important;
-    max-height: 210px !important;
     padding-right: 4px;
   }
 }
