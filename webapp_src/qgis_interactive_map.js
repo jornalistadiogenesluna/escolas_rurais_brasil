@@ -614,7 +614,7 @@ export function registerQgisInteractiveMapEngine() {
         </div>
 
         <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">
-          Ranking Estadual — Clique para Nível 2
+          Classificação por estado
         </div>
         <div class="gis-rank-list">
           ${sortedUfs

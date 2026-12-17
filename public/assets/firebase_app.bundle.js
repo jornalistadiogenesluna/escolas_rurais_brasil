@@ -34,7 +34,7 @@ var sa=Object.create;var An=Object.defineProperty;var ra=Object.getOwnPropertyDe
         </div>
 
         <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">
-          Ranking Estadual \u2014 Clique para N\xEDvel 2
+          Classifica\xE7\xE3o por estado
         </div>
         <div class="gis-rank-list">
           ${b.map((y,P)=>{let x=tt(y.uf),C=s.metricL1==="pct_inat_fim"?`${At(x,1)}%`:M(x);return`<div class="gis-rank-item" data-uf="${y.uf}">
