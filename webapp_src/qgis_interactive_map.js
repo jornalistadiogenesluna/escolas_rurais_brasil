@@ -415,18 +415,18 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community &middot; Malha Municipal IBGE";
+  const BASEMAP_XYZ_URL = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5qk1_1_4cb94e2ca59ed010737607b5";
+  const BASEMAP_ATTRIBUTION = "&copy; OpenStreetMap &copy; CARTO (Voyager) &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
     if (!map) return;
     const container = map.getContainer();
     if (container) {
-      container.style.backgroundColor = "#0B0F14";
+      container.style.backgroundColor = "#0D1117";
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
-        maxZoom: 19,
+        maxZoom: 20,
         maxNativeZoom: 19,
         attribution: BASEMAP_ATTRIBUTION
       }).addTo(map);

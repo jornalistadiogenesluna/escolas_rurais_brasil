@@ -2000,3 +2000,10 @@ select:focus-visible,
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
 }
+
+/* Ocultar strip de KPIs executivos nas abas 2, 3 e 4 */
+body[data-tab="dinamica"] #kpiGrid,
+body[data-tab="estados"] #kpiGrid,
+body[data-tab="trajetorias"] #kpiGrid {
+  display: none !important;
+}
