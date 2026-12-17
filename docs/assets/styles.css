@@ -2421,3 +2421,10 @@ svg text,
   border-top: 4px solid #DFF2B6 !important;
   color: #FFFFFF !important;
 }
+.topbar h1,
+.topbar h1 .title-highlight {
+  font-family: var(--font-heading) !important;
+}
+.topbar h1 .title-highlight {
+  color: #DFF2B6 !important;
+}
