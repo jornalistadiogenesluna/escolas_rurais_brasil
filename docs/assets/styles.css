@@ -22,13 +22,13 @@
   --status-extinct-soft: rgba(244, 63, 94, 0.15);
   --status-relapsed: #A855F7;
   --status-relapsed-soft: rgba(168, 85, 247, 0.15);
-  --choro-1: #D8DEE6;
-  --choro-2: #A5B8CE;
-  --choro-3: #6E8EB2;
-  --choro-4: #3E628E;
-  --choro-5: #1E3A5F;
-  --map-stroke: #0F172A;
-  --map-highlight-stroke: #F97316;
+  --choro-1: #DFF2B6;
+  --choro-2: #9BC4B2;
+  --choro-3: #2F6C7A;
+  --choro-4: #2C4456;
+  --choro-5: #544B47;
+  --map-stroke: #2F6C7A;
+  --map-highlight-stroke: #DFF2B6;
   --bg-subtle: #1C2632;
   --bg-header: rgba(19, 26, 34, 0.88);
   --border: #263342;
@@ -2125,7 +2125,7 @@ body[data-tab="mapagis"] #kpiGrid {
   --color-overlay: rgba(44, 68, 86, 0.82);
 
   --font-heading: 'Archistico', 'Fredericka the Great';
-  --font-body: 'ST Marie', 'St. Marie', 'Zilla Slab';
+  --font-body: 'ST Marie', 'St. Marie', 'Crimson Pro';
 
   --text-h1: 3.75rem;
   --text-h2: 1.875rem;
@@ -2361,4 +2361,63 @@ button, select, input, label, p, span, div, td, th {
     overflow-y: auto !important;
     padding-right: 4px;
   }
+}
+
+/* ==========================================================================
+   REFINAMENTO FINAL — educacao_editorial_vintage
+   ========================================================================== */
+body {
+  border: 6px solid #2F6C7A;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  body {
+    border-width: 3px;
+  }
+}
+
+/* Serifa fina ST Marie / Crimson Pro em legendas, gráficos e controles */
+svg text,
+.gis-legend-bar,
+.control-ribbon,
+.card-sub,
+.k-lbl,
+.k-note {
+  font-family: var(--font-body) !important;
+}
+
+/* Legenda Cartográfica em Azul-Ardósia com borda Azul-Petróleo */
+.gis-legend-bar {
+  background: #2C4456 !important;
+  color: #FFFFFF !important;
+  border-top: 2px solid #2F6C7A !important;
+}
+.gis-legend-bar * {
+  color: #FFFFFF !important;
+}
+
+/* Modo Padrão: Ardósia Profundo (#2C4456) */
+[data-theme="dark"] {
+  --bg-canvas: #2C4456;
+  --bg-surface: #243847;
+  --bg-elevated: #2F6C7A;
+  --bg-glass: rgba(44, 68, 86, 0.86);
+  --border-subtle: #2F6C7A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #DFF2B6;
+  --text-muted: #CBD5E1;
+  --ink: #FFFFFF;
+  --ink-2: #DFF2B6;
+  --muted: #CBD5E1;
+}
+[data-theme="dark"] .card-title,
+[data-theme="dark"] .gis-dossier-title {
+  color: #DFF2B6 !important;
+}
+[data-theme="dark"] .gis-dossier {
+  background: rgba(44, 68, 86, 0.86) !important;
+  border: 2px solid #2F6C7A !important;
+  border-top: 4px solid #DFF2B6 !important;
+  color: #FFFFFF !important;
 }

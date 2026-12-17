@@ -415,19 +415,19 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community &middot; Malha Municipal IBGE";
+  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}";
+  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Source: USGS, Esri, TANA, DeLorme, and NPS &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
     if (!map) return;
     const container = map.getContainer();
     if (container) {
-      container.style.backgroundColor = "#0D1117";
+      container.style.backgroundColor = "#2C4456";
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
         maxZoom: 19,
-        maxNativeZoom: 19,
+        maxNativeZoom: 13,
         attribution: BASEMAP_ATTRIBUTION
       }).addTo(map);
       tileLayer.bringToBack();
@@ -448,9 +448,9 @@ export function registerQgisInteractiveMapEngine() {
       return {
         fill: true,
         fillColor: lerpColor(cLow, cHigh, norm),
-        fillOpacity: isHov ? 0.25 : 0.62,
-        color: isHov ? "#F97316" : "rgba(15, 23, 42, 0.72)",
-        weight: isHov ? 2.6 : 1.1
+        fillOpacity: isHov ? 0.35 : 0.66,
+        color: isHov ? "#DFF2B6" : "#2F6C7A",
+        weight: isHov ? 2.6 : 1.2
       };
     }
 
@@ -1008,15 +1008,15 @@ export function registerQgisInteractiveMapEngine() {
 
   (function initThemeSwitcher() {
     const btn = document.getElementById("btnThemeToggle");
-    const saved = (() => { try { return localStorage.getItem("er_theme_v2"); } catch (_) { return null; } })();
+    const saved = (() => { try { return localStorage.getItem("er_theme_v3"); } catch (_) { return null; } })();
     const applyTheme = (mode) => {
-      const next = mode === "dark" ? "dark" : "light";
+      const next = mode === "light" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
-      if (btn) btn.textContent = next === "dark" ? "☀️ Claro" : "🌙 Escuro";
-      try { localStorage.setItem("er_theme_v2", next); } catch (_) {}
+      if (btn) btn.textContent = next === "dark" ? "📄 Papel Off-White" : "🌑 Ardósia Profundo";
+      try { localStorage.setItem("er_theme_v3", next); } catch (_) {}
       refreshLayerStyles();
     };
-    applyTheme(saved || "light");
+    applyTheme(saved || "dark");
     if (btn && !btn.dataset.bound) {
       btn.dataset.bound = "1";
       btn.addEventListener("click", () => {
