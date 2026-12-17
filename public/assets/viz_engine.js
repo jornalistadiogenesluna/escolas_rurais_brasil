@@ -1658,31 +1658,42 @@ window.__mountDashboardEngine = function() {
         const ret = (r["Reativada temporariamente (hiato) e reinativada"] || 0) + (r["Deixou de constar após Paralisada (provável reativação)"] || 0);
         return { uf: r.uf, ext, par, ret, tot: ext + par + ret };
       })
-      .sort((a, b) => b.tot - a.tot)
-      .slice(0, 12);
+      .sort((a, b) => b.tot - a.tot);
 
-    const w = 620, h = 260, L = 42, R = 52, T = 10, B = 18;
-    const pw = w - L - R, rowH = (h - T - B) / (rows.length || 1);
-    const maxV = Math.max(10, ...rows.map(r => r.tot)) * 1.05;
+    const w = 920, h = 290, L = 48, R = 14, T = 26, B = 30;
+    const pw = w - L - R, ph = h - T - B;
+    const colW = pw / (rows.length || 1);
+    const maxV = Math.max(10, ...rows.map(r => r.tot)) * 1.12;
     const cExt = getCssVar("--c-ext"), cPar = getCssVar("--c-par"), cAct = getCssVar("--c-active");
 
     let svg = "";
+    [0.25, 0.5, 0.75, 1].forEach(frac => {
+      const gy = T + ph * (1 - frac);
+      svg += `<line x1="${L}" y1="${gy.toFixed(1)}" x2="${w - R}" y2="${gy.toFixed(1)}" stroke="var(--c-grid)" stroke-dasharray="3,3" stroke-opacity="0.45"></line>`;
+      svg += `<text x="${L - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)" class="num">${fmtInt(Math.round(maxV * frac))}</text>`;
+    });
+    svg += `<line x1="${L}" y1="${T + ph}" x2="${w - R}" y2="${T + ph}" stroke="var(--border-subtle)" stroke-width="1"></line>`;
+
     rows.forEach((r, i) => {
-      const y = T + i * rowH + 3;
-      const bh = Math.max(10, rowH - 6);
-      const wExt = (r.ext / maxV) * pw;
-      const wPar = (r.par / maxV) * pw;
-      const wRet = (r.ret / maxV) * pw;
+      const bw = Math.max(10, colW - 8);
+      const x = L + i * colW + (colW - bw) / 2;
+      const hExt = (r.ext / maxV) * ph;
+      const hPar = (r.par / maxV) * ph;
+      const hRet = (r.ret / maxV) * ph;
+      const yExt = T + ph - hExt;
+      const yPar = yExt - hPar;
+      const yRet = yPar - hRet;
+      const cx = x + bw / 2;
       svg += `<g class="traj-uf-row" data-uf="${r.uf}" style="cursor:pointer">
-        <text x="${L - 8}" y="${(y + bh * 0.72).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">${r.uf}</text>
-        <rect x="${L}" y="${y.toFixed(1)}" width="${wExt.toFixed(1)}" height="${bh.toFixed(1)}" fill="${cExt}"></rect>
-        <rect x="${(L + wExt).toFixed(1)}" y="${y.toFixed(1)}" width="${wPar.toFixed(1)}" height="${bh.toFixed(1)}" fill="${cPar}"></rect>
-        <rect x="${(L + wExt + wPar).toFixed(1)}" y="${y.toFixed(1)}" width="${wRet.toFixed(1)}" height="${bh.toFixed(1)}" fill="${cAct}"></rect>
-        <text x="${(L + wExt + wPar + wRet + 6).toFixed(1)}" y="${(y + bh * 0.72).toFixed(1)}" font-size="10.5" font-weight="700" fill="var(--muted)" class="num">${fmtInt(r.tot)}</text>
+        <rect x="${x.toFixed(1)}" y="${yExt.toFixed(1)}" width="${bw.toFixed(1)}" height="${hExt.toFixed(1)}" fill="${cExt}"></rect>
+        <rect x="${x.toFixed(1)}" y="${yPar.toFixed(1)}" width="${bw.toFixed(1)}" height="${hPar.toFixed(1)}" fill="${cPar}"></rect>
+        <rect x="${x.toFixed(1)}" y="${yRet.toFixed(1)}" width="${bw.toFixed(1)}" height="${hRet.toFixed(1)}" fill="${cAct}"></rect>
+        <text x="${cx.toFixed(1)}" y="${Math.max(11, yRet - 5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--muted)" class="num">${fmtInt(r.tot)}</text>
+        <text x="${cx.toFixed(1)}" y="${(T + ph + 15).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${r.uf}</text>
       </g>`;
     });
 
-    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Trajetórias por UF">${svg}</svg>`;
+    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Trajetórias das escolas rurais por UF">${svg}</svg>`;
     legend.innerHTML = `
       <span class="legend-item"><span class="swatch" style="background:${cExt}"></span>Extintas / Baixas</span>
       <span class="legend-item"><span class="swatch" style="background:${cPar}"></span>Paralisadas até 2025</span>
