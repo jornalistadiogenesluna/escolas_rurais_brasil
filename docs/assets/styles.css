@@ -2154,27 +2154,95 @@ h1, h2, h3,
   letter-spacing: 0.015em;
 }
 
-/* Restaura a fonte original limpa (sans-serif) exclusivamente dentro do mapa */
+/* Restaura a fonte original limpa (sans-serif) exclusivamente dentro do mapa e barra de filtros */
 .gis-map-card,
 .leaflet-container,
 .gis-uf-label,
 .gis-mun-label,
-.gis-legend-bar {
+.gis-legend-bar,
+.control-ribbon {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
 }
 
-/* Cabeçalho Editorial em Azul-Ardósia Profundo com Moldura Azul-Petróleo (sem foto literal de lápis) */
-.topbar {
+/* Barra Ultra-Compacta de Filtros e Interatividade do Mapa (~36px de altura) */
+.control-ribbon {
+  display: block !important;
   background: var(--color-primary) !important;
-  border-top: 4px solid var(--color-secondary) !important;
-  border-bottom: 3px solid var(--color-secondary) !important;
+  border-bottom: 2px solid var(--color-secondary) !important;
+  padding: 4px 14px !important;
+}
+.control-ribbon .ribbon-inner {
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+.control-ribbon .filters-bar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+.control-ribbon .filter-field {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+.control-ribbon .filter-field label {
+  font-size: 10.5px !important;
+  color: var(--color-accent) !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.control-ribbon select,
+.control-ribbon .btn,
+.control-ribbon .btn-gis-back,
+.control-ribbon .gis-crumb {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  border-radius: var(--radius-none) !important;
+}
+.control-ribbon .gis-inline-controls {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding-left: 8px !important;
+  margin-left: 4px !important;
+  border-left: 1px solid var(--color-secondary) !important;
+}
+body[data-tab="visao"] .gis-ribbon-row,
+body[data-tab="dinamica"] .gis-ribbon-row,
+body[data-tab="estados"] .gis-ribbon-row,
+body[data-tab="trajetorias"] .gis-ribbon-row {
+  display: none !important;
+}
+
+@media (min-width: 1025px) {
+  .gis-canvas {
+    height: calc(100vh - 156px) !important;
+    max-height: calc(100vh - 156px) !important;
+    min-height: 420px !important;
+  }
+}
+
+/* Cabeçalho Editorial com a Foto Enviada (Lápis + Quadro-Negro) */
+.topbar {
+  background:
+    linear-gradient(90deg, rgba(44, 68, 86, 0.42) 0%, rgba(44, 68, 86, 0.72) 48%, rgba(44, 68, 86, 0.88) 100%),
+    url('./header_banner.jpg') left center / cover no-repeat !important;
+  border-top: 3px solid var(--color-secondary) !important;
+  border-bottom: 2px solid var(--color-secondary) !important;
   color: var(--color-surface) !important;
   box-shadow: none !important;
+  padding: 12px 18px !important;
 }
 .topbar-brand h1 {
   font-size: clamp(1.2rem, 1.75vw, 1.55rem) !important;
   color: var(--color-surface) !important;
-  text-shadow: none !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6) !important;
 }
 .topbar h1 .title-highlight {
   color: var(--color-accent) !important;
@@ -2182,7 +2250,7 @@ h1, h2, h3,
 .topbar-menu .tab-btn {
   border-radius: var(--radius-none) !important;
   border: 1px solid var(--color-secondary) !important;
-  background: rgba(47, 108, 122, 0.22) !important;
+  background: rgba(44, 68, 86, 0.68) !important;
   color: var(--color-surface) !important;
 }
 .topbar-menu .tab-btn:hover {
