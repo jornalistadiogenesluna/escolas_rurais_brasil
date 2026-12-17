@@ -29,6 +29,8 @@ export function registerQgisInteractiveMapEngine() {
   let tileLayer = null;
   let ufLayer = null;
   let munLayer = null;
+  let schoolPointsLayer = null;
+  let geocodedSchoolsMap = {};
   let spatialIndex = null;
   let qgisSpec = null;
   let brasilUfsGeoJson = null;
@@ -291,7 +293,7 @@ export function registerQgisInteractiveMapEngine() {
     if (!map || !Array.isArray(bbox) || bbox.length !== 4) return;
     // bbox: [minLng, minLat, maxLng, maxLat] -> Leaflet LatLngBounds: [[minLat, minLng], [maxLat, maxLng]]
     const bounds = L.latLngBounds([bbox[1], bbox[0]], [bbox[3], bbox[2]]);
-    const padRight = window.innerWidth > 1024 ? 380 : padPx;
+    const padRight = window.innerWidth > 1024 ? (GIS.level === 3 ? 495 : 365) : padPx;
     map.fitBounds(bounds, {
       paddingTopLeft: [padPx, padPx],
       paddingBottomRight: [padRight, padPx],
@@ -415,19 +417,19 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
-  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}";
-  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Source: USGS, Esri, TANA, DeLorme, and NPS &middot; Malha Municipal IBGE";
+  const BASEMAP_XYZ_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  const BASEMAP_ATTRIBUTION = "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community &middot; Malha Municipal IBGE";
 
   function applyBasemapStyle() {
     if (!map) return;
     const container = map.getContainer();
     if (container) {
-      container.style.backgroundColor = "#2C4456";
+      container.style.backgroundColor = "#0B0F14";
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
         maxZoom: 19,
-        maxNativeZoom: 13,
+        maxNativeZoom: 19,
         attribution: BASEMAP_ATTRIBUTION
       }).addTo(map);
       tileLayer.bringToBack();
@@ -524,9 +526,11 @@ export function registerQgisInteractiveMapEngine() {
   function refreshLayerStyles() {
     if (map && map.getContainer()) {
       map.getContainer().classList.toggle("gis-show-uf-labels", GIS.level === 1);
-      map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 3);
+      map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 2 || GIS.level === 3);
       const mapCard = map.getContainer().closest(".gis-map-card");
       if (mapCard) mapCard.classList.remove("gis-level-1");
+      const stageEl = map.getContainer().closest(".gis-stage");
+      if (stageEl) stageEl.classList.toggle("gis-level-3", GIS.level === 3);
     }
     if (tileLayer && typeof tileLayer.setOpacity === "function") {
       tileLayer.setOpacity(1);
@@ -817,7 +821,7 @@ export function registerQgisInteractiveMapEngine() {
 
             let svgHtml = "";
             if (series.length > 1) {
-              const w = 320, h = 110, padL = 30, padR = 12, padT = 12, padB = 20;
+              const w = 420, h = 138, padL = 34, padR = 14, padT = 14, padB = 22;
               const iw = w - padL - padR, ih = h - padT - padB;
               const maxV = Math.max(1, ...series.map((r) => Math.max(r[2] || 0, r[3] || 0)));
               const px = (i) => padL + (i / (series.length - 1)) * iw;
@@ -825,76 +829,31 @@ export function registerQgisInteractiveMapEngine() {
               const ptsAct = series.map((r, i) => `${px(i).toFixed(1)},${py(r[2] || 0).toFixed(1)}`).join(" ");
               const ptsInat = series.map((r, i) => `${px(i).toFixed(1)},${py(r[3] || 0).toFixed(1)}`).join(" ");
               svgHtml = `
-                <div style="font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted);margin-bottom:4px">
+                <div style="font-size:11px;font-weight:750;text-transform:uppercase;color:var(--muted);margin-bottom:6px">
                   Curva Anual Municipal (${series[0][0]}–${series[series.length - 1][0]}) · Verde=Ativas | Âmbar=Inativas
                 </div>
-                <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;margin-bottom:8px">
+                <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
                   <line x1="${padL}" y1="${padT + ih}" x2="${w - padR}" y2="${padT + ih}" stroke="var(--border)" stroke-width="1"/>
-                  <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" font-size="9.5" fill="var(--muted)">${fmtInt(maxV)}</text>
-                  <text x="${padL}" y="${h - 4}" font-size="9.5" fill="var(--muted)">${series[0][0]}</text>
-                  <text x="${w - padR}" y="${h - 4}" text-anchor="end" font-size="9.5" fill="var(--muted)">${series[series.length - 1][0]}</text>
-                  <polyline fill="none" stroke="var(--c-active)" stroke-width="2.2" points="${ptsAct}"/>
-                  <polyline fill="none" stroke="var(--c-par)" stroke-width="2.2" points="${ptsInat}"/>
+                  <text x="${padL - 5}" y="${padT + 9}" text-anchor="end" font-size="10" fill="var(--muted)">${fmtInt(maxV)}</text>
+                  <text x="${padL}" y="${h - 4}" font-size="10" fill="var(--muted)">${series[0][0]}</text>
+                  <text x="${w - padR}" y="${h - 4}" text-anchor="end" font-size="10" fill="var(--muted)">${series[series.length - 1][0]}</text>
+                  <polyline fill="none" stroke="var(--c-active)" stroke-width="2.4" points="${ptsAct}"/>
+                  <polyline fill="none" stroke="var(--c-par)" stroke-width="2.4" points="${ptsInat}"/>
                 </svg>
               `;
             }
 
-            const renderSchoolCards = (qText = "") => {
-              const q = qText.trim().toLowerCase();
-              const filtered = q
-                ? munSchools.filter((s) => `${s[0]} ${s[1]}`.toLowerCase().includes(q))
-                : munSchools;
-              const shown = filtered.slice(0, 25);
-              return shown.map((s) => {
-                const mask = String(s[5] || "0000000000");
-                const blocks = mask.split("").map((ch, idx) => {
-                  const isExt = ch === "3" || ch === "4";
-                  const col = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : isExt ? "var(--c-ext)" : "var(--border)";
-                  const stLbl = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : isExt ? "Extinta" : "Sem registro";
-                  return `<span title="${2016 + idx}: ${stLbl}" style="flex:1;height:7px;border-radius:2px;background:${col}"></span>`;
-                }).join("");
-                const alertHtml = s[9] >= 2
-                  ? `<span style="font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--c-ext-soft);color:var(--c-ext);font-weight:700">⚠️ Ativa s/ equipe</span>`
-                  : s[9] === 1
-                    ? `<span style="font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--c-par-soft);color:var(--c-par);font-weight:700">Cód. 88888</span>`
-                    : "";
-                return `
-                  <div style="padding:8px 9px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border);margin-bottom:6px">
-                    <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
-                      <strong style="font-size:11.5px;color:var(--ink);line-height:1.25">${escHtml(s[1])}</strong>
-                      <span class="mono" style="font-size:10px;color:var(--muted)">#${escHtml(s[0])}</span>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:10.5px;color:var(--muted)">
-                      <span>${depLabels[s[4]] || "Municipal"}</span>
-                      <span>· Matr.: <strong>${fmtInt(s[6])}</strong></span>
-                      <span>· Doc.: <strong>${fmtInt(s[7])}</strong></span>
-                      ${alertHtml}
-                    </div>
-                    <div style="display:flex;gap:2px;margin-top:4px" aria-label="Linha do tempo 2016 a 2025">${blocks}</div>
-                  </div>
-                `;
-              }).join("");
-            };
-
+            const geoStats = renderLevel3SchoolMarkers(munSchools, GIS.munProps, depLabels);
             box.innerHTML = `
-              ${svgHtml}
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px">
-                <span style="font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted)">
-                  Escolas Rurais (${fmtInt(munSchools.length)})
-                </span>
-                <input id="gisMunSchoolFilter" type="text" placeholder="Filtrar escola..." style="padding:4px 8px;font-size:11px;border-radius:6px;border:1px solid var(--border);background:var(--bg-surface);color:var(--ink);max-width:145px"/>
-              </div>
-              <div id="gisMunSchoolsList" style="max-height:240px;overflow-y:auto;padding-right:2px">
-                ${renderSchoolCards("")}
+              ${svgHtml || `<div style="font-size:11px;color:var(--muted)">Série anual indisponível para este município.</div>`}
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.45">
+                📍 <strong>${fmtInt(munSchools.length)} escolas rurais no mapa</strong>:
+                <strong>${fmtInt(geoStats.geocodedCount)}</strong> em pontos georreferenciados (QGIS/GPS) e
+                <strong>${fmtInt(geoStats.groupedCount)}</strong> agrupadas por trajetória
+                (Ativas: ${fmtInt(geoStats.ativas)}, Inativas: ${fmtInt(geoStats.inativas)}, Extintas: ${fmtInt(geoStats.extintas)}).
+                Clique nos marcadores no mapa para inspecionar as escolas.
               </div>
             `;
-            const inp = document.getElementById("gisMunSchoolFilter");
-            const lst = document.getElementById("gisMunSchoolsList");
-            if (inp && lst) {
-              inp.addEventListener("input", (e) => {
-                lst.innerHTML = renderSchoolCards(e.target.value);
-              });
-            }
           }).catch(() => {});
         }
       }
@@ -904,7 +863,171 @@ export function registerQgisInteractiveMapEngine() {
     }
   }
 
+  function clearSchoolPointsLayer() {
+    if (schoolPointsLayer && map) {
+      map.removeLayer(schoolPointsLayer);
+      schoolPointsLayer = null;
+    }
+  }
+
+  function classifySchoolTrajectory(schoolRow) {
+    const mask = String(schoolRow[5] || "0000000000");
+    let lastCode = "0";
+    for (let i = mask.length - 1; i >= 0; i--) {
+      if (mask[i] && mask[i] !== "0") {
+        lastCode = mask[i];
+        break;
+      }
+    }
+    if (lastCode === "3" || lastCode === "4") return "extintas";
+    if (lastCode === "1") return "ativas";
+    return "inativas";
+  }
+
+  function buildSchoolTimelineHtml(mask) {
+    return String(mask || "0000000000").split("").map((ch, idx) => {
+      const isExt = ch === "3" || ch === "4";
+      const col = ch === "1" ? "#10B981" : ch === "2" ? "#F59E0B" : isExt ? "#F43F5E" : "rgba(255,255,255,0.22)";
+      const stLbl = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : isExt ? "Extinta" : "Sem registro";
+      return `<span title="${2016 + idx}: ${stLbl}" style="flex:1;height:7px;border-radius:1px;background:${col}"></span>`;
+    }).join("");
+  }
+
+  function renderLevel3SchoolMarkers(munSchools, munProps, depLabels) {
+    clearSchoolPointsLayer();
+    const stats = { geocodedCount: 0, groupedCount: 0, ativas: 0, inativas: 0, extintas: 0 };
+    if (!map || !Array.isArray(munSchools) || !munSchools.length) return stats;
+
+    schoolPointsLayer = L.layerGroup().addTo(map);
+
+    const trajMeta = {
+      ativas: { label: "Ativas", color: "#10B981", offset: [-1, 0.7] },
+      inativas: { label: "Inativas", color: "#F59E0B", offset: [1, 0.7] },
+      extintas: { label: "Extintas", color: "#F43F5E", offset: [0, -0.95] }
+    };
+    const grouped = { ativas: [], inativas: [], extintas: [] };
+
+    munSchools.forEach((s) => {
+      const code = String(s[0] || "").trim();
+      const traj = classifySchoolTrajectory(s);
+      const geo = geocodedSchoolsMap[code];
+      if (geo && Array.isArray(geo) && Number.isFinite(geo[0]) && Number.isFinite(geo[1])) {
+        stats.geocodedCount++;
+        const meta = trajMeta[traj];
+        const marker = L.circleMarker([geo[0], geo[1]], {
+          radius: 6.5,
+          fillColor: meta.color,
+          color: "#FFFFFF",
+          weight: 1.8,
+          opacity: 1,
+          fillOpacity: 0.94
+        });
+        const alertHtml = s[9] >= 2
+          ? `<span style="font-size:10px;padding:1px 5px;background:rgba(244,63,94,0.2);color:#FDA4AF;font-weight:700">⚠️ Ativa s/ equipe</span>`
+          : s[9] === 1
+            ? `<span style="font-size:10px;padding:1px 5px;background:rgba(245,158,11,0.2);color:#FCD34D;font-weight:700">Cód. 88888</span>`
+            : "";
+        const popupHtml = `
+          <div style="min-width:230px;max-width:290px;font-size:11.5px;line-height:1.4">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px">
+              <strong style="color:#DFF2B6;font-size:12.5px">${escHtml(s[1])}</strong>
+              <span class="mono" style="font-size:10px;opacity:0.8">#${escHtml(code)}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px;font-size:10.5px">
+              <span style="padding:1px 6px;background:${meta.color};color:#15222C;font-weight:800">${meta.label}</span>
+              <span style="opacity:0.85">${escHtml(depLabels[s[4]] || "Municipal")}</span>
+              <span style="opacity:0.75">· ${escHtml(geo[2] || "QGIS")}</span>
+              ${alertHtml}
+            </div>
+            <div style="font-size:11px;margin-bottom:5px">
+              Matrículas: <strong>${fmtInt(s[6])}</strong> · Docentes: <strong>${fmtInt(s[7])}</strong>
+            </div>
+            ${geo[3] ? `<div style="font-size:10px;opacity:0.8;margin-bottom:6px">📍 ${escHtml(geo[3])}</div>` : ""}
+            <div style="font-size:9.5px;opacity:0.75;margin-bottom:3px">Trajetória 2016–2025:</div>
+            <div style="display:flex;gap:2px">${buildSchoolTimelineHtml(s[5])}</div>
+          </div>
+        `;
+        marker.bindPopup(popupHtml, { maxWidth: 310, className: "gis-school-popup" });
+        marker.addTo(schoolPointsLayer);
+      } else {
+        stats.groupedCount++;
+        stats[traj]++;
+        grouped[traj].push(s);
+      }
+    });
+
+    // Determinar centroide e escala do município para posicionar os grupos de trajetória sem sobreposição
+    let centerLat = -14.235, centerLng = -53.2, spanLat = 0.08, spanLng = 0.08;
+    if (munProps && Array.isArray(munProps.bbox) && munProps.bbox.length === 4) {
+      const [minLng, minLat, maxLng, maxLat] = munProps.bbox;
+      centerLat = (minLat + maxLat) / 2;
+      centerLng = (minLng + maxLng) / 2;
+      spanLat = Math.max(0.015, (maxLat - minLat) * 0.16);
+      spanLng = Math.max(0.015, (maxLng - minLng) * 0.18);
+    }
+
+    ["ativas", "inativas", "extintas"].forEach((traj) => {
+      const list = grouped[traj];
+      if (!list.length) return;
+      const meta = trajMeta[traj];
+      const lat = centerLat + meta.offset[1] * spanLat;
+      const lng = centerLng + meta.offset[0] * spanLng;
+      const pin = L.marker([lat, lng], {
+        icon: L.divIcon({
+          className: "gis-traj-pin",
+          html: `<div class="gis-traj-pin-pill" style="--pin-color:${meta.color}"><span class="gis-traj-pin-dot"></span><span>${meta.label}</span><span class="gis-traj-pin-count">${fmtInt(list.length)}</span></div>`,
+          iconSize: [120, 28],
+          iconAnchor: [60, 14]
+        })
+      });
+
+      const renderGroupList = (qText = "") => {
+        const q = qText.trim().toLowerCase();
+        const filtered = q ? list.filter((s) => `${s[0]} ${s[1]}`.toLowerCase().includes(q)) : list;
+        return filtered.slice(0, 60).map((s) => `
+          <div style="padding:6px 8px;background:rgba(21,34,44,0.65);border:1px solid rgba(47,108,122,0.7);margin-bottom:5px">
+            <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
+              <strong style="font-size:11px;color:#FFFFFF;line-height:1.25">${escHtml(s[1])}</strong>
+              <span class="mono" style="font-size:9.5px;color:#DFF2B6">#${escHtml(s[0])}</span>
+            </div>
+            <div style="font-size:10px;opacity:0.82;margin:3px 0">
+              ${escHtml(depLabels[s[4]] || "Municipal")} · Matr.: <strong>${fmtInt(s[6])}</strong> · Doc.: <strong>${fmtInt(s[7])}</strong>
+            </div>
+            <div style="display:flex;gap:2px;margin-top:3px">${buildSchoolTimelineHtml(s[5])}</div>
+          </div>
+        `).join("") + (filtered.length > 60 ? `<div style="font-size:10px;opacity:0.75;text-align:center">+ ${fmtInt(filtered.length - 60)} escolas (use a busca acima)</div>` : "");
+      };
+
+      const uid = `trajPop_${traj}_${String(munProps?.codarea || "m")}`;
+      pin.bindPopup(() => `
+        <div style="min-width:270px;max-width:320px;font-size:11.5px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <strong style="color:#DFF2B6;font-size:12.5px">Escolas ${meta.label} (${fmtInt(list.length)})</strong>
+            <span style="font-size:9.5px;opacity:0.8">Agrupadas no município</span>
+          </div>
+          <input id="${uid}_inp" type="text" placeholder="Filtrar escola neste grupo..." style="width:100%;box-sizing:border-box;padding:5px 8px;margin-bottom:6px;font-size:11px;background:#1B2E3B;color:#FFFFFF;border:1px solid #2F6C7A"/>
+          <div id="${uid}_lst" style="max-height:220px;overflow-y:auto;padding-right:2px">${renderGroupList("")}</div>
+        </div>
+      `, { maxWidth: 340, className: "gis-school-popup" });
+
+      pin.on("popupopen", () => {
+        const inp = document.getElementById(`${uid}_inp`);
+        const lst = document.getElementById(`${uid}_lst`);
+        if (inp && lst) {
+          inp.addEventListener("input", (ev) => {
+            lst.innerHTML = renderGroupList(ev.target.value);
+          });
+        }
+      });
+
+      pin.addTo(schoolPointsLayer);
+    });
+
+    return stats;
+  }
+
   function clearMunicipalityLayer() {
+    clearSchoolPointsLayer();
     if (munLayer && map) {
       map.removeLayer(munLayer);
       munLayer = null;
@@ -1081,6 +1204,7 @@ export function registerQgisInteractiveMapEngine() {
 
   function goToLevel3(munProps) {
     if (!munProps) return;
+    clearSchoolPointsLayer();
     GIS.level = 3;
     GIS.munCode = String(munProps.codarea);
     GIS.munProps = munProps;
@@ -1109,15 +1233,19 @@ export function registerQgisInteractiveMapEngine() {
     initializingPromise = (async () => {
       buildFotIndexes();
 
-      const [idxResp, brResp, specResp] = await Promise.all([
+      const [idxResp, brResp, specResp, geoResp] = await Promise.all([
         fetch("./data/gis/gis_spatial_index.json", { cache: "force-cache", credentials: "same-origin" }),
         fetch("./data/gis/brasil_ufs.geojson", { cache: "force-cache", credentials: "same-origin" }),
-        fetch("./data/gis/qgis_map_spec.json", { cache: "force-cache", credentials: "same-origin" }).catch(() => null)
+        fetch("./data/gis/qgis_map_spec.json", { cache: "force-cache", credentials: "same-origin" }).catch(() => null),
+        fetch("./data/gis/escolas_georreferenciadas.json", { cache: "force-cache", credentials: "same-origin" }).catch(() => null)
       ]);
       spatialIndex = await idxResp.json();
       brasilUfsGeoJson = await brResp.json();
       if (specResp && specResp.ok) {
         qgisSpec = await specResp.json();
+      }
+      if (geoResp && geoResp.ok) {
+        geocodedSchoolsMap = await geoResp.json();
       }
 
       const container = document.getElementById("qgisMapCanvas");
@@ -1221,6 +1349,7 @@ export function registerQgisInteractiveMapEngine() {
             GIS.munCode = null;
             GIS.munProps = null;
             GIS.hoveredId = null;
+            clearSchoolPointsLayer();
             hideFloatingHud();
             const ufMeta = spatialIndex?.ufs?.[GIS.uf];
             if (ufMeta?.bbox) fitBbox(ufMeta.bbox, 28);
