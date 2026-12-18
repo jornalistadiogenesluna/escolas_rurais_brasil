@@ -1049,71 +1049,91 @@ window.__mountDashboardEngine = function() {
   function renderRegionalStackChart() {
     const container = document.getElementById("chartRegionalStack");
     const legend = document.getElementById("legendRegional");
-    const lo = Math.min(STATE.anoIni, STATE.anoFim);
     const hi = Math.max(STATE.anoIni, STATE.anoFim);
-    const years = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].filter(y => y >= lo && y <= hi);
-    const regs = ["Nordeste", "Sudeste", "Norte", "Sul", "Centro-Oeste"];
+    const regs = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"];
     const isDark = STATE.theme === "dark";
-    const regCols = isDark
-      ? ["#DFF2B6", "#2F6C7A", "#EDEDED", "#544B47", "#FFFFFF"]
-      : ["#2C4456", "#2F6C7A", "#DFF2B6", "#544B47", "#EDEDED"];
+    const regColorMap = isDark
+      ? {
+          "Norte": "#2F6C7A",
+          "Nordeste": "#DFF2B6",
+          "Centro-Oeste": "#544B47",
+          "Sudeste": "#FFFFFF",
+          "Sul": "#EDEDED"
+        }
+      : {
+          "Norte": "#2F6C7A",
+          "Nordeste": "#2C4456",
+          "Centro-Oeste": "#544B47",
+          "Sudeste": "#DFF2B6",
+          "Sul": "#EDEDED"
+        };
     const keyMap = { inativas: "escolas_rurais_inativas", ativas: "escolas_rurais_ativas", total: "total_escolas_rurais" };
+    const metricLblMap = { inativas: "Inativas", ativas: "Ativas", total: "Total Rural" };
     const field = keyMap[STATE.regionMetric];
 
-    const seriesRows = years.map(ano => {
-      const obj = { ano };
-      regs.forEach(reg => {
-        obj[reg] = VIEWS.vw_analise_geral_ano_uf
-          .filter(r => r.ano === ano && r.regiao === reg)
-          .reduce((a, r) => a + (r[field] || 0), 0);
-      });
-      return obj;
+    const ufToReg = {};
+    UF_META.forEach(u => { ufToReg[u.uf] = u.regiao; });
+
+    const regTotals = {};
+    let grandTotal = 0;
+    regs.forEach(reg => {
+      const val = VIEWS.vw_analise_geral_ano_uf
+        .filter(r => r.ano === hi && r.regiao === reg)
+        .reduce((a, r) => a + (r[field] || 0), 0);
+      regTotals[reg] = val;
+      grandTotal += val;
+    });
+    grandTotal = grandTotal || 1;
+
+    // Calcular centroide de cada região a partir dos estados em MAP_SVG.states
+    const regCoords = {};
+    regs.forEach(reg => { regCoords[reg] = { sx: 0, sy: 0, n: 0 }; });
+    let pathsHtml = "";
+    MAP_SVG.states.forEach(s => {
+      const reg = ufToReg[s.uf] || "Norte";
+      const fill = regColorMap[reg] || "#2F6C7A";
+      const strokeCol = isDark ? "#2C4456" : "#FFFFFF";
+      pathsHtml += `<path d="${s.d}" fill="${fill}" fill-opacity="0.88" stroke="${strokeCol}" stroke-width="1.2" class="reg-map-poly" data-reg="${reg}" style="cursor:pointer"></path>`;
+      if (regCoords[reg] && Number.isFinite(s.cx) && Number.isFinite(s.cy)) {
+        regCoords[reg].sx += s.cx;
+        regCoords[reg].sy += s.cy;
+        regCoords[reg].n += 1;
+      }
     });
 
-    const w = 500, h = 360, L = 48, R = 12, T = 20, B = 32;
-    const pw = w - L - R, ph = h - T - B;
-    const maxV = niceCeil(Math.max(10, ...seriesRows.map(r => regs.reduce((a, reg) => a + r[reg], 0))) * 1.02, 4);
-    const yOf = (v) => T + ph - (v / maxV) * ph;
-    const cGrid = getCssVar("--c-grid");
-    const cMuted = getCssVar("--muted");
-
-    let svg = "";
-    for (let g = 0; g <= 4; g++) {
-      const v = (maxV * g) / 4;
-      const y = yOf(v);
-      svg += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${w - R}" y2="${y.toFixed(1)}" stroke="${cGrid}" stroke-dasharray="3,3"/>`;
-      svg += `<text x="${L - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="${cMuted}" class="num">${fmtShort(v)}</text>`;
-    }
-
-    const slotW = pw / (seriesRows.length || 1);
-    const barW = Math.min(30, slotW * 0.64);
-    seriesRows.forEach((r, i) => {
-      const x = L + i * slotW + (slotW - barW) * 0.5;
-      let acc = 0;
-      svg += `<g class="reg-stack" data-idx="${i}">`;
-      regs.forEach((reg, j) => {
-        const val = r[reg];
-        const yTop = yOf(acc + val);
-        const yBot = yOf(acc);
-        svg += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, yBot - yTop).toFixed(1)}" fill="${regCols[j]}"></rect>`;
-        acc += val;
-      });
-      svg += `</g><text x="${(x + barW * 0.5).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="${cMuted}" class="num">${r.ano}</text>`;
+    let labelsHtml = "";
+    regs.forEach(reg => {
+      const c = regCoords[reg];
+      if (!c || !c.n) return;
+      const cx = c.sx / c.n;
+      const cy = c.sy / c.n;
+      const val = regTotals[reg] || 0;
+      const pct = fmtDec((val * 100) / grandTotal, 1);
+      const boxW = 114, boxH = 38;
+      labelsHtml += `
+        <g class="reg-map-label" data-reg="${reg}" style="cursor:pointer">
+          <rect x="${(cx - boxW / 2).toFixed(1)}" y="${(cy - boxH / 2).toFixed(1)}" width="${boxW}" height="${boxH}" rx="0" fill="#2C4456" fill-opacity="0.92" stroke="#DFF2B6" stroke-width="1.2"></rect>
+          <text x="${cx.toFixed(1)}" y="${(cy - 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">${reg}</text>
+          <text x="${cx.toFixed(1)}" y="${(cy + 12).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DFF2B6" class="num">${fmtInt(val)} (${pct}%)</text>
+        </g>`;
     });
 
-    container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Participação por Grande Região">${svg}</svg>`;
-    legend.innerHTML = regs.map((reg, i) => `<span class="legend-item"><span class="swatch" style="background:${regCols[i]}"></span>${reg}</span>`).join("");
+    container.innerHTML = `<svg viewBox="${MAP_SVG.viewBox}" role="img" aria-label="Mapa estático de participação por Grande Região (${hi})">${pathsHtml}${labelsHtml}</svg>`;
+    legend.innerHTML = regs.map(reg =>
+      `<span class="legend-item"><span class="swatch" style="background:${regColorMap[reg]}"></span>${reg}</span>`
+    ).join("") + `<span class="legend-item" style="margin-left:auto;color:var(--muted)">Ano: ${hi} · ${metricLblMap[STATE.regionMetric]}</span>`;
 
-    container.querySelectorAll(".reg-stack").forEach(g => {
-      const r = seriesRows[Number(g.getAttribute("data-idx"))];
-      const tot = regs.reduce((a, reg) => a + r[reg], 0) || 1;
-      g.addEventListener("mouseenter", (e) => {
-        showHud(e, `Regiões · ${r.ano}`, regs.map((reg, j) =>
-          `<div class="hud-row"><span class="hud-k"><span class="swatch" style="background:${regCols[j]}"></span>${reg}</span><span class="hud-v">${fmtInt(r[reg])} (${fmtDec(r[reg] * 100 / tot, 1)}%)</span></div>`
-        ).join(""));
+    container.querySelectorAll("[data-reg]").forEach(el => {
+      const reg = el.getAttribute("data-reg");
+      const val = regTotals[reg] || 0;
+      const pct = fmtDec((val * 100) / grandTotal, 1);
+      el.addEventListener("mouseenter", (e) => {
+        showHud(e, `Região ${reg} · ${hi}`, `
+          <div class="hud-row"><span class="hud-k"><span class="swatch" style="background:${regColorMap[reg]}"></span>${metricLblMap[STATE.regionMetric]}</span><span class="hud-v">${fmtInt(val)} (${pct}%)</span></div>
+        `);
       });
-      g.addEventListener("mousemove", moveHud);
-      g.addEventListener("mouseleave", hideHud);
+      el.addEventListener("mousemove", moveHud);
+      el.addEventListener("mouseleave", hideHud);
     });
   }
 

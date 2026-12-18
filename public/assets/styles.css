@@ -80,14 +80,14 @@
   /* Séries de Gráficos & Infográficos (Compatíveis com viz_engine.js) */
   --c-active: #DFF2B6;
   --c-active-soft: rgba(223, 242, 182, 0.16);
-  --c-par: #EDEDED;
-  --c-par-soft: rgba(237, 237, 237, 0.16);
+  --c-par: #FFFFFF;
+  --c-par-soft: rgba(255, 255, 255, 0.14);
   --c-ext: #544B47;
   --c-ext-ink: #EDEDED;
   --c-ext-soft: rgba(84, 75, 71, 0.55);
-  --c-total: #FFFFFF;
+  --c-total: #2F6C7A;
   --c-total-soft: rgba(47, 108, 122, 0.34);
-  --c-doc: rgba(223, 242, 182, 0.78);
+  --c-doc: #FFFFFF;
   --c-doc-soft: rgba(47, 108, 122, 0.30);
   --c-grid: rgba(237, 237, 237, 0.20);
 
@@ -830,7 +830,11 @@ body[data-tab="trajetorias"] .gis-ribbon-row {
 }
 
 [data-theme="dark"] .card-title,
-[data-theme="dark"] .gis-dossier-title {
+[data-theme="dark"] .gis-dossier-title,
+[data-theme="dark"] .kpi-value,
+[data-theme="dark"] .yd-v,
+[data-theme="dark"] .gis-mini-kpi .k-val,
+[data-theme="dark"] .gis-rank-val {
   color: #DFF2B6;
 }
 
