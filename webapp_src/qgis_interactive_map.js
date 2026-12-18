@@ -43,18 +43,18 @@ export function registerQgisInteractiveMapEngine() {
 
   const BASEMAP_TILES = {
     qgis_dark: {
-      bg: "#09111e",
-      grid: "rgba(148, 163, 184, 0.08)",
+      bg: "#2C4456",
+      grid: "rgba(237, 237, 237, 0.08)",
       attribution: "Cartografia Vetorial Local &middot; QGIS 3.44 / Malha IBGE Local (Zero Web)"
     },
     qgis_light: {
-      bg: "#eef2ee",
-      grid: "rgba(15, 23, 42, 0.06)",
+      bg: "#EDEDED",
+      grid: "rgba(44, 68, 86, 0.08)",
       attribution: "Cartografia Vetorial Local &middot; QGIS 3.44 / Malha IBGE Local (Zero Web)"
     },
     high_contrast: {
-      bg: "#020617",
-      grid: "rgba(45, 212, 191, 0.12)",
+      bg: "#2C4456",
+      grid: "rgba(223, 242, 182, 0.14)",
       attribution: "Alto Contraste Vetorial &middot; QGIS 3.44 / Malha IBGE Local (Zero Web)"
     }
   };
@@ -114,17 +114,16 @@ export function registerQgisInteractiveMapEngine() {
   }
 
   function getRampColors(metricKey) {
-    const dark = isDarkTheme();
     if (metricKey === "ext_total") {
-      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-extinct", dark ? "#F43F5E" : "#E11D48")];
+      return ["#EDEDED", "#544B47"];
     }
     if (metricKey === "voltaram" || metricKey === "total_fim") {
-      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-active", dark ? "#10B981" : "#059669")];
+      return ["#DFF2B6", "#2F6C7A"];
     }
     if (metricKey === "tempo_medio") {
-      return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--status-relapsed", dark ? "#A855F7" : "#7E22CE")];
+      return ["#EDEDED", "#2C4456"];
     }
-    return [getCssToken("--choro-1", dark ? "#1E293B" : "#FEF0D9"), getCssToken("--choro-5", dark ? "#FB7185" : "#B30000")];
+    return ["#DFF2B6", "#2C4456"];
   }
 
   function buildFotIndexes() {
@@ -227,10 +226,10 @@ export function registerQgisInteractiveMapEngine() {
         docentes2025: row[25] ?? 0,
         alertasSemEquipe: row[26] ?? 0,
         faixas: [
-          { label: "1 a 2 anos", val: row[14], color: "var(--c-total)" },
-          { label: "3 a 5 anos", val: row[15], color: "var(--c-par)" },
-          { label: "6 a 9 anos", val: row[16], color: "#ea580c" },
-          { label: "10 anos (toda série)", val: row[17], color: "var(--c-ext)" }
+          { label: "1 a 2 anos", val: row[14], color: "#DFF2B6" },
+          { label: "3 a 5 anos", val: row[15], color: "#EDEDED" },
+          { label: "6 a 9 anos", val: row[16], color: "#2F6C7A" },
+          { label: "10 anos (toda série)", val: row[17], color: "#544B47" }
         ],
         summaryRows: [
           ["Escolas Rurais Únicas", fmtInt(row[18] ?? row[4])],
@@ -342,13 +341,13 @@ export function registerQgisInteractiveMapEngine() {
     const [cLow, cHigh] = getRampColors(GIS.level === 1 ? GIS.metricL1 : GIS.metricL2);
     const fmt = (n) => (isPercentOrDec ? fmtDec(n, 1) : fmtInt(n));
     el.innerHTML = `
-      <strong style="color:var(--ink)">${escHtml(metricLabel)}:</strong>
+      <strong style="color:#DFF2B6">${escHtml(metricLabel)}:</strong>
       <span class="mono">${fmt(minVal)}</span>
       <span class="gis-grad-Ramp" style="flex:1 1 auto;min-width:120px;background:linear-gradient(90deg, ${cLow}, ${cHigh})"></span>
       <span class="mono">${fmt(maxVal)}</span>
       ${
         showZeroChip
-          ? `<span class="gis-zero-chip"><span class="swatch" style="background:rgba(148,163,184,0.28);border:1px solid #94a3b8"></span>Sem inativas rurais</span>`
+          ? `<span class="gis-zero-chip"><span class="swatch" style="background:rgba(237,237,237,0.25);border:1px solid #EDEDED"></span>Sem inativas rurais</span>`
           : ""
       }
     `;
@@ -425,7 +424,7 @@ export function registerQgisInteractiveMapEngine() {
     if (!map) return;
     const container = map.getContainer();
     if (container) {
-      container.style.backgroundColor = "#0B0F14";
+      container.style.backgroundColor = "#2C4456";
     }
     if (!tileLayer) {
       tileLayer = L.tileLayer(BASEMAP_XYZ_URL, {
@@ -451,19 +450,19 @@ export function registerQgisInteractiveMapEngine() {
       return {
         fill: true,
         fillColor: lerpColor(cLow, cHigh, norm),
-        fillOpacity: isHov ? 0.35 : 0.66,
+        fillOpacity: isHov ? 0.38 : 0.68,
         color: isHov ? "#DFF2B6" : "#2F6C7A",
-        weight: isHov ? 2.6 : 1.2
+        weight: isHov ? 2.8 : 1.2
       };
     }
 
     const isCurrentUf = sg === GIS.uf;
     return {
       fill: true,
-      fillColor: isCurrentUf ? "transparent" : "#020617",
-      fillOpacity: isCurrentUf ? 0.0 : 0.16,
-      color: isCurrentUf ? "#38bdf8" : "rgba(255, 255, 255, 0.45)",
-      weight: isCurrentUf ? 2.4 : 0.8,
+      fillColor: isCurrentUf ? "transparent" : "#2C4456",
+      fillOpacity: isCurrentUf ? 0.0 : 0.22,
+      color: isCurrentUf ? "#DFF2B6" : "rgba(255, 255, 255, 0.45)",
+      weight: isCurrentUf ? 2.6 : 0.8,
       interactive: !isCurrentUf
     };
   }
@@ -491,14 +490,12 @@ export function registerQgisInteractiveMapEngine() {
     const isSelected = GIS.level === 3 && GIS.munCode === cod;
     const isHovered = GIS.hoveredId === cod;
 
-    // No hover/toque ou no município em foco no Nível 3: retira totalmente o preenchimento (0% cor)
-    // preservando apenas o contorno nítido sobre a imagem do Google Satellite Hybrid
     if (isSelected || isHovered) {
       return {
         fill: true,
         fillColor: "transparent",
         fillOpacity: 0.0,
-        color: isSelected ? "#38bdf8" : "#fde047",
+        color: isSelected ? "#DFF2B6" : "#FFFFFF",
         weight: isSelected ? 3.4 : 2.6
       };
     }
@@ -506,8 +503,8 @@ export function registerQgisInteractiveMapEngine() {
     if (val === null || val === 0) {
       return {
         fill: true,
-        fillColor: "#e2e8f0",
-        fillOpacity: GIS.level === 3 ? 0.04 : 0.07,
+        fillColor: "#EDEDED",
+        fillOpacity: GIS.level === 3 ? 0.04 : 0.08,
         color: GIS.level === 3 ? "rgba(255, 255, 255, 0.42)" : "rgba(255, 255, 255, 0.62)",
         weight: GIS.level === 3 ? 0.7 : 0.85
       };
@@ -797,12 +794,12 @@ export function registerQgisInteractiveMapEngine() {
             </div>
             <div class="gis-mini-kpi">
               <div class="k-lbl">Paralisadas / Extintas</div>
-              <div class="k-val" style="color:var(--c-par)">${fmtInt(vm.paralisadas2025)} <span style="color:var(--muted);font-weight:400">/</span> <span style="color:var(--c-ext)">${fmtInt(vm.extintasTotal)}</span></div>
+              <div class="k-val" style="color:var(--c-par)">${fmtInt(vm.paralisadas2025)} <span style="color:var(--muted);font-weight:400">/</span> <span style="color:var(--c-ext-ink)">${fmtInt(vm.extintasTotal)}</span></div>
               <div class="k-note">Paral. em 2025 / Extintas década</div>
             </div>
           </div>
 
-          <div id="gisEncryptedMunBox" style="padding:12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border)">
+          <div id="gisEncryptedMunBox" style="padding:12px;border-radius:0;background:var(--bg-subtle);border:1px solid var(--border)">
             <div style="font-size:11px;color:var(--muted)" class="mono">🔒 Descriptografando série anual e escolas do município (AES-256-GCM)...</div>
           </div>
 
@@ -846,16 +843,16 @@ export function registerQgisInteractiveMapEngine() {
               const ptsAct = series.map((r, i) => `${px(i).toFixed(1)},${py(r[2] || 0).toFixed(1)}`).join(" ");
               const ptsInat = series.map((r, i) => `${px(i).toFixed(1)},${py(r[3] || 0).toFixed(1)}`).join(" ");
               svgHtml = `
-                <div style="font-size:11px;font-weight:750;text-transform:uppercase;color:var(--muted);margin-bottom:6px">
-                  Curva Anual Municipal (${series[0][0]}–${series[series.length - 1][0]}) · Verde=Ativas | Âmbar=Inativas
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px">
+                  Curva Anual Municipal (${series[0][0]}–${series[series.length - 1][0]}) · Contínua = Ativas · Tracejada = Inativas
                 </div>
                 <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">
                   <line x1="${padL}" y1="${padT + ih}" x2="${w - padR}" y2="${padT + ih}" stroke="var(--border)" stroke-width="1"/>
                   <text x="${padL - 5}" y="${padT + 9}" text-anchor="end" font-size="10" fill="var(--muted)">${fmtInt(maxV)}</text>
                   <text x="${padL}" y="${h - 4}" font-size="10" fill="var(--muted)">${series[0][0]}</text>
                   <text x="${w - padR}" y="${h - 4}" text-anchor="end" font-size="10" fill="var(--muted)">${series[series.length - 1][0]}</text>
-                  <polyline fill="none" stroke="var(--c-active)" stroke-width="2.4" points="${ptsAct}"/>
-                  <polyline fill="none" stroke="var(--c-par)" stroke-width="2.4" points="${ptsInat}"/>
+                  <polyline fill="none" stroke="var(--c-active)" stroke-width="2.5" points="${ptsAct}"/>
+                  <polyline fill="none" stroke="var(--c-par)" stroke-width="2.2" stroke-dasharray="5 3" points="${ptsInat}"/>
                 </svg>
               `;
             }
@@ -904,9 +901,10 @@ export function registerQgisInteractiveMapEngine() {
   function buildSchoolTimelineHtml(mask) {
     return String(mask || "0000000000").split("").map((ch, idx) => {
       const isExt = ch === "3" || ch === "4";
-      const col = ch === "1" ? "#10B981" : ch === "2" ? "#F59E0B" : isExt ? "#F43F5E" : "rgba(255,255,255,0.22)";
+      const col = ch === "1" ? "#DFF2B6" : ch === "2" ? "#EDEDED" : isExt ? "#544B47" : "rgba(255, 255, 255, 0.16)";
+      const bdr = isExt ? "border:1px solid rgba(255, 255, 255, 0.55);" : "";
       const stLbl = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : isExt ? "Extinta" : "Sem registro";
-      return `<span title="${2016 + idx}: ${stLbl}" style="flex:1;height:7px;border-radius:1px;background:${col}"></span>`;
+      return `<span title="${2016 + idx}: ${stLbl}" style="flex:1;height:8px;${bdr}background:${col}"></span>`;
     }).join("");
   }
 
@@ -918,9 +916,9 @@ export function registerQgisInteractiveMapEngine() {
     schoolPointsLayer = L.layerGroup().addTo(map);
 
     const trajMeta = {
-      ativas: { label: "Ativas", color: "#10B981", offset: [-1, 0.7] },
-      inativas: { label: "Inativas", color: "#F59E0B", offset: [1, 0.7] },
-      extintas: { label: "Extintas", color: "#F43F5E", offset: [0, -0.95] }
+      ativas: { label: "Ativas", symbol: "●", color: "#DFF2B6", border: "#2C4456", countInk: "#2C4456", offset: [-1, 0.7] },
+      inativas: { label: "Inativas", symbol: "◐", color: "#EDEDED", border: "#2F6C7A", countInk: "#2C4456", offset: [1, 0.7] },
+      extintas: { label: "Extintas", symbol: "✕", color: "#544B47", border: "#FFFFFF", countInk: "#FFFFFF", offset: [0, -0.95] }
     };
     const grouped = { ativas: [], inativas: [], extintas: [] };
 
@@ -934,33 +932,33 @@ export function registerQgisInteractiveMapEngine() {
         const marker = L.circleMarker([geo[0], geo[1]], {
           radius: 6.5,
           fillColor: meta.color,
-          color: "#FFFFFF",
-          weight: 1.8,
+          color: meta.border,
+          weight: 2,
           opacity: 1,
-          fillOpacity: 0.94
+          fillOpacity: 0.96
         });
         const alertHtml = s[9] >= 2
-          ? `<span style="font-size:10px;padding:1px 5px;background:rgba(244,63,94,0.2);color:#FDA4AF;font-weight:700">⚠️ Ativa s/ equipe</span>`
+          ? `<span style="font-size:10px;padding:1px 6px;background:#544B47;color:#FFFFFF;border:1px solid #EDEDED;font-weight:700">⚠️ Ativa s/ equipe</span>`
           : s[9] === 1
-            ? `<span style="font-size:10px;padding:1px 5px;background:rgba(245,158,11,0.2);color:#FCD34D;font-weight:700">Cód. 88888</span>`
+            ? `<span style="font-size:10px;padding:1px 6px;background:#2F6C7A;color:#DFF2B6;border:1px solid #DFF2B6;font-weight:700">Cód. 88888</span>`
             : "";
         const popupHtml = `
-          <div style="min-width:230px;max-width:290px;font-size:11.5px;line-height:1.4">
+          <div style="min-width:230px;max-width:290px;font-size:12px;line-height:1.4">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:4px">
-              <strong style="color:#DFF2B6;font-size:12.5px">${escHtml(s[1])}</strong>
-              <span class="mono" style="font-size:10px;opacity:0.8">#${escHtml(code)}</span>
+              <strong style="color:#DFF2B6;font-size:13px">${escHtml(s[1])}</strong>
+              <span class="mono" style="font-size:10.5px;opacity:0.85">#${escHtml(code)}</span>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px;font-size:10.5px">
-              <span style="padding:1px 6px;background:${meta.color};color:#15222C;font-weight:800">${meta.label}</span>
-              <span style="opacity:0.85">${escHtml(depLabels[s[4]] || "Municipal")}</span>
-              <span style="opacity:0.75">· ${escHtml(geo[2] || "QGIS")}</span>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px;font-size:11px">
+              <span style="padding:1px 6px;background:${meta.color};color:${meta.countInk};border:1px solid ${meta.border};font-weight:700">${meta.symbol} ${meta.label}</span>
+              <span style="opacity:0.88">${escHtml(depLabels[s[4]] || "Municipal")}</span>
+              <span style="opacity:0.78">· ${escHtml(geo[2] || "QGIS")}</span>
               ${alertHtml}
             </div>
-            <div style="font-size:11px;margin-bottom:5px">
+            <div style="font-size:11.5px;margin-bottom:5px">
               Matrículas: <strong>${fmtInt(s[6])}</strong> · Docentes: <strong>${fmtInt(s[7])}</strong>
             </div>
-            ${geo[3] ? `<div style="font-size:10px;opacity:0.8;margin-bottom:6px">📍 ${escHtml(geo[3])}</div>` : ""}
-            <div style="font-size:9.5px;opacity:0.75;margin-bottom:3px">Trajetória 2016–2025:</div>
+            ${geo[3] ? `<div style="font-size:10.5px;opacity:0.84;margin-bottom:6px">📍 ${escHtml(geo[3])}</div>` : ""}
+            <div style="font-size:10px;opacity:0.82;margin-bottom:3px">Trajetória 2016–2025:</div>
             <div style="display:flex;gap:2px">${buildSchoolTimelineHtml(s[5])}</div>
           </div>
         `;
@@ -992,9 +990,9 @@ export function registerQgisInteractiveMapEngine() {
       const pin = L.marker([lat, lng], {
         icon: L.divIcon({
           className: "gis-traj-pin",
-          html: `<div class="gis-traj-pin-pill" style="--pin-color:${meta.color}"><span class="gis-traj-pin-dot"></span><span>${meta.label}</span><span class="gis-traj-pin-count">${fmtInt(list.length)}</span></div>`,
-          iconSize: [120, 28],
-          iconAnchor: [60, 14]
+          html: `<div class="gis-traj-pin-pill" style="--pin-color:${meta.color};--pin-border:${meta.border};--pin-count-ink:${meta.countInk}"><span class="gis-traj-pin-dot"></span><span>${meta.symbol} ${meta.label}</span><span class="gis-traj-pin-count">${fmtInt(list.length)}</span></div>`,
+          iconSize: [130, 28],
+          iconAnchor: [65, 14]
         })
       });
 
@@ -1002,27 +1000,27 @@ export function registerQgisInteractiveMapEngine() {
         const q = qText.trim().toLowerCase();
         const filtered = q ? list.filter((s) => `${s[0]} ${s[1]}`.toLowerCase().includes(q)) : list;
         return filtered.slice(0, 60).map((s) => `
-          <div style="padding:6px 8px;background:rgba(21,34,44,0.65);border:1px solid rgba(47,108,122,0.7);margin-bottom:5px">
+          <div style="padding:6px 8px;background:rgba(44, 68, 86, 0.92);border:1px solid #2F6C7A;margin-bottom:5px">
             <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start">
-              <strong style="font-size:11px;color:#FFFFFF;line-height:1.25">${escHtml(s[1])}</strong>
-              <span class="mono" style="font-size:9.5px;color:#DFF2B6">#${escHtml(s[0])}</span>
+              <strong style="font-size:11.5px;color:#FFFFFF;line-height:1.25">${escHtml(s[1])}</strong>
+              <span class="mono" style="font-size:10px;color:#DFF2B6">#${escHtml(s[0])}</span>
             </div>
-            <div style="font-size:10px;opacity:0.82;margin:3px 0">
+            <div style="font-size:10.5px;color:#EDEDED;margin:3px 0">
               ${escHtml(depLabels[s[4]] || "Municipal")} · Matr.: <strong>${fmtInt(s[6])}</strong> · Doc.: <strong>${fmtInt(s[7])}</strong>
             </div>
             <div style="display:flex;gap:2px;margin-top:3px">${buildSchoolTimelineHtml(s[5])}</div>
           </div>
-        `).join("") + (filtered.length > 60 ? `<div style="font-size:10px;opacity:0.75;text-align:center">+ ${fmtInt(filtered.length - 60)} escolas (use a busca acima)</div>` : "");
+        `).join("") + (filtered.length > 60 ? `<div style="font-size:10.5px;color:#EDEDED;text-align:center">+ ${fmtInt(filtered.length - 60)} escolas (use a busca acima)</div>` : "");
       };
 
       const uid = `trajPop_${traj}_${String(munProps?.codarea || "m")}`;
       pin.bindPopup(() => `
-        <div style="min-width:270px;max-width:320px;font-size:11.5px">
+        <div style="min-width:270px;max-width:320px;font-size:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-            <strong style="color:#DFF2B6;font-size:12.5px">Escolas ${meta.label} (${fmtInt(list.length)})</strong>
-            <span style="font-size:9.5px;opacity:0.8">Agrupadas no município</span>
+            <strong style="color:#DFF2B6;font-size:13px">${meta.symbol} Escolas ${meta.label} (${fmtInt(list.length)})</strong>
+            <span style="font-size:10px;color:#EDEDED">Agrupadas no município</span>
           </div>
-          <input id="${uid}_inp" type="text" placeholder="Filtrar escola neste grupo..." style="width:100%;box-sizing:border-box;padding:5px 8px;margin-bottom:6px;font-size:11px;background:#1B2E3B;color:#FFFFFF;border:1px solid #2F6C7A"/>
+          <input id="${uid}_inp" type="text" placeholder="Filtrar escola neste grupo..." style="width:100%;box-sizing:border-box;padding:5px 8px;margin-bottom:6px;font-size:11.5px;background:#2C4456;color:#FFFFFF;border:1px solid #2F6C7A"/>
           <div id="${uid}_lst" style="max-height:220px;overflow-y:auto;padding-right:2px">${renderGroupList("")}</div>
         </div>
       `, { maxWidth: 340, className: "gis-school-popup" });

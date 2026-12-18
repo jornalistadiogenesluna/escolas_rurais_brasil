@@ -343,7 +343,7 @@ window.__mountDashboardEngine = function() {
     const cTotal = getCssVar("--c-total");
     const cAct = getCssVar("--c-active");
     const cPar = getCssVar("--c-par");
-    const cExt = getCssVar("--c-ext");
+    const cExt = getCssVar("--c-ext-ink");
     const cGrid = getCssVar("--c-grid");
     const cMuted = getCssVar("--muted");
     const cInk = getCssVar("--ink");
@@ -352,15 +352,15 @@ window.__mountDashboardEngine = function() {
     let isPct = false;
     if (STATE.mainChartMode === "status") {
       series = [
-        { key: "total_escolas_rurais", label: "Total Rural", color: cTotal, fill: false },
-        { key: "escolas_rurais_ativas", label: "Ativas (Cód. 1)", color: cAct, fill: true },
-        { key: "escolas_rurais_inativas", label: "Inativas (Códs. 2,3,4)", color: cPar, fill: true }
+        { key: "total_escolas_rurais", label: "Total Rural", color: cTotal, fill: false, dash: "" },
+        { key: "escolas_rurais_ativas", label: "Ativas (Cód. 1)", color: cAct, fill: true, dash: "" },
+        { key: "escolas_rurais_inativas", label: "Inativas (Códs. 2,3,4)", color: cPar, fill: true, dash: "5 3" }
       ];
     } else if (STATE.mainChartMode === "inat_split") {
       series = [
-        { key: "escolas_rurais_inativas", label: "Inativas Total", color: cTotal, fill: false },
-        { key: "escolas_rurais_paralisadas", label: "Paralisadas (Cód. 2)", color: cPar, fill: true },
-        { key: "escolas_rurais_extintas", label: "Extintas (Códs. 3,4)", color: cExt, fill: true }
+        { key: "escolas_rurais_inativas", label: "Inativas Total", color: cTotal, fill: false, dash: "" },
+        { key: "escolas_rurais_paralisadas", label: "Paralisadas (Cód. 2)", color: cAct, fill: true, dash: "5 3" },
+        { key: "escolas_rurais_extintas", label: "Extintas (Códs. 3,4)", color: cExt, fill: true, dash: "2 3" }
       ];
     } else {
       isPct = true;
@@ -370,6 +370,7 @@ window.__mountDashboardEngine = function() {
           label: "% Inatividade sobre Total Rural",
           color: cPar,
           fill: true,
+          dash: "5 3",
           getter: d => d.total_escolas_rurais ? (d.escolas_rurais_inativas * 100.0) / d.total_escolas_rurais : 0
         },
         {
@@ -377,6 +378,7 @@ window.__mountDashboardEngine = function() {
           label: "% Ativas sobre Total Rural",
           color: cAct,
           fill: false,
+          dash: "",
           getter: d => d.total_escolas_rurais ? (d.escolas_rurais_ativas * 100.0) / d.total_escolas_rurais : 0
         }
       ];
@@ -418,7 +420,8 @@ window.__mountDashboardEngine = function() {
         const areaD = `${pathD} L${pts[pts.length - 1][0].toFixed(1)},${(T + ph).toFixed(1)} L${pts[0][0].toFixed(1)},${(T + ph).toFixed(1)} Z`;
         svg += `<path d="${areaD}" fill="${s.color}" fill-opacity="0.10"></path>`;
       }
-      svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>`;
+      const dashAttr = s.dash ? ` stroke-dasharray="${s.dash}"` : "";
+      svg += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="2.6"${dashAttr} stroke-linecap="round" stroke-linejoin="round"></path>`;
       pts.forEach(p => {
         svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.3" fill="var(--bg-surface)" stroke="${s.color}" stroke-width="2"></circle>`;
       });
@@ -522,19 +525,19 @@ window.__mountDashboardEngine = function() {
     const isDiverging = metric === "saldo_inat";
     const isDark = STATE.theme === "dark";
 
-    const colorLow = isDark ? "#163a3b" : "#e6f4f1";
+    const colorLow = isDark ? "#2F6C7A" : "#EDEDED";
     const colorHigh = metric === "total_fim"
-      ? (isDark ? "#3b82f6" : "#1e40af")
-      : (isDark ? "#f59e0b" : "#b45309");
+      ? (isDark ? "#DFF2B6" : "#2F6C7A")
+      : (isDark ? "#DFF2B6" : "#2C4456");
 
     function fillFor(v) {
       if (isDiverging) {
         if (v < 0) {
           const ratio = minVal < 0 ? Math.min(1, Math.abs(v) / (Math.abs(minVal) || 1)) : 0;
-          return interpolateColor(isDark ? "#1e293b" : "#eef2f0", isDark ? "#2dd4bf" : "#0f766e", ratio);
+          return interpolateColor(isDark ? "#2C4456" : "#EDEDED", isDark ? "#DFF2B6" : "#2F6C7A", ratio);
         }
         const ratio = maxVal > 0 ? Math.min(1, v / (maxVal || 1)) : 0;
-        return interpolateColor(isDark ? "#1e293b" : "#eef2f0", isDark ? "#fb7185" : "#be123c", ratio);
+        return interpolateColor(isDark ? "#2C4456" : "#EDEDED", "#544B47", ratio);
       }
       const rawT = (maxVal - minVal) > 0 ? (v - minVal) / (maxVal - minVal) : 0.5;
       const t = Math.pow(Math.max(0, Math.min(1, rawT)), 0.65);
@@ -584,7 +587,7 @@ window.__mountDashboardEngine = function() {
           <div class="hud-row"><span class="hud-k">Inativas (${hi})</span><span class="hud-v">${fmtInt(info.inatFim)} (${fmtDec(info.pctFim, 1)}%)</span></div>
           <div class="hud-row"><span class="hud-k">Saldo Inat. (${lo}→${hi})</span><span class="hud-v">${info.saldoInat >= 0 ? "+" : ""}${fmtInt(info.saldoInat)}</span></div>
           <div class="hud-row"><span class="hud-k">Únicas Inativas (Década)</span><span class="hud-v">${fmtInt(info.unicasInat)}</span></div>
-          <div style="margin-top:6px;font-size:10.5px;color:#93c5fd">Clique para filtrar este estado</div>
+          <div style="margin-top:6px;font-size:10.5px;color:#DFF2B6">Clique para filtrar este estado</div>
         `);
       });
       path.addEventListener("mousemove", moveHud);
@@ -775,8 +778,8 @@ window.__mountDashboardEngine = function() {
       const hPar = (T + ph) - yPar;
       const hExt = yPar - yTot;
       svg += `<g class="inat-stack" data-idx="${i}" style="cursor:pointer">
-        <rect x="${x.toFixed(1)}" y="${yPar.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, hPar).toFixed(1)}" rx="2" fill="${cPar}"></rect>
-        <rect x="${x.toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, hExt).toFixed(1)}" rx="2" fill="${cExt}"></rect>
+        <rect x="${x.toFixed(1)}" y="${yPar.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, hPar).toFixed(1)}" rx="0" fill="${cPar}" stroke="var(--ink)" stroke-opacity="0.22" stroke-width="0.6"></rect>
+        <rect x="${x.toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, hExt).toFixed(1)}" rx="0" fill="${cExt}" stroke="var(--ink)" stroke-opacity="0.45" stroke-width="0.8"></rect>
       </g>`;
       svg += `<text x="${(x + barW * 0.5).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="${cMuted}" class="num">${d.ano}</text>`;
     });
@@ -985,7 +988,7 @@ window.__mountDashboardEngine = function() {
     else rows.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
 
     const cAct = getCssVar("--c-active");
-    const cExt = getCssVar("--c-ext");
+    const cExtInk = getCssVar("--c-ext-ink");
     const cGrid = getCssVar("--c-grid");
     const cMuted = getCssVar("--muted");
     const cInk = getCssVar("--ink");
@@ -1008,14 +1011,15 @@ window.__mountDashboardEngine = function() {
       const cy = T + i * rowH + rowH * 0.5;
       const x0 = xOf(r.v0), x1 = xOf(r.v1);
       const isGood = STATE.dumbbellMetric === "inativas" ? r.delta <= 0 : r.delta >= 0;
-      const col = isGood ? cAct : cExt;
+      const col = isGood ? cAct : cExtInk;
+      const dash = isGood ? "" : ` stroke-dasharray="4 2"`;
       const isSel = STATE.uf === r.nome;
       svg += `<g class="db-row" data-uf="${r.uf}" style="cursor:pointer">
         <rect x="0" y="${(cy - rowH * 0.5).toFixed(1)}" width="${w}" height="${rowH}" fill="${isSel ? "var(--c-total-soft)" : "transparent"}"></rect>
-        <text x="${L - 10}" y="${(cy + 3.5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${isSel ? 800 : 600}" fill="${isSel ? "var(--c-total)" : cInk}">${r.nome} (${r.uf})</text>
-        <line x1="${x0.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${col}" stroke-width="2.4"></line>
+        <text x="${L - 10}" y="${(cy + 3.5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${isSel ? 800 : 600}" fill="${isSel ? "var(--c-active)" : cInk}">${r.nome} (${r.uf})</text>
+        <line x1="${x0.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${col}" stroke-width="2.4"${dash}></line>
         <circle cx="${x0.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="var(--bg-surface)" stroke="${cMuted}" stroke-width="1.8"></circle>
-        <circle cx="${x1.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.6" fill="${col}"></circle>
+        <circle cx="${x1.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.6" fill="${col}" stroke="var(--bg-surface)" stroke-width="1"></circle>
         <text x="${(w - 6).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="${col}" class="num">${r.delta >= 0 ? "+" : ""}${fmtInt(r.delta)} (${fmtPct(r.pct)})</text>
       </g>`;
     });
@@ -1049,7 +1053,10 @@ window.__mountDashboardEngine = function() {
     const hi = Math.max(STATE.anoIni, STATE.anoFim);
     const years = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].filter(y => y >= lo && y <= hi);
     const regs = ["Nordeste", "Sudeste", "Norte", "Sul", "Centro-Oeste"];
-    const regCols = [getCssVar("--c-par"), getCssVar("--c-total"), getCssVar("--c-active"), getCssVar("--c-doc"), getCssVar("--c-ext")];
+    const isDark = STATE.theme === "dark";
+    const regCols = isDark
+      ? ["#DFF2B6", "#2F6C7A", "#EDEDED", "#544B47", "#FFFFFF"]
+      : ["#2C4456", "#2F6C7A", "#DFF2B6", "#544B47", "#EDEDED"];
     const keyMap = { inativas: "escolas_rurais_inativas", ativas: "escolas_rurais_ativas", total: "total_escolas_rurais" };
     const field = keyMap[STATE.regionMetric];
 
@@ -1142,13 +1149,13 @@ window.__mountDashboardEngine = function() {
     const isDark = STATE.theme === "dark";
 
     function tileFill(v) {
-      if (v === null) return isDark ? "#192436" : "#edf0ec";
+      if (v === null) return isDark ? "#2C4456" : "#EDEDED";
       if (isDiv) {
-        if (v < 0) return interpolateColor(isDark ? "#1e293b" : "#f1f5f2", isDark ? "#2dd4bf" : "#0f766e", Math.min(1, Math.abs(v) / (Math.abs(minV) || 1)));
-        return interpolateColor(isDark ? "#1e293b" : "#f1f5f2", isDark ? "#fb7185" : "#be123c", Math.min(1, v / (maxV || 1)));
+        if (v < 0) return interpolateColor(isDark ? "#2C4456" : "#EDEDED", isDark ? "#DFF2B6" : "#2F6C7A", Math.min(1, Math.abs(v) / (Math.abs(minV) || 1)));
+        return interpolateColor(isDark ? "#2C4456" : "#EDEDED", "#544B47", Math.min(1, v / (maxV || 1)));
       }
-      const ratio = Math.pow(Math.max(0, v) / maxV, 0.55); // escala perceptual para evidenciar contrastes médios
-      return interpolateColor(isDark ? "#172133" : "#f1f5f2", isDark ? "#f59e0b" : "#b45309", ratio);
+      const ratio = Math.pow(Math.max(0, v) / maxV, 0.55);
+      return interpolateColor(isDark ? "#2C4456" : "#EDEDED", isDark ? "#DFF2B6" : "#2C4456", ratio);
     }
 
     const L = 112, R = 16, T = 26, B = 10, cellH = 22;
@@ -1165,7 +1172,7 @@ window.__mountDashboardEngine = function() {
     matrix.forEach((m, i) => {
       const y = T + i * cellH;
       const isSel = STATE.uf === m.nome;
-      svg += `<text x="${L - 8}" y="${(y + cellH * 0.65).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${isSel ? 800 : 600}" fill="${isSel ? "var(--c-total)" : cInk}">${m.nome} (${m.uf})</text>`;
+      svg += `<text x="${L - 8}" y="${(y + cellH * 0.65).toFixed(1)}" text-anchor="end" font-size="11" font-weight="${isSel ? 800 : 600}" fill="${isSel ? "var(--c-active)" : cInk}">${m.nome} (${m.uf})</text>`;
       m.cells.forEach((val, j) => {
         const x = L + j * cellW;
         const fill = tileFill(val);
@@ -1174,11 +1181,13 @@ window.__mountDashboardEngine = function() {
           ? Math.min(1, Math.abs(val) / (val < 0 ? (Math.abs(minV) || 1) : (maxV || 1)))
           : 0;
         const seqRatio = Math.pow(Math.max(0, val || 0) / maxV, 0.55);
-        const darkText = !isDark && (val === null || (isDiv ? divRatio < 0.52 : seqRatio < 0.65));
-        const txtCol = isDark ? "#f8fafc" : (darkText ? "#1e293b" : "#ffffff");
+        const isLightCell = isDark
+          ? (val !== null && (isDiv ? (val < 0 && divRatio > 0.52) : seqRatio > 0.55))
+          : (val === null || (isDiv ? divRatio < 0.50 : seqRatio < 0.52));
+        const txtCol = isLightCell ? "#2C4456" : "#FFFFFF";
         svg += `<g class="hm-cell" data-uf="${m.uf}" data-ano="${years[j]}" data-val="${val === null ? "" : val}" style="cursor:pointer">
-          <rect x="${(x + 1.5).toFixed(1)}" y="${(y + 1.5).toFixed(1)}" width="${(cellW - 3).toFixed(1)}" height="${(cellH - 3).toFixed(1)}" rx="4" fill="${fill}"></rect>
-          <text x="${(x + cellW * 0.5).toFixed(1)}" y="${(y + cellH * 0.66).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="${txtCol}" class="num">${txt}</text>
+          <rect x="${(x + 1.5).toFixed(1)}" y="${(y + 1.5).toFixed(1)}" width="${(cellW - 3).toFixed(1)}" height="${(cellH - 3).toFixed(1)}" rx="0" fill="${fill}" stroke="var(--border-subtle)" stroke-width="0.5"></rect>
+          <text x="${(x + cellW * 0.5).toFixed(1)}" y="${(y + cellH * 0.66).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${txtCol}" class="num">${txt}</text>
         </g>`;
       });
     });
@@ -1279,7 +1288,7 @@ window.__mountDashboardEngine = function() {
       return `
         <div style="display:grid;grid-template-columns:46px 1fr 78px;align-items:center;gap:8px;margin-bottom:6px;font-size:11.5px">
           <strong class="mono" style="color:var(--ink)">${escHtml(r.SG_UF)}</strong>
-          <div style="height:10px;border-radius:999px;background:var(--bg-subtle);display:flex;overflow:hidden">
+          <div style="height:10px;border-radius:0;background:var(--bg-subtle);border:1px solid var(--border-subtle);display:flex;overflow:hidden">
             <span style="width:${wSem.toFixed(1)}%;background:var(--c-ext)" title="Ativas s/ equipe: ${fmtInt(vSem)}"></span>
             <span style="width:${wCod.toFixed(1)}%;background:var(--c-par)" title="Cód. 88888: ${fmtInt(vCod)}"></span>
           </div>
@@ -1292,15 +1301,17 @@ window.__mountDashboardEngine = function() {
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:12px">
         <div class="infog-stat-box" style="border-left:3px solid var(--c-ext)">
           <div class="infog-stat-lbl">Ativas s/ Equipe ou Alunos</div>
-          <div class="infog-stat-val" style="color:var(--c-ext)">${fmtInt(totSemEq)} <span style="font-size:10.5px;font-weight:500;color:var(--muted)">registros</span></div>
+          <div class="infog-stat-val" style="color:var(--c-ext-ink)">${fmtInt(totSemEq)} <span style="font-size:10.5px;font-weight:500;color:var(--muted)">registros</span></div>
         </div>
         <div class="infog-stat-box" style="border-left:3px solid var(--c-par)">
           <div class="infog-stat-lbl">Registros Cód. 88888</div>
           <div class="infog-stat-val" style="color:var(--c-par)">${fmtInt(tot88888)} <span style="font-size:10.5px;font-weight:500;color:var(--muted)">registros</span></div>
         </div>
       </div>
-      <div style="font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted);margin-bottom:6px">
-        Concentração Estadual de Alertas (Rubi = Sem Equipe/Alunos · Âmbar = Cód. 88888)
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <span>Concentração Estadual:</span>
+        <span style="display:inline-flex;align-items:center;gap:4px"><span class="swatch" style="background:var(--c-ext)"></span>Sem Equipe/Alunos</span>
+        <span style="display:inline-flex;align-items:center;gap:4px"><span class="swatch" style="background:var(--c-par)"></span>Cód. 88888</span>
       </div>
       <div>${barsHtml || '<div style="color:var(--muted);font-size:12px">Sem alertas registrados para o filtro atual.</div>'}</div>
     `;
@@ -1337,7 +1348,7 @@ window.__mountDashboardEngine = function() {
 
     grid.innerHTML = rows.map(r => {
       const sel = STATE.uf === r.NO_UF;
-      const saldoCol = r.saldo_inat <= 0 ? "var(--c-active)" : "var(--c-ext)";
+      const saldoCol = r.saldo_inat <= 0 ? "var(--c-active)" : "var(--c-ext-ink)";
       const saldoSign = r.saldo_inat > 0 ? "+" : "";
       return `
         <article class="infog-uf-card${sel ? " is-selected" : ""}" data-uf="${escHtml(r.NO_UF)}" role="button" tabindex="0">
@@ -1354,7 +1365,7 @@ window.__mountDashboardEngine = function() {
               <span style="color:var(--muted)">Taxa de Inatividade na Década</span>
               <strong class="mono" style="color:var(--c-par)">${fmtDec(r.pct_inat, 1)}%</strong>
             </div>
-            <div style="height:8px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border);overflow:hidden">
+            <div style="height:8px;border-radius:0;background:var(--bg-surface);border:1px solid var(--border);overflow:hidden">
               <div style="height:100%;width:${Math.min(100, r.pct_inat).toFixed(1)}%;background:linear-gradient(90deg,var(--c-par),var(--c-ext))"></div>
             </div>
           </div>
@@ -1433,8 +1444,8 @@ window.__mountDashboardEngine = function() {
       { key: "Permanece Paralisada até 2025", label: "Permanece Paralisada até 2025", val: sumTraj("Permanece Paralisada até 2025"), color: getCssVar("--c-par") },
       { key: "Reativada temporariamente (hiato) e reinativada", label: "Reativada (hiato) e reinativada", val: sumTraj("Reativada temporariamente (hiato) e reinativada"), color: getCssVar("--c-active") },
       { key: "Deixou de constar após Paralisada (provável reativação)", label: "Saída pós-paralisada (provável retorno)", val: sumTraj("Deixou de constar após Paralisada (provável reativação)"), color: getCssVar("--c-total") },
-      { key: "Permanece inativa até 2025 (Paralisada -> Extinta)", label: "Paralisada → Extinta até 2025", val: sumTraj("Permanece inativa até 2025 (Paralisada -> Extinta)"), color: getCssVar("--c-ext") },
-      { key: "Permanece Extinta até 2025", label: "Permanece Extinta até 2025", val: sumTraj("Permanece Extinta até 2025"), color: "#881337" }
+      { key: "Permanece inativa até 2025 (Paralisada -> Extinta)", label: "Paralisada → Extinta até 2025", val: sumTraj("Permanece inativa até 2025 (Paralisada -> Extinta)"), color: "#2F6C7A" },
+      { key: "Permanece Extinta até 2025", label: "Permanece Extinta até 2025", val: sumTraj("Permanece Extinta até 2025"), color: "#544B47" }
     ];
 
     return {
@@ -1506,29 +1517,25 @@ window.__mountDashboardEngine = function() {
     const yBase = topY, yNew = topY + hBase + 12;
 
     let svg = "";
-    // Nós esquerdos (Origem)
-    svg += `<rect x="${xL}" y="${yBase}" width="${wL}" height="${hBase}" rx="6" fill="var(--c-total)" fill-opacity="0.88"/>
-      <text x="${xL + 10}" y="${yBase + 18}" font-size="11" font-weight="700" fill="#fff">Base 2016</text>
-      <text x="${xL + 10}" y="${yBase + 34}" font-size="12" font-weight="800" fill="#fff" class="num">${fmtInt(s.base2016)}</text>`;
-    svg += `<rect x="${xL}" y="${yNew}" width="${wL}" height="${hNew}" rx="6" fill="var(--c-doc)" fill-opacity="0.88"/>
-      <text x="${xL + 10}" y="${yNew + 18}" font-size="11" font-weight="700" fill="#fff">Novas (2017–25)</text>
-      <text x="${xL + 10}" y="${yNew + 34}" font-size="12" font-weight="800" fill="#fff" class="num">${fmtInt(s.entradas17_25)}</text>`;
+    svg += `<rect x="${xL}" y="${yBase}" width="${wL}" height="${hBase}" rx="0" fill="#2F6C7A" stroke="#DFF2B6" stroke-width="1"/>
+      <text x="${xL + 10}" y="${yBase + 18}" font-size="11" font-weight="700" fill="#FFFFFF">Base 2016</text>
+      <text x="${xL + 10}" y="${yBase + 34}" font-size="12" font-weight="800" fill="#DFF2B6" class="num">${fmtInt(s.base2016)}</text>`;
+    svg += `<rect x="${xL}" y="${yNew}" width="${wL}" height="${hNew}" rx="0" fill="#544B47" stroke="#EDEDED" stroke-width="1"/>
+      <text x="${xL + 10}" y="${yNew + 18}" font-size="11" font-weight="700" fill="#FFFFFF">Novas (2017–25)</text>
+      <text x="${xL + 10}" y="${yNew + 34}" font-size="12" font-weight="800" fill="#DFF2B6" class="num">${fmtInt(s.entradas17_25)}</text>`;
 
-    // Nó central
-    svg += `<rect x="${xM}" y="${topY}" width="${wM}" height="${usableH}" rx="8" fill="var(--ink)" fill-opacity="0.90"/>
-      <text x="${xM + wM * 0.5}" y="${topY + usableH * 0.44}" text-anchor="middle" font-size="11" font-weight="700" fill="#cbd5e1">Coorte Única</text>
-      <text x="${xM + wM * 0.5}" y="${topY + usableH * 0.54}" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff" class="num">${fmtInt(s.unicasMun)}</text>`;
+    svg += `<rect x="${xM}" y="${topY}" width="${wM}" height="${usableH}" rx="0" fill="#2C4456" stroke="#2F6C7A" stroke-width="2"/>
+      <text x="${xM + wM * 0.5}" y="${topY + usableH * 0.44}" text-anchor="middle" font-size="11" font-weight="700" fill="#EDEDED">Coorte Única</text>
+      <text x="${xM + wM * 0.5}" y="${topY + usableH * 0.54}" text-anchor="middle" font-size="16" font-weight="800" fill="#DFF2B6" class="num">${fmtInt(s.unicasMun)}</text>`;
 
-    // Fitas Esquerda -> Centro
     const curve = (x0, y0a, y0b, x1, y1a, y1b, col) => {
       const mx = (x0 + x1) * 0.5;
       return `<path d="M${x0},${y0a} C${mx},${y0a} ${mx},${y1a} ${x1},${y1a} L${x1},${y1b} C${mx},${y1b} ${mx},${y0b} ${x0},${y0b} Z" fill="${col}" fill-opacity="0.24"/>`;
     };
     const midSplit = topY + (s.base2016 / total) * usableH;
-    svg += curve(xL + wL, yBase, yBase + hBase, xM, topY, midSplit, "var(--c-total)");
-    svg += curve(xL + wL, yNew, yNew + hNew, xM, midSplit, botY, "var(--c-doc)");
+    svg += curve(xL + wL, yBase, yBase + hBase, xM, topY, midSplit, "#2F6C7A");
+    svg += curve(xL + wL, yNew, yNew + hNew, xM, midSplit, botY, "#544B47");
 
-    // Nós direitos (6 destinos) — altura mínima legível com normalização proporcional para caber em availH
     const activeOutcomes = s.outcomes.filter(o => o.val > 0);
     const gap = 8;
     const availH = usableH - gap * Math.max(0, activeOutcomes.length - 1);
@@ -1540,7 +1547,7 @@ window.__mountDashboardEngine = function() {
       const boxH = rawHeights[idx] * hScale;
       const midSliceH = (o.val / total) * usableH;
       svg += curve(xM + wM, curMidY, curMidY + midSliceH, xR, curY, curY + boxH, o.color);
-      svg += `<rect x="${xR}" y="${curY.toFixed(1)}" width="12" height="${boxH.toFixed(1)}" rx="3" fill="${o.color}"/>`;
+      svg += `<rect x="${xR}" y="${curY.toFixed(1)}" width="12" height="${boxH.toFixed(1)}" rx="0" fill="${o.color}" stroke="var(--border-subtle)" stroke-width="0.8"/>`;
       const pct = fmtDec((o.val * 100.0) / total, 1);
       const textCenterY = curY + boxH * 0.5;
       svg += `<text x="${xR + 18}" y="${(textCenterY - 2).toFixed(1)}" font-size="11" font-weight="700" fill="var(--ink)">${escHtml(o.label)}</text>`;
@@ -1551,13 +1558,14 @@ window.__mountDashboardEngine = function() {
 
     flowEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Fluxo longitudinal das escolas inativas">${svg}</svg>`;
 
-    // 2. Faixas de Duração (Paralisadas em 2025) + Desfecho das Reativadas
+    // 2. Faixas de Duração (Paralisadas em 2025) + Desfecho das Reativadas (100% nas 6 cores oficiais)
     const durEl = document.getElementById("chartDurationBands");
+    const isDarkTheme = STATE.theme === "dark";
     const bands = [
       { label: "1 a 2 anos", val: s.f1_2, color: "#DFF2B6" },
-      { label: "3 a 5 anos", val: s.f3_5, color: "#7CC6B8" },
-      { label: "6 a 9 anos", val: s.f6_9, color: "#2F6C7A" },
-      { label: "10 anos (2016–2025)", val: s.f10, color: "#D97706" }
+      { label: "3 a 5 anos", val: s.f3_5, color: isDarkTheme ? "#EDEDED" : "#2F6C7A" },
+      { label: "6 a 9 anos", val: s.f6_9, color: isDarkTheme ? "#2F6C7A" : "#2C4456" },
+      { label: "10 anos (2016–2025)", val: s.f10, color: "#544B47" }
     ];
     const dw = 960, dh = 340;
     const R = 98, C = 2 * Math.PI * R;
@@ -1575,7 +1583,7 @@ window.__mountDashboardEngine = function() {
       dSvg += `<circle class="traj-ring-seg" data-kind="band" data-idx="${i}" cx="${cx1}" cy="${cy1}" r="${R}" fill="none" stroke="${b.color}" stroke-width="26" stroke-dasharray="${segLen.toFixed(1)} ${(C - segLen).toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 ${cx1} ${cy1})" style="cursor:pointer"></circle>`;
       const ly = 96 + i * 48;
       dSvg += `<g class="traj-ring-seg" data-kind="band" data-idx="${i}" style="cursor:pointer">
-        <rect x="282" y="${ly - 12}" width="12" height="12" fill="${b.color}"></rect>
+        <rect x="282" y="${ly - 12}" width="12" height="12" fill="${b.color}" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1"></rect>
         <text x="302" y="${ly - 2}" font-size="12.5" font-weight="700" fill="var(--ink)">${b.label}</text>
         <text x="302" y="${ly + 16}" font-size="13" font-weight="700" fill="var(--muted)" class="num">${fmtInt(b.val)} · ${pct}%</text>
       </g>`;
@@ -1587,11 +1595,11 @@ window.__mountDashboardEngine = function() {
     const permFrac = s.permAtivas / retTot;
     const reincFrac = Math.max(0, 1 - permFrac);
     const outcomes = [
-      { label: "Permaneceram ativas", val: s.permAtivas, frac: permFrac, color: "#DFF2B6" },
-      { label: "Reincidiram", val: s.reincid, frac: reincFrac, color: "#D97706" }
+      { label: "Permaneceram ativas", val: s.permAtivas, frac: permFrac, color: isDarkTheme ? "#DFF2B6" : "#2F6C7A" },
+      { label: "Reincidiram", val: s.reincid, frac: reincFrac, color: "#544B47" }
     ];
     const cx2 = 625, cy2 = 178;
-    dSvg += `<line x1="482" y1="22" x2="482" y2="318" stroke="var(--border-subtle)" stroke-opacity="0.55" />`;
+    dSvg += `<line x1="482" y1="22" x2="482" y2="318" stroke="var(--border-subtle)" stroke-opacity="0.65" />`;
     dSvg += `<text x="510" y="28" font-size="13.5" font-weight="700" fill="var(--ink)">Retorno &amp; Reincidência (${fmtInt(s.voltaram)})</text>`;
     dSvg += `<circle cx="${cx2}" cy="${cy2}" r="${R}" fill="none" stroke="var(--bg-subtle)" stroke-width="26"></circle>`;
     let acc2 = 0;
@@ -1603,7 +1611,7 @@ window.__mountDashboardEngine = function() {
       dSvg += `<circle class="traj-ring-seg" data-kind="out" data-idx="${i}" cx="${cx2}" cy="${cy2}" r="${R}" fill="none" stroke="${o.color}" stroke-width="26" stroke-dasharray="${segLen.toFixed(1)} ${(C - segLen).toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 ${cx2} ${cy2})" style="cursor:pointer"></circle>`;
       const ly = 132 + i * 74;
       dSvg += `<g class="traj-ring-seg" data-kind="out" data-idx="${i}" style="cursor:pointer">
-        <rect x="752" y="${ly - 12}" width="12" height="12" fill="${o.color}"></rect>
+        <rect x="752" y="${ly - 12}" width="12" height="12" fill="${o.color}" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1"></rect>
         <text x="772" y="${ly - 2}" font-size="12.5" font-weight="700" fill="var(--ink)">${o.label}</text>
         <text x="772" y="${ly + 20}" font-size="18" font-weight="700" fill="var(--ink)" class="num">${pct}%</text>
         <text x="842" y="${ly + 20}" font-size="12" fill="var(--muted)" class="num">(${fmtInt(o.val)})</text>
@@ -1631,10 +1639,10 @@ window.__mountDashboardEngine = function() {
     // 3. Fluxo Anual de Transições (Brasil)
     renderTransitionsChart();
 
-    // 4. Top 12 UFs por Destino Longitudinal
+    // 4. Trajetórias das escolas rurais por estado (27 UFs)
     renderTrajByUFChart();
 
-    // 5. Tabela de Amostras (300 Escolas)
+    // 5. Fichário de Escolas
     renderSchoolSamples();
   }
 
@@ -1645,7 +1653,7 @@ window.__mountDashboardEngine = function() {
     const series = [
       { key: "deixaram_de_constar_inativas", label: "Saíram da base de inativas", color: getCssVar("--c-active") },
       { key: "novas_inativas", label: "Novas inativas (1ª vez)", color: getCssVar("--c-total") },
-      { key: "retornaram_apos_hiato", label: "Retornaram após hiato ativo", color: getCssVar("--c-par") }
+      { key: "retornaram_apos_hiato", label: "Retornaram após hiato ativo", color: "#544B47" }
     ];
 
     const w = 620, h = 260, L = 48, R = 14, T = 18, B = 32;
@@ -1670,7 +1678,7 @@ window.__mountDashboardEngine = function() {
       series.forEach((s, j) => {
         const v = r[s.key];
         const y = yOf(v);
-        svg += `<rect x="${(gx + j * (barW + 2)).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${((T + ph) - y).toFixed(1)}" rx="2" fill="${s.color}" class="tr-bar" data-idx="${i}"></rect>`;
+        svg += `<rect x="${(gx + j * (barW + 2)).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${((T + ph) - y).toFixed(1)}" rx="0" fill="${s.color}" stroke="var(--ink)" stroke-opacity="0.28" stroke-width="0.6" class="tr-bar" data-idx="${i}"></rect>`;
       });
       svg += `<text x="${(L + (i + 0.5) * slotW).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="${cMuted}" class="num">${r.ano}</text>`;
     });
@@ -1729,8 +1737,8 @@ window.__mountDashboardEngine = function() {
       const yRet = yPar - hRet;
       const cx = x + bw / 2;
       svg += `<g class="traj-uf-row" data-uf="${r.uf}" style="cursor:pointer">
-        <rect x="${x.toFixed(1)}" y="${yExt.toFixed(1)}" width="${bw.toFixed(1)}" height="${hExt.toFixed(1)}" fill="${cExt}"></rect>
-        <rect x="${x.toFixed(1)}" y="${yPar.toFixed(1)}" width="${bw.toFixed(1)}" height="${hPar.toFixed(1)}" fill="${cPar}"></rect>
+        <rect x="${x.toFixed(1)}" y="${yExt.toFixed(1)}" width="${bw.toFixed(1)}" height="${hExt.toFixed(1)}" fill="${cExt}" stroke="var(--ink)" stroke-opacity="0.30" stroke-width="0.6"></rect>
+        <rect x="${x.toFixed(1)}" y="${yPar.toFixed(1)}" width="${bw.toFixed(1)}" height="${hPar.toFixed(1)}" fill="${cPar}" stroke="var(--ink)" stroke-opacity="0.20" stroke-width="0.5"></rect>
         <rect x="${x.toFixed(1)}" y="${yRet.toFixed(1)}" width="${bw.toFixed(1)}" height="${hRet.toFixed(1)}" fill="${cAct}"></rect>
         <text x="${cx.toFixed(1)}" y="${Math.max(11, yRet - 5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--muted)" class="num">${fmtInt(r.tot)}</text>
         <text x="${cx.toFixed(1)}" y="${(T + ph + 15).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${r.uf}</text>
@@ -1902,23 +1910,24 @@ window.__mountDashboardEngine = function() {
 
     grid.innerHTML = slice.map(s => {
       let badgeStyle = "background:var(--bg-subtle);color:var(--ink-2)";
-      if (s.trajetoria.includes("Ativa Regular")) badgeStyle = "background:var(--c-active-soft);color:var(--c-active)";
-      else if (s.trajetoria.includes("hiato") || s.trajetoria.includes("provável")) badgeStyle = "background:var(--c-total-soft);color:var(--c-total)";
-      else if (s.trajetoria.includes("Extinta")) badgeStyle = "background:var(--c-ext-soft);color:var(--c-ext)";
-      else if (s.trajetoria.includes("Paralisada")) badgeStyle = "background:var(--c-par-soft);color:var(--c-par)";
+      if (s.trajetoria.includes("Ativa Regular")) badgeStyle = "background:var(--c-active-soft);color:var(--c-active);border-color:var(--c-active)";
+      else if (s.trajetoria.includes("hiato") || s.trajetoria.includes("provável")) badgeStyle = "background:var(--c-total-soft);color:var(--c-total);border-color:var(--border)";
+      else if (s.trajetoria.includes("Extinta")) badgeStyle = "background:#544B47;color:#FFFFFF;border-color:#EDEDED";
+      else if (s.trajetoria.includes("Paralisada")) badgeStyle = "background:var(--c-par-soft);color:var(--c-par);border-color:var(--c-par)";
 
       const mask = String(s.mask || "0000000000");
       const cellsHtml = mask.split("").map((ch, idx) => {
         const isExt = ch === "3" || ch === "4";
-        const bg = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : isExt ? "var(--c-ext)" : "var(--border)";
+        const bg = ch === "1" ? "var(--c-active)" : ch === "2" ? "var(--c-par)" : isExt ? "#544B47" : "var(--border-subtle)";
+        const bdr = isExt ? "border:1px solid var(--ink);" : "";
         const stTxt = ch === "1" ? "Ativa" : ch === "2" ? "Paralisada" : isExt ? "Extinta" : "Sem registro";
-        return `<span class="timeline-10-cell" style="background:${bg}" title="${2016 + idx}: ${stTxt}"></span>`;
+        return `<span class="timeline-10-cell" style="background:${bg};${bdr}" title="${2016 + idx}: ${stTxt}"></span>`;
       }).join("");
 
       const alertBadge = s.alertFlag >= 2
-        ? `<span class="pill-traj" style="background:var(--c-ext-soft);color:var(--c-ext);border-color:transparent">⚠️ Ativa s/ equipe</span>`
+        ? `<span class="pill-traj" style="background:#544B47;color:#FFFFFF;border-color:#EDEDED">⚠️ Ativa s/ equipe</span>`
         : s.alertFlag === 1
-          ? `<span class="pill-traj" style="background:var(--c-par-soft);color:var(--c-par);border-color:transparent">Cód. 88888</span>`
+          ? `<span class="pill-traj" style="background:var(--c-par-soft);color:var(--c-par);border-color:var(--c-par)">Cód. 88888</span>`
           : "";
 
       const extraStats = s.mat !== null
@@ -1940,7 +1949,15 @@ window.__mountDashboardEngine = function() {
             ${alertBadge}
           </div>
           <div class="timeline-10-strip" aria-label="Status anual de 2016 a 2025">${cellsHtml}</div>
-          <div class="timeline-10-years"><span>2016</span><span>Verde=Ativa · Âmbar=Paral. · Rubi=Ext.</span><span>2025</span></div>
+          <div class="timeline-10-years">
+            <span>2016</span>
+            <span style="display:inline-flex;align-items:center;gap:6px">
+              <span style="display:inline-flex;align-items:center;gap:3px"><span class="swatch" style="width:7px;height:7px;background:var(--c-active)"></span>Ativa</span>
+              <span style="display:inline-flex;align-items:center;gap:3px"><span class="swatch" style="width:7px;height:7px;background:var(--c-par)"></span>Paral.</span>
+              <span style="display:inline-flex;align-items:center;gap:3px"><span class="swatch" style="width:7px;height:7px;background:#544B47"></span>Ext.</span>
+            </span>
+            <span>2025</span>
+          </div>
         </article>
       `;
     }).join("");
@@ -2006,7 +2023,7 @@ window.__mountDashboardEngine = function() {
       const extTot = m[5] || 0;
       const alertas = m[26] || 0;
       const inatRatio = Math.min(100, (unicasInat * 100.0) / Math.max(1, unicasTot));
-      const saldoColor = saldoAt < 0 ? "var(--c-ext)" : "var(--c-active)";
+      const saldoColor = saldoAt < 0 ? "var(--c-ext-ink)" : "var(--c-active)";
 
       return `
         <article class="infog-mun-card">
@@ -2023,7 +2040,7 @@ window.__mountDashboardEngine = function() {
               <span style="color:var(--muted)">Inatividade Acumulada (${fmtInt(unicasInat)}/${fmtInt(unicasTot)})</span>
               <strong class="mono" style="color:var(--c-par)">${fmtDec(inatRatio, 0)}%</strong>
             </div>
-            <div style="height:7px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border);overflow:hidden">
+            <div style="height:7px;border-radius:0;background:var(--bg-surface);border:1px solid var(--border);overflow:hidden">
               <div style="height:100%;width:${inatRatio.toFixed(1)}%;background:linear-gradient(90deg,var(--c-par),var(--c-ext))"></div>
             </div>
           </div>
@@ -2035,7 +2052,7 @@ window.__mountDashboardEngine = function() {
             </div>
             <div class="infog-stat-box">
               <div class="infog-stat-lbl">Paral. 25 / Extintas</div>
-              <div class="infog-stat-val" style="font-size:12.5px"><span style="color:var(--c-par)">${fmtInt(par25)}</span> / <span style="color:var(--c-ext)">${fmtInt(extTot)}</span></div>
+              <div class="infog-stat-val" style="font-size:12.5px"><span style="color:var(--c-par)">${fmtInt(par25)}</span> / <span style="color:var(--c-ext-ink)">${fmtInt(extTot)}</span></div>
             </div>
             <div class="infog-stat-box">
               <div class="infog-stat-lbl">Matrículas 2025</div>
@@ -2043,7 +2060,7 @@ window.__mountDashboardEngine = function() {
             </div>
             <div class="infog-stat-box">
               <div class="infog-stat-lbl">Docentes 2025</div>
-              <div class="infog-stat-val" style="font-size:12.5px">${fmtInt(doc25)}${alertas ? ` <span style="color:var(--c-ext)" title="Alertas s/ equipe">⚠️${alertas}</span>` : ""}</div>
+              <div class="infog-stat-val" style="font-size:12.5px">${fmtInt(doc25)}${alertas ? ` <span style="color:var(--c-ext-ink)" title="Alertas s/ equipe">⚠️${alertas}</span>` : ""}</div>
             </div>
           </div>
         </article>
@@ -2185,14 +2202,14 @@ window.__mountDashboardEngine = function() {
     const maxUf = ufs[ufs.length - 1];
 
     const cNeg = getCssVar("--c-active");
-    const cPos = getCssVar("--c-ext");
+    const cPos = getCssVar("--c-ext-ink");
     const cMuted = getCssVar("--muted");
     const cInk = getCssVar("--ink");
     const cGrid = getCssVar("--c-grid");
     const cSubtle = getCssVar("--bg-subtle");
 
     const methodNoteHtml = yIni === "2016"
-      ? `<div style="margin-bottom:12px;padding:8px 11px;border-radius:8px;background:var(--bg-subtle);border-left:3px solid var(--c-par);font-size:11px;color:${cMuted};line-height:1.4">
+      ? `<div style="margin-bottom:12px;padding:8px 11px;border-radius:0;background:var(--bg-subtle);border-left:3px solid var(--c-par);font-size:11.5px;color:${cMuted};line-height:1.4">
           <strong style="color:${cInk}">Nota metodológica (1ª ocorrência na série):</strong> Em <code>vw_qtd_escolas_sem_acumulado_ano</code>, o ano inicial <strong>2016</strong> agrupa todo o estoque de escolas já inativas na abertura da série (${br ? fmtInt(br.total_2016) : "33.377"}), enquanto os anos <strong>2017 a 2025</strong> contabilizam apenas as <em>novas entradas inéditas</em> na inatividade sem dupla contagem interanual.
         </div>`
       : "";
@@ -2200,17 +2217,17 @@ window.__mountDashboardEngine = function() {
     const summaryHtml = `
       ${methodNoteHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px">
-        ${br ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+        ${br ? `<div style="padding:10px 12px;border-radius:0;background:var(--bg-elevated);border:1px solid var(--border)">
           <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">1ª Ocorrência Brasil (${yIni} → ${yFim})</div>
           <div style="font-size:18px;font-weight:800;color:${(br[pctKey] ?? 0) <= 0 ? cNeg : cPos};margin-top:2px" class="mono">${fmtPct(br[pctKey])}</div>
           <div style="font-size:11px;color:${cMuted}" class="num">${(br[absKey] || 0) >= 0 ? "+" : ""}${fmtInt(br[absKey])} escolas (${fmtInt(br[`total_${yIni}`])} → ${fmtInt(br[`total_${yFim}`])})</div>
         </div>` : ""}
-        ${minUf ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+        ${minUf ? `<div style="padding:10px 12px;border-radius:0;background:var(--bg-elevated);border:1px solid var(--border)">
           <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">Maior Retração (%)</div>
           <div style="font-size:18px;font-weight:800;color:${cNeg};margin-top:2px" class="mono">${escHtml(minUf.uf)} · ${fmtPct(minUf.pct)}</div>
           <div style="font-size:11px;color:${cMuted}" class="num">${fmtInt(minUf.vIni)} → ${fmtInt(minUf.vFim)} (${minUf.abs >= 0 ? "+" : ""}${fmtInt(minUf.abs)})</div>
         </div>` : ""}
-        ${maxUf ? `<div style="padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border)">
+        ${maxUf ? `<div style="padding:10px 12px;border-radius:0;background:var(--bg-elevated);border:1px solid var(--border)">
           <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:${cMuted}">Maior Alta / Menor Queda (%)</div>
           <div style="font-size:18px;font-weight:800;color:${maxUf.pct <= 0 ? cNeg : cPos};margin-top:2px" class="mono">${escHtml(maxUf.uf)} · ${fmtPct(maxUf.pct)}</div>
           <div style="font-size:11px;color:${cMuted}" class="num">${fmtInt(maxUf.vIni)} → ${fmtInt(maxUf.vFim)} (${maxUf.abs >= 0 ? "+" : ""}${fmtInt(maxUf.abs)})</div>
@@ -2226,18 +2243,20 @@ window.__mountDashboardEngine = function() {
       const cy = y + rowH / 2;
       const barW = Math.min(halfW, (Math.abs(u.pct) / maxAbsPct) * halfW);
       const xEnd = u.pct < 0 ? barMid - barW : barMid + barW;
-      const col = u.pct <= 0 ? cNeg : cPos;
+      const isGood = u.pct <= 0;
+      const col = isGood ? cNeg : cPos;
+      const dash = isGood ? "" : ` stroke-dasharray="4 2"`;
       const absTxt = `${u.abs >= 0 ? "+" : ""}${fmtInt(u.abs)}`;
       const pctTxt = fmtPct(u.pct);
       const isSel = STATE.uf === u.nome;
 
       svgRows += `
         <g class="uf-var-row" data-uf-nome="${escHtml(u.nome)}" style="cursor:pointer">
-          <rect x="4" y="${y + 1}" width="${w - 8}" height="${rowH - 2}" rx="6" fill="${isSel ? cSubtle : "transparent"}"></rect>
+          <rect x="4" y="${y + 1}" width="${w - 8}" height="${rowH - 2}" rx="0" fill="${isSel ? cSubtle : "transparent"}"></rect>
           <text x="16" y="${cy + 4}" font-size="11.5" font-weight="${isSel ? "800" : "650"}" fill="${cInk}">${escHtml(u.uf)}</text>
           <text x="46" y="${cy + 4}" font-size="11.5" font-weight="${isSel ? "750" : "500"}" fill="${cMuted}">${escHtml(u.nome)}</text>
-          <line x1="${barMid}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${cy}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity="0.85"></line>
-          <circle cx="${xEnd.toFixed(1)}" cy="${cy}" r="4.5" fill="${col}"></circle>
+          <line x1="${barMid}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${cy}" stroke="${col}" stroke-width="3"${dash} opacity="0.92"></line>
+          <circle cx="${xEnd.toFixed(1)}" cy="${cy}" r="4.5" fill="${col}" stroke="var(--bg-surface)" stroke-width="1"></circle>
           <text x="${barMid + halfW + 24}" y="${cy + 4}" font-size="11.5" font-weight="750" class="mono" fill="${col}">${pctTxt}</text>
           <text x="${barMid + halfW + 118}" y="${cy + 4}" font-size="11" class="mono" fill="${cMuted}">${absTxt} (${fmtInt(u.vIni)} → ${fmtInt(u.vFim)})</text>
         </g>`;
@@ -2692,7 +2711,7 @@ window.__mountDashboardEngine = function() {
         let paths = "";
         MAP_SVG.states.forEach(s => {
           const t = Math.pow(Math.max(0, (vals[s.uf] - mn) / ((mx - mn) || 1)), 0.65);
-          const col = interpolateColor(STATE.theme === "dark" ? "#1e293b" : "#fef3c7", "#d97706", t);
+          const col = interpolateColor(STATE.theme === "dark" ? "#2F6C7A" : "#EDEDED", STATE.theme === "dark" ? "#DFF2B6" : "#2C4456", t);
           paths += `<path d="${s.d}" data-uf="${s.uf}" fill="${col}" stroke="var(--map-stroke)" stroke-width="0.9" style="cursor:pointer"></path>`;
           paths += `<text class="uf-label" x="${s.lx}" y="${s.ly}">${s.uf}</text>`;
         });
@@ -2730,7 +2749,7 @@ window.__mountDashboardEngine = function() {
         const sortedMuns = [...muns].sort((a, b) => (b[colIdx] || 0) - (a[colIdx] || 0));
         canvas.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:12px">
           <svg viewBox="${MAP_SVG.viewBox}" style="max-height:360px;width:100%">
-            <path d="${stObj ? stObj.d : ""}" fill="#0f766e" fill-opacity="0.22" stroke="#2dd4bf" stroke-width="2"></path>
+            <path d="${stObj ? stObj.d : ""}" fill="#2F6C7A" fill-opacity="0.32" stroke="#DFF2B6" stroke-width="2"></path>
           </svg>
           <div style="font-size:13px;color:var(--muted);max-width:520px">
             <strong>${UF_NAME_BY_SIGLA[OFF_STATE.uf]} (${OFF_STATE.uf})</strong> — ${fmtInt(muns.length)} municípios com registros rurais inativos no FONT_OF_TRUTH.
@@ -2765,7 +2784,7 @@ window.__mountDashboardEngine = function() {
             <div class="gis-mini-kpis">
               <div class="gis-mini-kpi"><div class="k-lbl">Únicas Inativas (2016–2025)</div><div class="k-val">${fmtInt(r[4])}</div><div class="k-note">Acumulado municipal</div></div>
               <div class="gis-mini-kpi"><div class="k-lbl">Paralisadas em 2025</div><div class="k-val" style="color:var(--c-par)">${fmtInt(r[11])}</div><div class="k-note">Estoque atual</div></div>
-              <div class="gis-mini-kpi"><div class="k-lbl">Extintas Total</div><div class="k-val" style="color:var(--c-ext)">${fmtInt(r[5])}</div><div class="k-note">${fmtInt(r[6])} dir. + ${fmtInt(r[7])} pós-par.</div></div>
+              <div class="gis-mini-kpi"><div class="k-lbl">Extintas Total</div><div class="k-val" style="color:var(--c-ext-ink)">${fmtInt(r[5])}</div><div class="k-note">${fmtInt(r[6])} dir. + ${fmtInt(r[7])} pós-par.</div></div>
               <div class="gis-mini-kpi"><div class="k-lbl">Voltaram a Funcionar</div><div class="k-val" style="color:var(--c-active)">${fmtInt(r[8])}</div><div class="k-note">${fmtInt(r[9])} ativas + ${fmtInt(r[10])} reinc.</div></div>
               <div class="gis-mini-kpi"><div class="k-lbl">Tempo Médio Paralisada</div><div class="k-val">${fmtDec(r[12], 2)} a</div><div class="k-note">Duração média</div></div>
               <div class="gis-mini-kpi"><div class="k-lbl">Tempo Máximo</div><div class="k-val">${fmtInt(r[13])} anos</div><div class="k-note">Maior janela</div></div>

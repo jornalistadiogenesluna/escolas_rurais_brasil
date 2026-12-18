@@ -1,376 +1,642 @@
+/* ==========================================================================
+   DESIGN SYSTEM OFICIAL — educacao_editorial_vintage
+   Governança Estrita:
+   - Paleta fechada: EXCLUSIVAMENTE as 6 cores oficiais e suas opacidades rgba()
+     #2C4456 (44,68,86)   · Azul Ardósia Profundo
+     #2F6C7A (47,108,122) · Azul Petróleo
+     #DFF2B6 (223,242,182)· Verde-Lima Pastel
+     #EDEDED (237,237,237)· Off-White Editorial
+     #FFFFFF (255,255,255)· Branco Puro
+     #544B47 (84,75,71)   · Marrom Terra Fosco
+   - Tipografia fechada: EXCLUSIVAMENTE 2 famílias
+     --font-heading: 'Archistico', 'Fredericka the Great'
+     --font-body:    'ST Marie', 'St. Marie', 'Crimson Pro'
+   - Geometria editorial: cantos retos (--radius-none: 0px) + molduras #2F6C7A
+   - Usabilidade Don Norman: affordances/significantes claros, anti-affordances
+     em estados desabilitados, contraste WCAG AA/AAA e System Image unificada.
+   ========================================================================== */
+
 :root,
 [data-theme="dark"] {
-  --bg-canvas: #0B0F14;
-  --bg-surface: #131A22;
-  --bg-elevated: #1C2632;
-  --bg-glass: rgba(19, 26, 34, 0.88);
-  --border-subtle: #263342;
-  --border-focus: #38BDF8;
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --accent-brand: #38BDF8;
-  --accent-brand-hover: #7DD3FC;
-  --accent-brand-soft: rgba(56, 189, 248, 0.14);
-  --status-active: #10B981;
-  --status-active-soft: rgba(16, 185, 129, 0.15);
-  --status-reactivated: #06B6D4;
-  --status-reactivated-soft: rgba(6, 182, 212, 0.15);
-  --status-paused: #F59E0B;
-  --status-paused-soft: rgba(245, 158, 11, 0.15);
-  --status-extinct: #F43F5E;
-  --status-extinct-soft: rgba(244, 63, 94, 0.15);
-  --status-relapsed: #A855F7;
-  --status-relapsed-soft: rgba(168, 85, 247, 0.15);
-  --choro-1: #DFF2B6;
-  --choro-2: #9BC4B2;
+  /* Paleta Base Imutável (6 Cores Oficiais) */
+  --color-primary: #2C4456;
+  --color-secondary: #2F6C7A;
+  --color-accent: #DFF2B6;
+  --color-bg-light: #EDEDED;
+  --color-surface: #FFFFFF;
+  --color-neutral: #544B47;
+  --color-overlay: rgba(44, 68, 86, 0.86);
+
+  /* Tipografia Oficial (Apenas 2 Famílias) */
+  --font-heading: 'Archistico', 'Fredericka the Great';
+  --font-body: 'ST Marie', 'St. Marie', 'Crimson Pro';
+
+  /* Escala Tipográfica & Estrutura */
+  --text-h1: 3.75rem;
+  --text-h2: 1.875rem;
+  --text-body: 1.125rem;
+  --frame-border: 6px solid #2F6C7A;
+  --radius-none: 0px;
+  --radius-lg: 0px;
+  --radius-md: 0px;
+
+  /* Superfícies & Bordas — Modo Ardósia Profundo (Padrão) */
+  --bg-canvas: #2C4456;
+  --bg-surface: rgba(44, 68, 86, 0.96);
+  --bg-elevated: rgba(47, 108, 122, 0.30);
+  --bg-subtle: rgba(47, 108, 122, 0.24);
+  --bg-header: rgba(44, 68, 86, 0.92);
+  --bg-glass: rgba(44, 68, 86, 0.90);
+  --border: #2F6C7A;
+  --border-subtle: #2F6C7A;
+  --border-strong: #DFF2B6;
+  --border-focus: #DFF2B6;
+
+  /* Hierarquia de Texto (WCAG AA/AAA sobre #2C4456) */
+  --text-primary: #FFFFFF;
+  --text-secondary: #DFF2B6;
+  --text-muted: rgba(237, 237, 237, 0.82);
+  --ink: #FFFFFF;
+  --ink-2: #DFF2B6;
+  --muted: rgba(237, 237, 237, 0.82);
+
+  /* Destaques & Ação */
+  --accent-brand: #DFF2B6;
+  --accent-brand-hover: #FFFFFF;
+  --accent-brand-soft: rgba(223, 242, 182, 0.16);
+
+  /* Tokens Semânticos (Derivados 100% das 6 Cores Oficiais) */
+  --status-active: #DFF2B6;
+  --status-active-soft: rgba(223, 242, 182, 0.16);
+  --status-reactivated: #2F6C7A;
+  --status-reactivated-soft: rgba(47, 108, 122, 0.36);
+  --status-paused: #EDEDED;
+  --status-paused-soft: rgba(237, 237, 237, 0.16);
+  --status-extinct: #544B47;
+  --status-extinct-soft: rgba(84, 75, 71, 0.45);
+  --status-relapsed: rgba(223, 242, 182, 0.78);
+  --status-relapsed-soft: rgba(47, 108, 122, 0.34);
+
+  /* Séries de Gráficos & Infográficos (Compatíveis com viz_engine.js) */
+  --c-active: #DFF2B6;
+  --c-active-soft: rgba(223, 242, 182, 0.16);
+  --c-par: #EDEDED;
+  --c-par-soft: rgba(237, 237, 237, 0.16);
+  --c-ext: #544B47;
+  --c-ext-ink: #EDEDED;
+  --c-ext-soft: rgba(84, 75, 71, 0.55);
+  --c-total: #FFFFFF;
+  --c-total-soft: rgba(47, 108, 122, 0.34);
+  --c-doc: rgba(223, 242, 182, 0.78);
+  --c-doc-soft: rgba(47, 108, 122, 0.30);
+  --c-grid: rgba(237, 237, 237, 0.20);
+
+  /* Escala Coroplética Cartográfica Oficial */
+  --choro-1: #EDEDED;
+  --choro-2: #DFF2B6;
   --choro-3: #2F6C7A;
   --choro-4: #2C4456;
   --choro-5: #544B47;
   --map-stroke: #2F6C7A;
   --map-highlight-stroke: #DFF2B6;
-  --bg-subtle: #1C2632;
-  --bg-header: rgba(19, 26, 34, 0.88);
-  --border: #263342;
-  --border-strong: #38BDF8;
-  --ink: #F1F5F9;
-  --ink-2: #94A3B8;
-  --muted: #64748B;
-  --c-active: #10B981;
-  --c-active-soft: rgba(16, 185, 129, 0.15);
-  --c-par: #F59E0B;
-  --c-par-soft: rgba(245, 158, 11, 0.15);
-  --c-ext: #F43F5E;
-  --c-ext-soft: rgba(244, 63, 94, 0.15);
-  --c-total: #38BDF8;
-  --c-total-soft: rgba(56, 189, 248, 0.14);
-  --c-doc: #A855F7;
-  --c-doc-soft: rgba(168, 85, 247, 0.15);
-  --c-grid: #263342;
-  --map-empty: #1E293B;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
-  --radius-lg: 14px;
-  --radius-md: 9px;
-  --font-sans: "DM Sans", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+  --map-empty: rgba(237, 237, 237, 0.14);
+
+  /* Sombras Sutis Derivadas de #2C4456 */
+  --shadow-sm: 0 2px 6px rgba(44, 68, 86, 0.28);
+  --shadow-md: 0 10px 26px rgba(44, 68, 86, 0.45);
 }
 
 [data-theme="light"] {
-  --bg-canvas: #F6F4F0;
+  /* Superfícies & Bordas — Modo Papel Off-White */
+  --bg-canvas: #EDEDED;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #EFECE6;
-  --bg-glass: rgba(255, 255, 255, 0.92);
-  --border-subtle: #DCD6CC;
-  --border-focus: #0284C7;
-  --text-primary: #18181B;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --accent-brand: #0284C7;
-  --accent-brand-hover: #0369A1;
-  --accent-brand-soft: rgba(2, 132, 199, 0.12);
-  --status-active: #059669;
-  --status-active-soft: rgba(5, 150, 105, 0.12);
-  --status-reactivated: #0891B2;
-  --status-reactivated-soft: rgba(8, 145, 178, 0.12);
-  --status-paused: #D97706;
-  --status-paused-soft: rgba(217, 119, 6, 0.12);
-  --status-extinct: #E11D48;
-  --status-extinct-soft: rgba(225, 29, 72, 0.12);
-  --status-relapsed: #7E22CE;
-  --status-relapsed-soft: rgba(126, 34, 206, 0.12);
-  --choro-1: #FEF0D9;
-  --choro-2: #FDCC8A;
-  --choro-3: #FC8D59;
-  --choro-4: #E34A33;
-  --choro-5: #B30000;
+  --bg-elevated: #EDEDED;
+  --bg-subtle: rgba(47, 108, 122, 0.08);
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --border: #2F6C7A;
+  --border-subtle: rgba(47, 108, 122, 0.42);
+  --border-strong: #2C4456;
+  --border-focus: #2C4456;
+
+  /* Hierarquia de Texto (WCAG AA/AAA sobre #FFFFFF e #EDEDED) */
+  --text-primary: #2C4456;
+  --text-secondary: #2F6C7A;
+  --text-muted: #544B47;
+  --ink: #2C4456;
+  --ink-2: #2F6C7A;
+  --muted: #544B47;
+
+  /* Destaques & Ação */
+  --accent-brand: #2F6C7A;
+  --accent-brand-hover: #2C4456;
+  --accent-brand-soft: rgba(47, 108, 122, 0.14);
+
+  /* Tokens Semânticos — Modo Claro (100% nas 6 Cores Oficiais) */
+  --status-active: #2F6C7A;
+  --status-active-soft: rgba(47, 108, 122, 0.14);
+  --status-reactivated: #2F6C7A;
+  --status-reactivated-soft: rgba(223, 242, 182, 0.45);
+  --status-paused: rgba(84, 75, 71, 0.78);
+  --status-paused-soft: rgba(84, 75, 71, 0.12);
+  --status-extinct: #544B47;
+  --status-extinct-soft: rgba(84, 75, 71, 0.18);
+  --status-relapsed: #2C4456;
+  --status-relapsed-soft: rgba(44, 68, 86, 0.12);
+
+  /* Séries de Gráficos & Infográficos — Modo Claro */
+  --c-active: #2F6C7A;
+  --c-active-soft: rgba(47, 108, 122, 0.14);
+  --c-par: rgba(84, 75, 71, 0.76);
+  --c-par-soft: rgba(84, 75, 71, 0.12);
+  --c-ext: #544B47;
+  --c-ext-ink: #544B47;
+  --c-ext-soft: rgba(84, 75, 71, 0.18);
+  --c-total: #2C4456;
+  --c-total-soft: rgba(44, 68, 86, 0.12);
+  --c-doc: #2F6C7A;
+  --c-doc-soft: rgba(47, 108, 122, 0.12);
+  --c-grid: rgba(44, 68, 86, 0.16);
+
+  /* Escala Coroplética Cartográfica Oficial */
+  --choro-1: #EDEDED;
+  --choro-2: #DFF2B6;
+  --choro-3: #2F6C7A;
+  --choro-4: #2C4456;
+  --choro-5: #544B47;
   --map-stroke: #FFFFFF;
-  --map-highlight-stroke: #0284C7;
-  --bg-subtle: #EFECE6;
-  --bg-header: rgba(255, 255, 255, 0.92);
-  --border: #DCD6CC;
-  --border-strong: #0284C7;
-  --ink: #18181B;
-  --ink-2: #52525B;
-  --muted: #71717A;
-  --c-active: #059669;
-  --c-active-soft: rgba(5, 150, 105, 0.12);
-  --c-par: #D97706;
-  --c-par-soft: rgba(217, 119, 6, 0.12);
-  --c-ext: #E11D48;
-  --c-ext-soft: rgba(225, 29, 72, 0.12);
-  --c-total: #0284C7;
-  --c-total-soft: rgba(2, 132, 199, 0.12);
-  --c-doc: #7E22CE;
-  --c-doc-soft: rgba(126, 34, 206, 0.12);
-  --c-grid: #DCD6CC;
-  --map-empty: #EFECE6;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 4px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --map-highlight-stroke: #2C4456;
+  --map-empty: #EDEDED;
+
+  /* Sombras Sutis Derivadas de #2C4456 */
+  --shadow-sm: 0 1px 3px rgba(44, 68, 86, 0.10);
+  --shadow-md: 0 8px 22px rgba(44, 68, 86, 0.16);
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+/* ==========================================================================
+   BASE, MOLDURA EDITORIAL & TIPOGRAFIA ESTRITA (2 FAMÍLIAS)
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: var(--font-sans);
-  background: var(--bg-canvas);
+  font-family: var(--font-body);
+  background-color: var(--bg-canvas);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  border: var(--frame-border);
+  min-height: 100vh;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.num, .mono { font-variant-numeric: tabular-nums; }
-.mono { font-family: var(--font-mono); }
-
-/* Header Executivo */
-.topbar {
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
-  padding: 18px 24px;
+button, select, input, textarea, label, p, span, div, td, th, li, a,
+svg, svg text, .leaflet-container, .leaflet-bar a, .leaflet-control-attribution,
+.gis-map-card, .gis-uf-label, .gis-mun-label, .gis-legend-bar, .control-ribbon {
+  font-family: var(--font-body);
 }
+
+h1, h2, h3,
+.card-title,
+.gis-dossier-title,
+.cloud-boot-title,
+.topbar h1,
+.topbar h1 .title-highlight {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+/* Números tabulares em ST Marie (sem introduzir 3ª fonte mono) */
+.num, .mono {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Significante universal de foco via teclado (Don Norman: Discoverability) */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+.btn:focus-visible,
+.btn-gis-back:focus-visible,
+.tab-btn:focus-visible,
+.seg-btn:focus-visible,
+.btn-theme-toggle:focus-visible,
+.gis-crumb:focus-visible,
+.gis-rank-item:focus-visible,
+.infog-uf-card:focus-visible,
+.t-node:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   CABEÇALHO EDITORIAL COM FOTOGRAFIA & MENU INTEGRADO
+   ========================================================================== */
+.topbar {
+  background:
+    linear-gradient(90deg, rgba(44, 68, 86, 0.45) 0%, rgba(44, 68, 86, 0.74) 48%, rgba(44, 68, 86, 0.90) 100%),
+    url('./header_banner.jpg') left center / cover no-repeat;
+  border-top: 3px solid #2F6C7A;
+  border-bottom: 2px solid #2F6C7A;
+  color: #FFFFFF;
+  padding: 12px 18px;
+}
+
 .topbar-inner {
   max-width: 1440px;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
+  align-items: center;
+  gap: 12px 16px;
 }
+
 .eyebrow-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--ink-2);
+
+.topbar-brand h1 {
+  font-size: clamp(1.22rem, 1.8vw, 1.6rem);
+  line-height: 1.18;
+  color: #FFFFFF;
+  text-shadow: 0 2px 6px rgba(44, 68, 86, 0.85);
+  margin: 0;
 }
-.badge-truth {
-  background: var(--c-active-soft);
-  border-color: rgba(15, 118, 110, 0.28);
-  color: var(--c-active);
+
+.topbar h1 .title-highlight {
+  color: #DFF2B6;
 }
-.badge-scope {
-  background: var(--c-total-soft);
-  border-color: rgba(29, 78, 216, 0.25);
-  color: var(--c-total);
-}
-.dot-live {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--c-active);
-  display: inline-block;
-}
-.topbar h1 {
-  font-size: clamp(20px, 2.3vw, 28px);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  color: var(--ink);
-}
+
 .topbar-sub {
   margin-top: 4px;
-  color: var(--muted);
-  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13.5px;
   max-width: 760px;
 }
+
 .header-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
+
+/* Badges Editoriais */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-none);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid #2F6C7A;
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.badge-truth {
+  background: rgba(44, 68, 86, 0.85);
+  border-color: #DFF2B6;
+  color: #DFF2B6;
+}
+
+.badge-scope {
+  background: var(--accent-brand-soft);
+  border-color: #2F6C7A;
+  color: var(--ink);
+}
+
+.dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #DFF2B6;
+  display: inline-block;
+}
+
+/* Menu de Abas no Cabeçalho */
+.tabs-nav,
+.topbar-menu {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
+  background: rgba(44, 68, 86, 0.72);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  background: #2F6C7A;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
+}
+
+.tab-btn.active {
+  background: #2F6C7A;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
+  border-bottom: 2px solid #DFF2B6;
+  font-weight: 700;
+}
+
+.tab-count {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-none);
+  background: rgba(255, 255, 255, 0.16);
+  font-weight: 700;
+}
+
+.tab-btn.active .tab-count {
+  background: rgba(44, 68, 86, 0.55);
+  color: #DFF2B6;
+}
+
+/* Botão Alternador de Tema (Ardósia Profundo <-> Papel Off-White) */
+.btn-theme-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-none);
+  border: 1px solid #DFF2B6;
+  background: rgba(44, 68, 86, 0.78);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-theme-toggle:hover {
+  background: #DFF2B6;
+  color: #2C4456;
+  border-color: #DFF2B6;
+}
+
+/* Botões Gerais (Significantes + Anti-Affordance) */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 13px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  padding: 7px 13px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
   background: var(--bg-surface);
   color: var(--ink);
-  font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.btn:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
-.btn:focus-visible, select:focus-visible, input:focus-visible, button:focus-visible {
-  outline: 2px solid var(--c-total);
-  outline-offset: 2px;
-}
-.btn-primary {
-  background: var(--c-total);
-  border-color: var(--c-total);
-  color: #ffffff;
-}
-.btn-primary:hover { filter: brightness(1.08); background: var(--c-total); }
-.btn-ghost-danger {
-  background: var(--c-ext-soft);
-  border-color: rgba(190, 18, 60, 0.25);
-  color: var(--c-ext);
-}
-.btn-sm { padding: 5px 10px; font-size: 12px; }
 
-/* Sticky Ribbon de Controles & Navegação */
+.btn:hover:not(:disabled) {
+  background: #2F6C7A;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.btn-primary,
+.btn-gis {
+  background: #2F6C7A;
+  border-color: #2F6C7A;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-gis:hover:not(:disabled) {
+  background: #2C4456;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
+}
+
+.btn-ghost-danger {
+  background: #544B47;
+  border-color: #544B47;
+  color: #FFFFFF;
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+/* ==========================================================================
+   BARRA ULTRA-COMPACTA DE FILTROS E INTERATIVIDADE DO MAPA
+   ========================================================================== */
 .control-ribbon {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: var(--bg-header);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 24px;
+  display: block;
+  background: #2C4456;
+  border-bottom: 2px solid #2F6C7A;
+  padding: 5px 14px;
 }
-.ribbon-inner {
-  max-width: 1440px;
+
+.control-ribbon-hidden {
+  display: none !important;
+}
+
+.control-ribbon .ribbon-inner {
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
+
 .ribbon-top {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-}
-.tabs-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 13px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.tab-btn:hover { color: var(--ink); background: var(--bg-subtle); }
-.tab-btn.active {
-  background: var(--ink);
-  color: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
-}
-.tab-count {
-  font-size: 10.5px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(128, 128, 128, 0.16);
-  font-weight: 700;
-}
-.tab-btn.active .tab-count {
-  background: rgba(255, 255, 255, 0.18);
-  color: inherit;
+  gap: 8px;
 }
 
-.filters-bar {
+.control-ribbon .filters-bar {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.filter-field {
-  display: flex;
-  align-items: center;
   gap: 6px;
 }
-.filter-field label {
+
+.control-ribbon .filter-field {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+}
+
+.control-ribbon .filter-field label {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted);
+  color: #DFF2B6;
+  margin: 0;
+  white-space: nowrap;
 }
-select, input[type="text"] {
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+
+select,
+input[type="text"] {
+  padding: 5px 10px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
   background: var(--bg-surface);
   color: var(--ink);
-  font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
 }
+
+.control-ribbon select,
+.control-ribbon .btn,
+.control-ribbon .btn-gis-back,
+.control-ribbon .gis-crumb {
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 9px;
+  font-size: 12px;
+  border-radius: var(--radius-none);
+}
+
+.control-ribbon select {
+  background: #2C4456;
+  color: #FFFFFF;
+  border: 1px solid #2F6C7A;
+}
+
+.control-ribbon select:hover {
+  border-color: #DFF2B6;
+}
+
+.control-ribbon .btn {
+  background: rgba(47, 108, 122, 0.35);
+  color: #FFFFFF;
+  border: 1px solid #2F6C7A;
+}
+
+.control-ribbon .btn:hover:not(:disabled) {
+  background: #2F6C7A;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
+}
+
+.control-ribbon .gis-inline-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 8px;
+  margin-left: 4px;
+  border-left: 1px solid #2F6C7A;
+}
+
+/* Restrição Contextual (Norman: Constraints) — ocultar controles GIS fora da aba Mapa */
+body[data-tab="visao"] .gis-ribbon-row,
+body[data-tab="dinamica"] .gis-ribbon-row,
+body[data-tab="estados"] .gis-ribbon-row,
+body[data-tab="trajetorias"] .gis-ribbon-row {
+  display: none !important;
+}
+
 .scope-chip-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
+
 .active-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-none);
   background: var(--bg-subtle);
-  border: 1px solid var(--border);
+  border: 1px solid #2F6C7A;
   color: var(--ink);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 12.5px;
 }
+
 .pill-clear {
   background: none;
   border: none;
-  color: var(--c-ext);
-  font-weight: 800;
+  color: var(--ink);
+  font-weight: 700;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 12.5px;
   padding: 0 2px;
 }
 
-/* Main Container */
+/* ==========================================================================
+   CONTAINER PRINCIPAL & STRIP DE KPIs EXECUTIVOS
+   ========================================================================== */
 .container {
   max-width: 1440px;
-  margin: 22px auto 56px;
-  padding: 0 24px;
+  margin: 18px auto 48px;
+  padding: 0 22px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-/* KPI Strip */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
+
 .kpi-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 16px 18px 14px;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
+  padding: 15px 16px 13px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -378,19 +644,24 @@ select, input[type="text"] {
   position: relative;
   overflow: hidden;
 }
+
 .kpi-card::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3px;
-  background: var(--kpi-accent, var(--c-total));
+  background: var(--kpi-accent, #2F6C7A);
 }
+
 .kpi-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
 }
+
 .kpi-label {
   font-size: 11.5px;
   font-weight: 700;
@@ -398,14 +669,17 @@ select, input[type="text"] {
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+
 .kpi-badge-year {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: var(--radius-none);
   background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   color: var(--ink-2);
 }
+
 .kpi-mid {
   display: flex;
   align-items: flex-end;
@@ -413,65 +687,114 @@ select, input[type="text"] {
   gap: 10px;
   margin: 8px 0 6px;
 }
+
 .kpi-value {
   font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.05;
   color: var(--ink);
 }
+
 .kpi-spark {
   width: 96px;
   height: 32px;
   flex-shrink: 0;
 }
+
 .kpi-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
-  border-top: 1px solid var(--bg-subtle);
+  border-top: 1px solid var(--border-subtle);
   padding-top: 8px;
 }
+
+/* Badges Semânticos de Variação (Contraste WCAG AA/AAA nos 2 Temas) */
 .delta-pill {
   font-weight: 700;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-none);
+  font-size: 11.5px;
+  border: 1px solid transparent;
 }
-.delta-good { background: var(--c-active-soft); color: var(--c-active); }
-.delta-warn { background: var(--c-par-soft); color: var(--c-par); }
-.delta-bad { background: var(--c-ext-soft); color: var(--c-ext); }
-.delta-neutral { background: var(--bg-subtle); color: var(--ink-2); }
 
-/* Context Strip */
+.delta-good {
+  background: var(--c-active-soft);
+  color: var(--c-active);
+  border-color: var(--c-active);
+}
+
+.delta-warn {
+  background: var(--c-par-soft);
+  color: var(--c-par);
+  border-color: var(--c-par);
+}
+
+.delta-bad {
+  background: #544B47;
+  color: #FFFFFF;
+  border-color: #EDEDED;
+}
+
+[data-theme="light"] .delta-bad {
+  background: #544B47;
+  color: #FFFFFF;
+  border-color: #544B47;
+}
+
+.delta-neutral {
+  background: var(--bg-subtle);
+  color: var(--ink);
+  border-color: #2F6C7A;
+}
+
+/* Context Banner */
 .context-banner {
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--c-total);
-  border-radius: var(--radius-md);
+  border: 1px solid #2F6C7A;
+  border-left: 4px solid #DFF2B6;
+  border-radius: var(--radius-none);
   padding: 11px 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-2);
 }
-.context-banner strong { color: var(--ink); }
 
-/* Grid & Cards */
-.tab-panel { display: none; flex-direction: column; gap: 20px; }
-.tab-panel.active { display: flex; }
+[data-theme="light"] .context-banner {
+  border-left-color: #2C4456;
+}
+
+.context-banner strong {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   GRID, PAINÉIS & CARTÕES EDITORIAIS
+   ========================================================================== */
+.tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tab-panel.active {
+  display: flex;
+}
 
 .grid-12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
+
 .col-12 { grid-column: span 12; }
 .col-8 { grid-column: span 8; }
 .col-7 { grid-column: span 7; }
@@ -481,14 +804,16 @@ select, input[type="text"] {
 
 .card {
   background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 20px 22px;
+  border: 1px solid #2F6C7A;
+  border-top: 3px solid #2F6C7A;
+  border-radius: var(--radius-none);
+  padding: 18px 20px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
+
 .card-head {
   display: flex;
   flex-wrap: wrap;
@@ -497,140 +822,177 @@ select, input[type="text"] {
   gap: 12px;
   margin-bottom: 14px;
 }
+
 .card-title {
-  font-size: 15.5px;
-  font-weight: 750;
-  letter-spacing: -0.015em;
+  font-size: 18px;
+  line-height: 1.2;
   color: var(--ink);
 }
-.card-sub {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 2px;
+
+[data-theme="dark"] .card-title,
+[data-theme="dark"] .gis-dossier-title {
+  color: #DFF2B6;
 }
+
+.card-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Controles Segmentados (Significantes de Estado Ativo) */
 .seg-group {
   display: inline-flex;
   background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 3px;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
+  padding: 2px;
   gap: 2px;
   flex-wrap: wrap;
 }
+
 .seg-btn {
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-family: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-none);
   cursor: pointer;
-  transition: all 0.14s ease;
-}
-.seg-btn:hover { color: var(--ink); }
-.seg-btn.active {
-  background: var(--bg-surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-sm);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
-/* Charts & Legends */
+.seg-btn:hover {
+  color: var(--ink);
+  background: rgba(47, 108, 122, 0.18);
+}
+
+.seg-btn.active {
+  background: #2F6C7A;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
+  font-weight: 700;
+}
+
+[data-theme="light"] .seg-btn.active {
+  background: #2C4456;
+  color: #DFF2B6;
+  border-color: #2C4456;
+}
+
+/* Gráficos & Legendas */
 .chart-box {
   width: 100%;
   position: relative;
 }
+
 .chart-box svg {
   width: 100%;
   height: auto;
   display: block;
   overflow: visible;
 }
+
 .legend-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-top: 10px;
-  font-size: 11.5px;
-  color: var(--ink-2);
+  font-size: 12.5px;
+  color: var(--ink);
 }
+
 .legend-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
+
 .swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-none);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   display: inline-block;
 }
+
+[data-theme="light"] .swatch {
+  border-color: rgba(44, 68, 86, 0.35);
+}
+
 .swatch-line {
-  width: 14px;
+  width: 16px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-none);
   display: inline-block;
 }
+
 .chart-note {
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-/* Interactive Brazil Map */
+/* Mapa SVG Auxiliar */
 .map-wrap {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .uf-shape {
   stroke: var(--map-stroke);
   stroke-width: 1;
   cursor: pointer;
-  transition: opacity 0.15s ease, stroke-width 0.15s ease, filter 0.15s ease;
+  transition: opacity 0.15s ease, stroke-width 0.15s ease;
 }
+
 .uf-shape:hover {
-  filter: brightness(0.92);
-  stroke: var(--ink);
-  stroke-width: 1.8;
+  stroke: var(--map-highlight-stroke);
+  stroke-width: 2;
 }
+
 .uf-shape.selected {
-  stroke: var(--ink);
+  stroke: var(--map-highlight-stroke);
   stroke-width: 2.5;
 }
+
 .uf-shape.dimmed {
   opacity: 0.35;
 }
+
 .uf-label {
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 700;
   fill: var(--ink);
   pointer-events: none;
   text-anchor: middle;
   dominant-baseline: central;
   paint-order: stroke;
-  stroke: var(--bg-surface);
+  stroke: var(--bg-canvas);
   stroke-width: 2.2px;
   stroke-linejoin: round;
 }
+
 .map-legend {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
+
 .map-grad-bar {
   flex: 1;
-  height: 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  height: 9px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
 }
 
-/* Scrubber Timeline (10 Marcos) */
+/* Linha do Tempo Interativa (10 Marcos) */
 .timeline-rail {
   position: relative;
   display: grid;
@@ -639,6 +1001,7 @@ select, input[type="text"] {
   padding: 12px 6px 6px;
   overflow-x: auto;
 }
+
 .timeline-rail::before {
   content: "";
   position: absolute;
@@ -646,9 +1009,10 @@ select, input[type="text"] {
   right: 36px;
   top: 43px;
   height: 2px;
-  background: var(--border-strong);
+  background: #2F6C7A;
   z-index: 0;
 }
+
 .t-node {
   position: relative;
   z-index: 1;
@@ -656,40 +1020,61 @@ select, input[type="text"] {
   flex-direction: column;
   align-items: center;
   background: none;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  font-family: inherit;
-  padding: 4px 2px;
-  border-radius: 8px;
+  padding: 5px 3px;
+  border-radius: var(--radius-none);
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
-.t-node:hover { background: var(--bg-subtle); }
+
+.t-node:hover {
+  background: var(--bg-subtle);
+  border-color: #2F6C7A;
+}
+
 .t-yoy {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   margin-bottom: 6px;
 }
+
 .t-dot {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   background: var(--bg-surface);
-  border: 2.5px solid var(--border-strong);
+  border: 2.5px solid #2F6C7A;
   transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
+
 .t-node.active .t-dot {
-  background: var(--c-total);
-  border-color: var(--bg-surface);
-  box-shadow: 0 0 0 3px var(--c-total);
+  background: #DFF2B6;
+  border-color: #2C4456;
+  box-shadow: 0 0 0 2px #DFF2B6;
   transform: scale(1.18);
 }
+
+[data-theme="light"] .t-node.active .t-dot {
+  background: #2C4456;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px #2F6C7A;
+}
+
 .t-year {
   margin-top: 7px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--ink-2);
 }
-.t-node.active .t-year { color: var(--c-total); }
-.t-sub { font-size: 10.5px; color: var(--muted); }
+
+.t-node.active .t-year {
+  color: var(--accent-brand);
+}
+
+.t-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
 
 .year-detail-grid {
   display: grid;
@@ -697,19 +1082,37 @@ select, input[type="text"] {
   gap: 10px;
   margin-top: 12px;
   padding-top: 14px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid #2F6C7A;
 }
+
 .yd-box {
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-none);
   padding: 10px 12px;
 }
-.yd-k { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-.yd-v { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; }
-.yd-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-/* Tables */
+.yd-k {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.yd-v {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.yd-s {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Tabelas & Fichários */
 .table-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -718,174 +1121,176 @@ select, input[type="text"] {
   gap: 10px;
   margin-bottom: 12px;
 }
+
 .table-wrap {
   width: 100%;
   overflow: auto;
   max-height: 480px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
 }
+
 table.data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
+
 table.data-table th {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--bg-subtle);
-  color: var(--ink-2);
-  font-size: 10.5px;
-  font-weight: 750;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 10px 12px;
   text-align: right;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid #2F6C7A;
 }
+
 table.data-table th:first-child,
-table.data-table td:first-child { text-align: left; }
-table.data-table th.sortable { cursor: pointer; user-select: none; }
-table.data-table th.sortable:hover { color: var(--c-total); }
+table.data-table td:first-child {
+  text-align: left;
+}
+
+table.data-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+table.data-table th.sortable:hover {
+  color: var(--accent-brand);
+}
+
 table.data-table td {
   padding: 9px 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
   text-align: right;
-  color: var(--ink-2);
+  color: var(--ink);
 }
-table.data-table tbody tr:hover { background: var(--bg-elevated); }
-table.data-table tbody tr.clickable { cursor: pointer; }
-table.data-table tbody tr.selected-row { background: var(--c-total-soft); }
+
+table.data-table tbody tr:hover {
+  background: var(--bg-elevated);
+}
+
+table.data-table tbody tr.clickable {
+  cursor: pointer;
+}
+
+table.data-table tbody tr.selected-row {
+  background: var(--accent-brand-soft);
+}
 
 .uf-link {
   font-weight: 700;
-  color: var(--c-total);
+  color: var(--accent-brand);
   cursor: pointer;
 }
-.uf-link:hover { text-decoration: underline; }
+
+.uf-link:hover {
+  text-decoration: underline;
+}
+
 .inline-bar-track {
   width: 72px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-none);
   background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   overflow: hidden;
   display: inline-flex;
   vertical-align: middle;
   margin-left: 6px;
 }
-.inline-bar-fill { height: 100%; }
+
+.inline-bar-fill {
+  height: 100%;
+}
 
 .pill-traj {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
+  border-radius: var(--radius-none);
+  font-size: 11.5px;
   font-weight: 600;
-  border: 1px solid var(--border);
+  border: 1px solid #2F6C7A;
 }
+
 .pagination-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
-  font-size: 12px;
+  margin-top: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
-/* Manifesto & Audit Grid */
+/* Manifesto & Infográficos Editoriais */
 .manifesto-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
 }
+
 .manifesto-item {
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
   padding: 12px 14px;
 }
-.manifesto-item h4 { font-size: 12.5px; font-weight: 750; color: var(--ink); }
-.manifesto-item p { font-size: 11.5px; color: var(--muted); margin-top: 3px; word-break: break-all; }
 
-/* Floating HUD Tooltip */
-.hud-tooltip {
-  position: fixed;
-  z-index: 999;
-  pointer-events: none;
-  background: rgba(15, 23, 42, 0.96);
-  color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 10px;
-  padding: 10px 13px;
+.manifesto-item h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.manifesto-item p {
   font-size: 12px;
-  line-height: 1.45;
-  box-shadow: var(--shadow-md);
-  max-width: 310px;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.1s ease, transform 0.1s ease;
-}
-.hud-tooltip.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.hud-title {
-  font-weight: 800;
-  font-size: 12.5px;
-  margin-bottom: 5px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-.hud-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  margin-top: 2px;
-}
-.hud-k { color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
-.hud-v { font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; }
-
-footer.site-footer {
-  max-width: 1440px;
-  margin: 0 auto 36px;
-  padding: 18px 24px 0;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11.5px;
   color: var(--muted);
+  margin-top: 3px;
+  word-break: break-all;
 }
 
-/* Editorial Infographic Cards (Zero Spreadsheet Tables) */
 .infog-grid-uf {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
   gap: 12px;
 }
-.infog-uf-card, .infog-mun-card, .infog-school-card {
+
+.infog-uf-card,
+.infog-mun-card,
+.infog-school-card {
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
   padding: 14px 15px;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
-.infog-uf-card { cursor: pointer; }
-.infog-uf-card:hover, .infog-mun-card:hover, .infog-school-card:hover {
+
+.infog-uf-card {
+  cursor: pointer;
+}
+
+.infog-uf-card:hover,
+.infog-mun-card:hover,
+.infog-school-card:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
+
 .infog-uf-card.is-selected {
-  border-color: var(--c-total);
-  background: var(--c-total-soft);
+  border-color: var(--border-strong);
+  background: var(--accent-brand-soft);
 }
+
 .infog-card-top {
   display: flex;
   justify-content: space-between;
@@ -893,384 +1298,427 @@ footer.site-footer {
   gap: 8px;
   margin-bottom: 8px;
 }
+
 .infog-metrics-2x2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 10px;
 }
+
 .infog-stat-box {
   padding: 7px 9px;
-  border-radius: 8px;
+  border-radius: var(--radius-none);
   background: var(--bg-surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
 }
+
 .infog-stat-lbl {
-  font-size: 10px;
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
   font-weight: 700;
 }
+
 .infog-stat-val {
-  font-size: 14px;
-  font-weight: 800;
-  margin-top: 1px;
-  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
+
 .mun-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 12px;
 }
+
 .school-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 12px;
 }
+
 .timeline-10-strip {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 3px;
   margin-top: 8px;
 }
+
 .timeline-10-cell {
   height: 9px;
-  border-radius: 3px;
+  border-radius: var(--radius-none);
 }
+
 .timeline-10-years {
   display: flex;
   justify-content: space-between;
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--muted);
   margin-top: 3px;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
+
 .annual-infog-stack {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+
 .annual-infog-row {
   display: grid;
   grid-template-columns: 58px minmax(140px, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-none);
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
 }
-
-/* Adaptive Responsive Layout: Notebooks, Tablets & Smartphones */
-.control-ribbon { z-index: 60; }
-.hud-tooltip { z-index: 1200; }
-
-@media (max-width: 1180px) {
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .col-8, .col-7, .col-6, .col-5, .col-4 { grid-column: span 12; }
-  .year-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 900px) {
-  .topbar-inner, .ribbon-inner, .ribbon-top { flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; max-width: 100%; }
-  .header-actions { width: 100%; justify-content: flex-start; }
-  .tabs-nav {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-    max-width: 100%;
-  }
-  .tabs-nav::-webkit-scrollbar { display: none; }
-  .tab-btn { flex: 0 0 auto; min-height: 40px; }
-  .filters-bar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 8px;
-  }
-  .filter-field { width: 100%; }
-  .filter-field select { width: 100%; min-height: 40px; }
-}
-@media (max-width: 640px) {
-  html, body { overflow-x: hidden; max-width: 100%; }
-  .topbar, .control-ribbon, .container { padding-left: 12px; padding-right: 12px; max-width: 100%; overflow-x: hidden; }
-  .topbar { padding-top: 14px; padding-bottom: 14px; }
-  .topbar h1 { font-size: 19px; word-break: break-word; }
-  .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
-  .header-actions .btn { width: 100%; justify-content: center; padding: 7px 8px; font-size: 11.5px; }
-  .control-ribbon { position: relative; padding-top: 8px; padding-bottom: 10px; }
-  .filters-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-  .filter-field { flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
-  .filter-field select { min-width: 0 !important; width: 100%; max-width: 100%; font-size: 12px; padding: 6px 8px; }
-  #btnResetFilters { grid-column: span 2; justify-content: center; }
-  .kpi-grid { grid-template-columns: 1fr; gap: 10px; }
-  .kpi-card { min-width: 0; padding: 13px 14px; }
-  .kpi-foot { flex-wrap: wrap; gap: 6px; }
-  .year-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card { padding: 14px; border-radius: 12px; min-width: 0; }
-  .card-head { flex-direction: column; align-items: stretch; gap: 8px; }
-  .seg-group { display: flex; flex-wrap: wrap; width: 100%; }
-  .seg-btn { flex: 1 1 auto; text-align: center; min-height: 36px; }
-  .infog-grid-uf, .mun-card-grid, .school-card-grid { grid-template-columns: 1fr; }
-  .annual-infog-row { grid-template-columns: 1fr; gap: 6px; }
-  .btn { min-height: 38px; }
-}
-@media print {
-  .control-ribbon, .header-actions, .seg-group, .table-toolbar, .pagination-bar { display: none !important; }
-  .tab-panel { display: flex !important; page-break-inside: avoid; }
-  body { background: #ffffff; color: #0f172a; }
-  .card, .kpi-card { box-shadow: none; break-inside: avoid; }
-}
-
 
 /* ==========================================================================
-   MAPA JORNALÍSTICO INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + LEAFLET + IBGE GIS)
+   TOOLTIP FLUTUANTE & RODAPÉ EDITORIAL
    ========================================================================== */
-.btn-gis {
-  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
-  color: #ffffff !important;
-  border-color: #0f766e !important;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
-}
-.btn-gis:hover {
-  background: linear-gradient(135deg, #115e59 0%, #0f766e 100%) !important;
-  transform: translateY(-1px);
+.hud-tooltip {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  background: rgba(44, 68, 86, 0.96);
+  color: #FFFFFF;
+  border: 2px solid #2F6C7A;
+  border-top: 3px solid #DFF2B6;
+  border-radius: var(--radius-none);
+  padding: 10px 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: var(--shadow-md);
+  max-width: 310px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
+.hud-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hud-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #DFF2B6;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.hud-k {
+  color: #EDEDED;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-v {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+
+footer.site-footer {
+  max-width: 1440px;
+  margin: 0 auto 32px;
+  padding: 16px 22px 0;
+  border-top: 2px solid #2F6C7A;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   MAPA INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + LEAFLET + IBGE)
+   ========================================================================== */
 .gis-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 14px;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
+  margin-bottom: 12px;
 }
 
-.gis-nav-group {
+.gis-nav-group,
+.gis-controls-right {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
+/* Botão Voltar (Significante ativo vs. Anti-affordance inequívoca quando disabled) */
 .btn-gis-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
-  font-size: 12.5px;
+  padding: 5px 12px;
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-subtle);
-  color: var(--ink);
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
+  background: transparent;
+  color: #FFFFFF;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
+
 .btn-gis-back:not(:disabled) {
-  background: var(--c-total);
-  color: #ffffff;
-  border-color: var(--c-total);
-  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.24);
+  background: #2F6C7A;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
 }
+
 .btn-gis-back:not(:disabled):hover {
-  filter: brightness(1.08);
-  transform: translateX(-1px);
+  background: #DFF2B6;
+  color: #2C4456;
+  border-color: #DFF2B6;
 }
+
 .btn-gis-back:disabled {
-  opacity: 0.45;
+  opacity: 0.38;
   cursor: not-allowed;
+  border-style: dashed;
+  border-color: rgba(237, 237, 237, 0.45);
+  color: rgba(237, 237, 237, 0.70);
+  background: transparent;
 }
 
 .gis-breadcrumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
+  gap: 5px;
+  font-size: 12px;
 }
+
 .gis-crumb {
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--ink-2);
+  padding: 4px 10px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
+  background: rgba(47, 108, 122, 0.25);
+  color: #FFFFFF;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
+
 .gis-crumb:hover:not(.active) {
-  border-color: var(--c-total);
-  color: var(--c-total);
+  background: #2F6C7A;
+  border-color: #DFF2B6;
+  color: #DFF2B6;
 }
+
 .gis-crumb.active {
-  background: var(--ink);
-  color: var(--bg-surface);
-  border-color: var(--ink);
+  background: #2C4456;
+  color: #DFF2B6;
+  border-color: #DFF2B6;
   font-weight: 700;
   cursor: default;
 }
-.gis-crumb-sep {
-  color: var(--muted);
-  font-weight: 700;
-}
 
-.gis-controls-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+.gis-crumb-sep {
+  color: #DFF2B6;
+  font-weight: 700;
 }
 
 .gis-stage {
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(320px, 4fr);
-  gap: 16px;
+  gap: 14px;
   align-items: stretch;
-}
-@media (max-width: 1080px) {
-  .gis-stage {
-    grid-template-columns: 1fr;
-  }
 }
 
 .gis-map-card {
   position: relative;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  background: #2C4456;
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  min-height: 650px;
+  min-height: 620px;
   display: flex;
   flex-direction: column;
 }
 
 .gis-canvas {
   width: 100%;
-  height: 650px;
-  min-height: 540px;
+  height: 620px;
+  min-height: 520px;
   flex: 1;
-  background: var(--bg-subtle);
+  background: #2C4456;
   z-index: 1;
 }
 
+/* Override Estrito do Leaflet (Tipografia ST Marie + 6 Cores Oficiais + 0px) */
 .leaflet-container {
-  font-family: var(--font-sans) !important;
-  background: var(--bg-subtle) !important;
-}
-.leaflet-control-attribution {
-  background: rgba(15, 23, 42, 0.78) !important;
-  color: #cbd5e1 !important;
-  font-size: 10px !important;
-  backdrop-filter: blur(4px);
-}
-.leaflet-control-attribution a {
-  color: #5eead4 !important;
+  background: #2C4456 !important;
+  color: #FFFFFF !important;
+  font-size: 13px !important;
 }
 
+.leaflet-container a {
+  color: #DFF2B6 !important;
+}
+
+.leaflet-bar {
+  border-radius: var(--radius-none) !important;
+  border: 2px solid #2F6C7A !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.leaflet-bar a {
+  background-color: #2C4456 !important;
+  color: #FFFFFF !important;
+  border-bottom: 1px solid #2F6C7A !important;
+  border-radius: var(--radius-none) !important;
+  font-weight: 700 !important;
+}
+
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+  background-color: #2F6C7A !important;
+  color: #DFF2B6 !important;
+}
+
+.leaflet-bar a.leaflet-disabled {
+  background-color: rgba(44, 68, 86, 0.72) !important;
+  color: rgba(237, 237, 237, 0.40) !important;
+  cursor: not-allowed !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(44, 68, 86, 0.88) !important;
+  color: #EDEDED !important;
+  font-size: 10.5px !important;
+  border-top: 1px solid #2F6C7A !important;
+  border-left: 1px solid #2F6C7A !important;
+}
+
+.leaflet-control-attribution a {
+  color: #DFF2B6 !important;
+}
+
+/* Grade Cartográfica Sutil no Nível 1 (se tiles não carregarem) */
+.gis-map-card.gis-level-1 .leaflet-container {
+  background-color: #2C4456 !important;
+  background-image:
+    linear-gradient(rgba(237, 237, 237, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(237, 237, 237, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+[data-theme="light"] .gis-map-card.gis-level-1 .leaflet-container {
+  background-color: #EDEDED !important;
+  background-image:
+    linear-gradient(rgba(44, 68, 86, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(44, 68, 86, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* HUD Flutuante mantido oculto por decisão editorial */
 .gis-floating-hud {
-  position: absolute;
-  top: 14px;
-  left: 56px;
-  z-index: 500;
-  max-width: 335px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(8px);
-  color: #f8fafc;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
-  pointer-events: none;
-  font-size: 12px;
-  line-height: 1.45;
-  border: 1px solid rgba(94, 234, 212, 0.25);
-  transition: opacity 0.14s ease;
+  display: none !important;
 }
-@media (max-width: 768px) {
-  .gis-map-card { min-height: 430px; }
-  .gis-canvas { height: 430px; min-height: 380px; }
-  .gis-floating-hud {
-    top: 10px;
-    left: 48px;
-    right: 10px;
-    max-width: calc(100% - 58px);
-    padding: 8px 10px;
-    font-size: 11px;
-  }
-}
+
 .gis-floating-hud.hidden {
   opacity: 0;
 }
+
 .gis-hud-eyebrow {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #5eead4;
+  color: #DFF2B6;
   margin-bottom: 2px;
 }
+
 .gis-hud-title {
   font-size: 14px;
-  font-weight: 800;
-  color: #ffffff;
+  font-weight: 700;
+  color: #FFFFFF;
   margin-bottom: 6px;
 }
+
 .gis-hud-grid {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 3px 12px;
 }
-.gis-hud-k { color: #cbd5e1; }
-.gis-hud-v { font-weight: 700; color: #ffffff; text-align: right; font-variant-numeric: tabular-nums; }
+
+.gis-hud-k { color: #EDEDED; }
+.gis-hud-v { font-weight: 700; color: #FFFFFF; text-align: right; font-variant-numeric: tabular-nums; }
 .gis-hud-hint {
   margin-top: 7px;
   padding-top: 5px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 10.5px;
-  color: #93c5fd;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  color: #DFF2B6;
 }
 
+/* Legenda Cartográfica Horizontal em Azul-Ardósia com borda Azul-Petróleo */
 .gis-legend-bar {
   position: absolute;
-  bottom: 26px;
+  bottom: 28px;
   left: 14px;
   z-index: 999;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 8px 13px;
-  border-radius: 9px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.20);
-  font-size: 11.5px;
-  color: var(--ink-2);
+  padding: 7px 13px;
+  border-radius: var(--radius-none);
+  background: #2C4456;
+  border: 2px solid #2F6C7A;
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+  color: #FFFFFF;
 }
+
+.gis-legend-bar * {
+  color: #FFFFFF;
+}
+
 .gis-grad-Ramp {
   width: 130px;
-  height: 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  height: 10px;
+  border-radius: var(--radius-none);
+  border: 1px solid #FFFFFF;
 }
+
 .gis-zero-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: var(--muted);
+  gap: 6px;
+  font-size: 11.5px;
+  color: #EDEDED;
   padding-left: 8px;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid #2F6C7A;
 }
 
 .gis-loading-pill {
@@ -1279,86 +1727,129 @@ footer.site-footer {
   right: 16px;
   z-index: 1000;
   padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--c-total);
-  color: #ffffff;
-  font-size: 11.5px;
+  border-radius: var(--radius-none);
+  background: #2C4456;
+  color: #DFF2B6;
+  border: 1px solid #DFF2B6;
+  font-size: 12px;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+  box-shadow: var(--shadow-sm);
 }
+
 .gis-loading-pill.hidden {
   display: none;
 }
 
+/* Dossiê Editorial Lateral */
 .gis-dossier {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 18px;
-  box-shadow: var(--shadow-sm);
+  background: rgba(44, 68, 86, 0.90);
+  border: 2px solid #2F6C7A;
+  border-top: 4px solid #DFF2B6;
+  border-radius: var(--radius-none);
+  padding: 14px 16px;
+  color: #FFFFFF;
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   max-height: 650px;
   overflow-y: auto;
+}
+
+[data-theme="light"] .gis-dossier {
+  background: rgba(255, 255, 255, 0.94);
+  color: #2C4456;
+  border: 2px solid #2F6C7A;
+  border-top: 4px solid #2C4456;
 }
 
 .gis-level-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(15, 118, 110, 0.14);
-  color: var(--c-active);
+  padding: 3px 9px;
+  border-radius: var(--radius-none);
+  background: #2C4456;
+  color: #DFF2B6;
+  border: 1px solid #2F6C7A;
   width: fit-content;
 }
+
 .gis-dossier-title {
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--ink);
+  font-size: 20px;
   line-height: 1.2;
+  color: #DFF2B6;
   margin-top: 4px;
 }
+
+[data-theme="light"] .gis-dossier .gis-dossier-title {
+  color: #2C4456;
+}
+
 .gis-dossier-sub {
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 12.5px;
+  color: #EDEDED;
   margin-top: 3px;
+}
+
+[data-theme="light"] .gis-dossier .gis-dossier-sub {
+  color: #544B47;
 }
 
 .gis-mini-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 8px;
 }
+
 .gis-mini-kpi {
-  padding: 10px 11px;
-  border-radius: 9px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
+  padding: 8px 10px;
+  border-radius: var(--radius-none);
+  background: rgba(44, 68, 86, 0.88);
+  border: 1px solid #2F6C7A;
 }
+
+[data-theme="light"] .gis-dossier .gis-mini-kpi {
+  background: #EDEDED;
+  border: 1px solid #2F6C7A;
+}
+
 .gis-mini-kpi .k-lbl {
   font-size: 10.5px;
-  font-weight: 650;
-  color: var(--muted);
+  font-weight: 700;
+  color: #DFF2B6;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
+
+[data-theme="light"] .gis-dossier .k-lbl {
+  color: #544B47;
+}
+
 .gis-mini-kpi .k-val {
   font-size: 17px;
-  font-weight: 800;
-  color: var(--ink);
+  font-weight: 700;
+  color: #FFFFFF;
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
+
+[data-theme="light"] .gis-dossier .k-val {
+  color: #2C4456;
+}
+
 .gis-mini-kpi .k-note {
-  font-size: 10.5px;
-  color: var(--muted);
+  font-size: 11px;
+  color: #EDEDED;
   margin-top: 2px;
+}
+
+[data-theme="light"] .gis-dossier .k-note {
+  color: #544B47;
 }
 
 .gis-rank-list {
@@ -1366,41 +1857,71 @@ footer.site-footer {
   flex-direction: column;
   gap: 5px;
 }
+
 .gis-rank-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
+  padding: 6px 10px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
+  background: rgba(44, 68, 86, 0.92);
+  color: #FFFFFF;
   cursor: pointer;
-  font-size: 12px;
-  transition: all 0.14s ease;
+  font-size: 12.5px;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
+
+.gis-rank-item * {
+  color: #FFFFFF;
+}
+
 .gis-rank-item:hover {
-  border-color: var(--c-total);
-  background: var(--bg-surface);
+  background: #2F6C7A;
+  border-color: #DFF2B6;
   transform: translateX(2px);
 }
+
+.gis-rank-item:hover * {
+  color: #DFF2B6;
+}
+
+[data-theme="light"] .gis-dossier .gis-rank-item {
+  background: #FFFFFF;
+  color: #2C4456;
+  border: 1px solid rgba(47, 108, 122, 0.45);
+}
+
+[data-theme="light"] .gis-dossier .gis-rank-item * {
+  color: #2C4456;
+}
+
+[data-theme="light"] .gis-dossier .gis-rank-item:hover {
+  background: #2C4456;
+  border-color: #2C4456;
+}
+
+[data-theme="light"] .gis-dossier .gis-rank-item:hover * {
+  color: #DFF2B6;
+}
+
 .gis-rank-name {
   font-weight: 700;
-  color: var(--ink);
 }
+
 .gis-rank-val {
-  font-weight: 750;
-  color: var(--c-par);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .gis-search-input {
   width: 100%;
-  padding: 8px 11px;
-  font-size: 12.5px;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-subtle);
+  padding: 7px 10px;
+  font-size: 13px;
+  border-radius: var(--radius-none);
+  border: 1px solid #2F6C7A;
+  background: var(--bg-surface);
   color: var(--ink);
 }
 
@@ -1409,22 +1930,239 @@ footer.site-footer {
   grid-template-columns: 92px 1fr 78px;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   margin-top: 5px;
 }
+
 .gis-band-track {
   height: 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-none);
   background: var(--bg-subtle);
   overflow: hidden;
-  border: 1px solid var(--border);
-}
-.gis-band-fill {
-  height: 100%;
-  border-radius: 999px;
+  border: 1px solid #2F6C7A;
 }
 
-/* Overlay de hidratação local Web App */
+.gis-band-fill {
+  height: 100%;
+  border-radius: var(--radius-none);
+}
+
+/* Popups Editoriais Cartográficos (Mapa & Escolas Nível 3) */
+.leaflet-tooltip.gis-editorial-popup {
+  background: rgba(44, 68, 86, 0.94) !important;
+  border: 2px solid #2F6C7A !important;
+  border-top: 3px solid #DFF2B6 !important;
+  border-radius: var(--radius-none) !important;
+  box-shadow: var(--shadow-md) !important;
+  color: #FFFFFF !important;
+  padding: 10px 12px !important;
+}
+
+.leaflet-tooltip.gis-editorial-popup::before {
+  display: none !important;
+}
+
+.gis-pop-card {
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gis-pop-loc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-none);
+  background: #2C4456;
+  border: 1px solid #2F6C7A;
+}
+
+.gis-pop-loc-name {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #DFF2B6;
+}
+
+.gis-pop-loc-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-none);
+  background: #2F6C7A;
+  color: #DFF2B6;
+  white-space: nowrap;
+}
+
+.gis-pop-headline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+
+.gis-pop-headline-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: #EDEDED;
+}
+
+.gis-pop-headline-val {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gis-pop-delta {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-none);
+  background: rgba(47, 108, 122, 0.35);
+  border: 1px solid #2F6C7A;
+  color: #DFF2B6;
+}
+
+.gis-pop-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.gis-pop-box {
+  background: rgba(47, 108, 122, 0.28);
+  border: 1px solid #2F6C7A;
+  border-radius: var(--radius-none);
+  padding: 7px 9px;
+}
+
+.gis-pop-box-lbl {
+  font-size: 10.5px;
+  color: #EDEDED;
+  margin-bottom: 2px;
+}
+
+.gis-pop-box-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+
+/* Rótulos Cartográficos sobre o Mapa (Níveis 1, 2 e 3) */
+.leaflet-tooltip.gis-mun-label {
+  display: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(44, 68, 86, 0.96), 0 0 6px rgba(44, 68, 86, 0.92);
+  pointer-events: none !important;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+.gis-show-mun-labels .leaflet-tooltip.gis-mun-label {
+  display: block !important;
+}
+
+.leaflet-tooltip.gis-mun-label::before {
+  display: none !important;
+}
+
+.gis-uf-label {
+  display: none !important;
+  background: transparent !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  text-align: center;
+  line-height: 14px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(44, 68, 86, 0.96), 0 0 6px rgba(44, 68, 86, 0.92);
+  pointer-events: none !important;
+}
+
+.gis-show-uf-labels .gis-uf-label {
+  display: block !important;
+}
+
+/* Pinos de Agrupamento por Trajetória & Popups das Escolas (Nível 3) */
+.gis-traj-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+.gis-traj-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-none);
+  background: rgba(44, 68, 86, 0.95);
+  color: #FFFFFF;
+  border: 2px solid var(--pin-border, #DFF2B6);
+  box-shadow: var(--shadow-md);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.gis-traj-pin-pill:hover {
+  transform: scale(1.06);
+  background: #2F6C7A;
+}
+
+.gis-traj-pin-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pin-color, #DFF2B6);
+  border: 1px solid #FFFFFF;
+  flex: 0 0 auto;
+}
+
+.gis-traj-pin-count {
+  padding: 1px 6px;
+  border-radius: var(--radius-none);
+  background: var(--pin-color, #DFF2B6);
+  color: var(--pin-count-ink, #2C4456);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.leaflet-popup.gis-school-popup .leaflet-popup-content-wrapper {
+  background: rgba(44, 68, 86, 0.96) !important;
+  color: #FFFFFF !important;
+  border: 2px solid #2F6C7A !important;
+  border-top: 3px solid #DFF2B6 !important;
+  border-radius: var(--radius-none) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.leaflet-popup.gis-school-popup .leaflet-popup-tip {
+  background: #2C4456 !important;
+}
+
+.leaflet-popup.gis-school-popup .leaflet-popup-close-button {
+  color: #DFF2B6 !important;
+}
+
+/* ==========================================================================
+   OVERLAY DE HIDRATAÇÃO CRIPTOGRÁFICA (BOOT)
+   ========================================================================== */
 .cloud-boot-overlay {
   position: fixed;
   inset: 0;
@@ -1434,297 +2172,241 @@ footer.site-footer {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: var(--bg-canvas, #0b111b);
-  color: var(--ink, #f1f5f9);
+  background: #2C4456;
+  color: #FFFFFF;
   transition: opacity 0.24s ease;
 }
+
 .cloud-boot-overlay.hidden {
   opacity: 0;
   pointer-events: none;
 }
+
 .cloud-spinner {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 3px solid rgba(45, 212, 191, 0.22);
-  border-top-color: #2dd4bf;
+  border: 3px solid rgba(223, 242, 182, 0.25);
+  border-top-color: #DFF2B6;
   animation: cloudSpin 0.75s linear infinite;
 }
+
 @keyframes cloudSpin {
   to { transform: rotate(360deg); }
 }
+
 .cloud-boot-title {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 18px;
+  color: #DFF2B6;
 }
+
 .cloud-boot-status {
-  font-size: 12px;
-  color: var(--muted, #8b9bb0);
+  font-size: 13px;
+  color: #EDEDED;
 }
 
-
-/* =========================================================================
-   Abas "Retrato Municipal" e "Mapa Jornalístico": sem cartões KPI superiores;
-   Mapa Jornalístico em tela cheia abaixo do cabeçalho (mapa + painel editorial)
-   ========================================================================= */
+/* ==========================================================================
+   MODOS POR ABA (MAPA EM TELA CHEIA, SUMÁRIO COMPACTO & TRAJETÓRIAS)
+   ========================================================================== */
+body:not([data-tab]) #kpiGrid,
+body[data-tab="mapagis"] #kpiGrid,
 body[data-tab="municipios"] #kpiGrid,
-body[data-tab="mapagis"] #kpiGrid { display: none !important; }
-
-.gis-floating-hud { display: none !important; }
-
-body[data-tab="mapagis"] { overflow: hidden; }
-body[data-tab="mapagis"] footer.site-footer { display: none; }
-body[data-tab="mapagis"] main.container {
-  max-width: 100%;
-  padding: 0 8px;
-  margin: 0;
+body[data-tab="dinamica"] #kpiGrid,
+body[data-tab="estados"] #kpiGrid,
+body[data-tab="trajetorias"] #kpiGrid {
+  display: none !important;
 }
+
+body:not([data-tab]) .container,
+body[data-tab="mapagis"] .container {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+
+body[data-tab="mapagis"] {
+  overflow: hidden;
+}
+
+body[data-tab="mapagis"] footer.site-footer {
+  display: none;
+}
+
 body[data-tab="mapagis"] #tab-mapagis.active {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  height: calc(100vh - var(--gis-top, 170px));
-  padding: 8px 0;
+  gap: 0;
+  height: calc(100vh - var(--gis-top, 118px));
+  padding: 0;
 }
-body[data-tab="mapagis"] #tab-mapagis .gis-toolbar { flex: 0 0 auto; margin: 0; }
+
 body[data-tab="mapagis"] #tab-mapagis .gis-stage {
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
-  grid-template-rows: minmax(0, 1fr);
 }
-body[data-tab="mapagis"] #tab-mapagis .gis-map-card {
-  min-height: 0;
-  height: 100%;
-}
+
+body[data-tab="mapagis"] #tab-mapagis .gis-map-card,
 body[data-tab="mapagis"] #tab-mapagis .gis-canvas {
-  height: 100%;
   min-height: 0;
-}
-body[data-tab="mapagis"] #tab-mapagis .gis-dossier {
-  max-height: 100%;
   height: 100%;
-  min-height: 0;
-}
-@media (max-width: 1080px) {
-  body[data-tab="mapagis"] { overflow: auto; }
-  body[data-tab="mapagis"] #tab-mapagis.active { height: auto; }
-  body[data-tab="mapagis"] #tab-mapagis .gis-map-card { height: 62vh; min-height: 380px; }
-  body[data-tab="mapagis"] #tab-mapagis .gis-dossier { height: auto; max-height: 60vh; }
 }
 
-
-/* =========================================================================
-   Aba "1. Sumário Executivo": compacta os 3 primeiros blocos para caberem na tela
-   ========================================================================= */
+/* Aba 1: Sumário Compacto */
 body[data-tab="visao"] #kpiGrid {
-  gap: 8px;
-  margin-bottom: 10px;
-}
-body[data-tab="visao"] #kpiGrid .kpi-card {
-  padding: 8px 12px;
-}
-body[data-tab="visao"] #kpiGrid .kpi-value {
-  font-size: 20px;
-}
-body[data-tab="visao"] #tab-visao .grid-12 {
   gap: 10px;
-}
-body[data-tab="visao"] #tab-visao .card {
-  padding: 12px 14px;
-}
-body[data-tab="visao"] #tab-visao .card-head {
   margin-bottom: 6px;
 }
+
+body[data-tab="visao"] #kpiGrid .kpi-card {
+  padding: 10px 13px;
+}
+
+body[data-tab="visao"] #kpiGrid .kpi-value {
+  font-size: 21px;
+}
+
+body[data-tab="visao"] #tab-visao .grid-12 {
+  gap: 12px;
+}
+
+body[data-tab="visao"] #tab-visao .card {
+  padding: 14px 16px;
+}
+
+body[data-tab="visao"] #tab-visao .card-head {
+  margin-bottom: 8px;
+}
+
 body[data-tab="visao"] #tab-visao .timeline-rail {
   gap: 4px;
   margin-bottom: 8px;
 }
+
 body[data-tab="visao"] #tab-visao .t-node {
-  padding: 4px 4px;
+  padding: 4px;
   gap: 2px;
 }
+
 body[data-tab="visao"] #tab-visao .year-detail-grid {
   gap: 6px;
 }
+
 body[data-tab="visao"] #tab-visao .yd-box {
-  padding: 6px 8px;
+  padding: 7px 9px;
 }
+
 body[data-tab="visao"] #tab-visao .yd-v {
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
 body[data-tab="visao"] #chartMainSeries,
 body[data-tab="visao"] #chartMainSeries svg {
-  max-height: 175px;
+  max-height: 185px;
   min-height: 0;
 }
+
 body[data-tab="visao"] #legendMainSeries {
   margin-top: 4px;
 }
 
-/* Identidade Visual — Tactile Blue-Slate & Signal Orange */
-.topbar {
-  background: linear-gradient(135deg, #0D1117 0%, #162231 55%, #1E3A5F 100%);
-  border-top: 3px solid #F97316;
-  border-bottom: 1px solid #263342;
-  color: #FFFFFF;
-  box-shadow: 0 4px 18px rgba(13, 17, 23, 0.28);
-}
-.topbar h1 {
-  color: #FFFFFF;
-  letter-spacing: -0.02em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-.topbar h1 .title-highlight {
-  color: #FB923C;
-}
-.control-ribbon {
-  background: var(--bg-elevated);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.tab-btn.active {
-  background: #1E3A5F;
-  color: #FFFFFF;
-  border-color: #F97316;
+/* Aba 4: Trajetórias — Proporções & Interatividade Animada */
+#tab-trajetorias .chart-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
-/* Refinamento Mobile (<= 768px) */
-@media (max-width: 768px) {
-  .topbar { padding: 12px 14px; }
-  .topbar h1 { font-size: 17px; line-height: 1.25; }
-  .tabs-nav {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 6px;
-    padding-bottom: 4px;
-  }
-  .tab-btn { flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding: 7px 11px; }
-  .filters-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: 100%;
-  }
-  .filters-bar .btn { grid-column: 1 / -1; }
-  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .kpi-value { font-size: 18px; }
-  .gis-toolbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
-  .gis-nav-group { flex-wrap: wrap; gap: 6px; }
-  .gis-controls-right { width: 100%; }
-  .gis-controls-right .filter-field,
-  .gis-controls-right select { width: 100%; }
-  body[data-tab="mapagis"] #tab-mapagis .gis-map-card { height: 52vh; min-height: 320px; }
-  body[data-tab="mapagis"] #tab-mapagis .gis-dossier { max-height: none; padding: 14px; }
-  .gis-mini-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .annual-infog-row { grid-template-columns: 44px 1fr 90px; gap: 8px; }
+#chartDurationBands .traj-infog-svg {
+  min-height: 290px;
+  max-height: 360px;
+}
+
+#chartTransitionsAnnual svg,
+#chartTrajByUF svg {
+  min-height: 260px;
+  max-height: 340px;
+}
+
+.traj-ring-seg {
+  transition: opacity 0.18s ease, stroke-width 0.18s ease, transform 0.2s ease;
+}
+
+.traj-ring-seg:hover {
+  stroke-width: 31;
+}
+
+@keyframes trajFadeScale {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.traj-infog-svg {
+  animation: trajFadeScale 0.42s ease-out both;
 }
 
 /* ==========================================================================
-   POPUPS EDITORIAIS FROSTED-GLASS (Mapa & Gráficos)
+   PALCO IMERSIVO DO MAPA EM DESKTOP (>= 1025px)
    ========================================================================== */
-.leaflet-tooltip.gis-editorial-popup,
-.hud-tooltip,
-.gis-floating-hud {
-  background: var(--bg-glass) !important;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 14px 36px rgba(6, 78, 59, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08) !important;
-  color: var(--text-primary) !important;
-  padding: 12px !important;
-  font-family: inherit !important;
-}
-.leaflet-tooltip.gis-editorial-popup::before {
-  display: none !important;
-}
-.gis-pop-card {
-  min-width: 244px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.gis-pop-loc {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 9px;
-  background: var(--bg-surface);
-  border: 1px solid #0EA5E9;
-  box-shadow: 0 1px 3px rgba(14, 165, 233, 0.12);
-}
-.gis-pop-loc-name {
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--text-primary);
-}
-.gis-pop-loc-badge {
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(52, 211, 153, 0.16);
-  color: #047857;
-  white-space: nowrap;
-}
-[data-theme="dark"] .gis-pop-loc-badge {
-  background: rgba(16, 185, 129, 0.18);
-  color: #6EE7B7;
-}
-.gis-pop-headline {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 2px 2px 0;
-}
-.gis-pop-headline-lbl {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-.gis-pop-headline-val {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.gis-pop-delta {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-}
-.gis-pop-boxes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.gis-pop-box {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 7px 9px;
-}
-.gis-pop-box-lbl {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  margin-bottom: 2px;
-}
-.gis-pop-box-val {
-  font-size: 13.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
+@media (min-width: 1025px) {
+  .gis-stage {
+    position: relative;
+    display: block !important;
+  }
+
+  .gis-map-card {
+    width: 100%;
+    border-radius: var(--radius-none) !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  .gis-canvas {
+    height: calc(100vh - 122px) !important;
+    max-height: calc(100vh - 122px) !important;
+    min-height: 440px !important;
+  }
+
+  .gis-dossier {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    width: 348px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100% - 76px);
+    overflow: hidden;
+    padding: 12px 14px;
+  }
+
+  .gis-stage.gis-level-3 .gis-dossier {
+    width: 470px;
+  }
+
+  .gis-dossier .gis-mini-kpis {
+    gap: 6px;
+    margin: 4px 0;
+  }
+
+  .gis-dossier .gis-mini-kpi {
+    padding: 6px 8px;
+  }
+
+  .gis-dossier .gis-rank-list {
+    flex: 1 1 auto;
+    min-height: 220px;
+    max-height: 360px;
+    overflow-y: auto;
+    gap: 4px;
+    padding-right: 4px;
+  }
+
+  .gis-dossier .gis-rank-item {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
 }
 
 /* ==========================================================================
@@ -1732,789 +2414,213 @@ body[data-tab="visao"] #legendMainSeries {
    ========================================================================== */
 @media (max-width: 1280px) {
   .container {
-    padding: 16px 18px 40px;
+    padding: 14px 16px 36px;
   }
-  .gis-stage {
-    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
-    gap: 14px;
+}
+
+@media (max-width: 1180px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .col-8, .col-7, .col-6, .col-5, .col-4 {
+    grid-column: span 12;
+  }
+  .year-detail-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1024px) {
-  .ribbon-top {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+  body[data-tab="mapagis"] {
+    overflow: auto;
   }
-  .filters-bar {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-  .gis-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .gis-controls-right {
-    justify-content: space-between;
-    flex-wrap: wrap;
+  body[data-tab="mapagis"] #tab-mapagis.active {
+    height: auto;
   }
   .gis-stage {
     grid-template-columns: 1fr;
   }
-  .gis-canvas {
-    height: 460px;
+  .gis-map-card,
+  body[data-tab="mapagis"] #tab-mapagis .gis-map-card {
+    height: 58vh;
+    min-height: 360px;
   }
-  .col-6,
-  .col-4,
-  .col-8 {
-    grid-column: span 12;
+  .gis-canvas {
+    height: 100%;
+    min-height: 360px;
+  }
+  .gis-dossier {
+    position: relative;
+    width: 100%;
+    max-height: none;
+  }
+  .ribbon-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .control-ribbon .gis-inline-controls {
+    border-left: none;
+    padding-left: 0;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .tabs-nav,
+  .topbar-menu {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .tabs-nav::-webkit-scrollbar,
+  .topbar-menu::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 768px) {
+  body {
+    border-width: 3px;
+  }
   .topbar {
-    padding: 14px 16px;
+    padding: 12px 14px;
   }
-  .topbar h1 {
+  .topbar-brand h1 {
     font-size: 1.15rem;
-    line-height: 1.3;
+    line-height: 1.25;
   }
-  .tabs-nav {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x mandatory;
-    gap: 6px;
-    padding-bottom: 4px;
+  .control-ribbon {
+    position: relative;
+    padding: 8px 10px;
   }
-  .tab-btn {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-    min-height: 42px;
-    padding: 8px 12px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-  .filters-bar {
+  .control-ribbon .filters-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    width: 100%;
   }
-  .filter-field select,
-  .btn,
-  .btn-gis-back {
-    min-height: 42px;
-    font-size: 16px;
+  .control-ribbon .filter-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    min-width: 0;
   }
-  #btnResetFilters {
-    grid-column: span 2;
+  .control-ribbon select,
+  .control-ribbon .btn,
+  .control-ribbon .btn-gis-back {
+    height: auto;
+    min-height: 38px;
+    width: 100%;
+    font-size: 14px;
+  }
+  #btnResetFilters,
+  .control-ribbon .gis-inline-controls {
+    grid-column: 1 / -1;
     width: 100%;
   }
   .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-value {
+    font-size: 19px;
+  }
+  .gis-mini-kpis {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .annual-infog-row {
+    grid-template-columns: 44px 1fr 90px;
+    gap: 8px;
+  }
+  .hud-tooltip {
+    max-width: calc(100vw - 32px) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  .container {
+    padding: 12px 12px 32px;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .year-detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
   }
-  .gis-canvas {
-    height: 360px;
+  .card {
+    padding: 14px;
   }
-  .gis-controls-right {
+  .card-head {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
   }
-  .btn-gis-back {
+  .seg-group {
     width: 100%;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
     text-align: center;
+    min-height: 36px;
   }
-  .leaflet-tooltip.gis-editorial-popup,
-  .hud-tooltip,
-  .gis-floating-hud {
-    max-width: calc(100vw - 40px) !important;
+  .infog-grid-uf,
+  .mun-card-grid,
+  .school-card-grid {
+    grid-template-columns: 1fr;
   }
-  .gis-pop-card {
-    min-width: 0;
-    width: 100%;
+  .annual-infog-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }
 
 @media (max-width: 480px) {
-  .container {
-    padding: 12px 12px 32px;
-  }
-  .filters-bar {
+  .control-ribbon .filters-bar {
     grid-template-columns: 1fr;
-  }
-  #btnResetFilters {
-    grid-column: span 1;
-  }
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
-  .gis-canvas {
-    height: 300px;
   }
   .gis-mini-kpis {
     grid-template-columns: 1fr;
   }
 }
 
-/* Rótulos dos Municípios sobre o Mapa (apenas Nível 3) */
-.leaflet-tooltip.gis-mun-label {
-  display: none !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #FFFFFF !important;
-  font-size: 8.5px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.85);
-  pointer-events: none !important;
-  padding: 0 !important;
-  white-space: nowrap;
-}
-.gis-show-mun-labels .leaflet-tooltip.gis-mun-label {
-  display: block !important;
-}
-.leaflet-tooltip.gis-mun-label::before {
-  display: none !important;
-}
-
-/* Rótulos das UFs sobre o Mapa (apenas Nível 1) */
-.gis-uf-label {
-  display: none !important;
-  background: transparent !important;
-  border: none !important;
-  color: #FFFFFF !important;
-  font-size: 9px !important;
-  font-weight: 700 !important;
-  text-align: center;
-  line-height: 14px;
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.85);
-  pointer-events: none !important;
-}
-.gis-show-uf-labels .gis-uf-label {
-  display: block !important;
-}
-
-/* Refinamentos Visuais (Botão Voltar & Painel Editorial) */
-.btn-gis-back:not(:disabled):hover {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: #F59E0B !important;
-}
-.btn-gis-back:focus-visible,
-.tab-btn:focus-visible,
-select:focus-visible,
-.btn-theme-toggle:focus-visible {
-  outline: 2px solid #F97316;
-  outline-offset: 2px;
-}
-
-/* ==========================================================================
-   DESIGN SYSTEM — TACTILE BLUE-SLATE & SIGNAL ORANGE (Palco Imersivo)
-   ========================================================================== */
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.btn-theme-toggle {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
-  color: #F8FAFC;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
-  white-space: nowrap;
-}
-.btn-theme-toggle:hover {
-  background: rgba(249, 115, 22, 0.18);
-  border-color: #F97316;
-}
-
-/* Grade Técnica Obsidian no Nível 1 (sem satélite) */
-.gis-map-card.gis-level-1 .leaflet-container {
-  background-color: #0D1117 !important;
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-[data-theme="light"] .gis-map-card.gis-level-1 .leaflet-container {
-  background-color: #EBF0F5 !important;
-  background-image:
-    linear-gradient(rgba(30, 58, 95, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 58, 95, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-/* Palco Imersivo 100% + Dossiê Flutuante Frosted-Glass (Desktop > 1024px) */
-@media (min-width: 1025px) {
-  .gis-stage {
-    position: relative;
-    display: block !important;
+@media print {
+  .control-ribbon,
+  .header-actions,
+  .seg-group,
+  .table-toolbar,
+  .pagination-bar,
+  .btn-theme-toggle {
+    display: none !important;
   }
-  .gis-map-card {
-    width: 100%;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid var(--border-subtle);
-    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.28);
-  }
-  .gis-canvas {
-    height: 680px !important;
-  }
-  .gis-dossier {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    bottom: 96px;
-    width: 356px;
-    z-index: 500;
-    overflow-y: auto;
-    background: var(--bg-glass) !important;
-    backdrop-filter: blur(18px) saturate(145%);
-    -webkit-backdrop-filter: blur(18px) saturate(145%);
-    border: 1px solid var(--border-subtle) !important;
-    border-top: 2px solid #F97316 !important;
-    border-radius: 14px !important;
-    box-shadow: 0 16px 40px rgba(2, 6, 23, 0.34);
-    padding: 16px !important;
-  }
-}
-
-/* Harmonização da Legenda Horizontal */
-.gis-legend-bar {
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
-}
-
-/* Ocultar strip de KPIs executivos nas abas 2, 3 e 4 */
-body[data-tab="dinamica"] #kpiGrid,
-body[data-tab="estados"] #kpiGrid,
-body[data-tab="trajetorias"] #kpiGrid {
-  display: none !important;
-}
-
-/* Controles do Mapa e Filtros ocultos (mantidos no DOM para scripts) */
-.control-ribbon-hidden {
-  display: none !important;
-}
-
-/* Menu de Abas integrado ao Cabeçalho (.topbar) */
-.topbar {
-  padding: 10px 20px !important;
-}
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.topbar-brand h1 {
-  font-size: clamp(0.98rem, 1.35vw, 1.22rem) !important;
-  margin: 0;
-}
-.topbar-menu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.topbar-menu .tab-btn {
-  padding: 6px 11px;
-  font-size: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #E2E8F0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-}
-.topbar-menu .tab-btn:hover {
-  background: rgba(249, 115, 22, 0.16);
-  border-color: rgba(249, 115, 22, 0.5);
-  color: #FFFFFF;
-}
-.topbar-menu .tab-btn.active {
-  background: #F97316;
-  color: #FFFFFF;
-  border-color: #F97316;
-}
-
-/* Remover espaço acima do mapa e maximizar área visível */
-body:not([data-tab]) .container,
-body[data-tab="mapagis"] .container {
-  padding-top: 0 !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  max-width: 100% !important;
-}
-body:not([data-tab]) #kpiGrid,
-body[data-tab="mapagis"] #kpiGrid {
-  display: none !important;
-}
-@media (min-width: 1025px) {
-  .gis-map-card {
-    border-radius: 0 !important;
-    border-left: none !important;
-    border-right: none !important;
-  }
-  .gis-canvas {
-    height: calc(100vh - 130px) !important;
-    max-height: calc(100vh - 130px) !important;
-    min-height: 440px !important;
-  }
-  .gis-dossier {
-    top: 12px !important;
-    right: 12px !important;
-    bottom: auto !important;
-    max-height: calc(100% - 96px) !important;
-    overflow: hidden !important;
-    width: 344px !important;
-    padding: 12px 14px !important;
-    background: var(--color-overlay) !important;
-    border: 2px solid var(--color-secondary) !important;
-    border-top: 4px solid var(--color-accent) !important;
-    border-radius: var(--radius-none) !important;
-    color: var(--color-surface) !important;
-  }
-  .gis-dossier .gis-mini-kpis {
-    gap: 6px !important;
-    margin: 8px 0 !important;
-  }
-  .gis-dossier .gis-mini-kpi {
-    padding: 6px 8px !important;
-    border-radius: var(--radius-none) !important;
-    border: 1px solid var(--color-secondary) !important;
-    background: rgba(44, 68, 86, 0.86) !important;
-  }
-  .gis-dossier .gis-rank-list {
-    overflow: hidden !important;
-    max-height: none !important;
-    gap: 4px !important;
-  }
-  .gis-dossier .gis-rank-item {
-    padding: 4px 8px !important;
-    font-size: 11.5px !important;
-    border-radius: var(--radius-none) !important;
-  }
-}
-
-/* ==========================================================================
-   DESIGN SYSTEM — EDITORIAL EDUCACIONAL VINTAGE SUAVE
-   ========================================================================== */
-:root {
-  --color-primary: #2C4456;
-  --color-secondary: #2F6C7A;
-  --color-accent: #DFF2B6;
-  --color-bg-light: #EDEDED;
-  --color-surface: #FFFFFF;
-  --color-neutral: #544B47;
-  --color-overlay: rgba(44, 68, 86, 0.82);
-
-  --font-heading: 'Archistico', 'Fredericka the Great';
-  --font-body: 'ST Marie', 'St. Marie', 'Crimson Pro';
-
-  --text-h1: 3.75rem;
-  --text-h2: 1.875rem;
-  --text-body: 1.125rem;
-
-  --frame-border: 4px solid var(--color-secondary);
-  --radius-none: 0px;
-}
-
-body {
-  font-family: var(--font-body) !important;
-  background-color: var(--color-primary);
-  color: var(--color-surface);
-}
-[data-theme="light"] body {
-  background-color: var(--color-bg-light);
-  color: var(--color-primary);
-}
-
-h1, h2, h3,
-.card-title,
-.gis-dossier-title,
-.cloud-boot-title {
-  font-family: var(--font-heading) !important;
-  font-weight: 400 !important;
-  letter-spacing: 0.015em;
-}
-
-/* Restaura a fonte original limpa (sans-serif) exclusivamente dentro do mapa e barra de filtros */
-.gis-map-card,
-.leaflet-container,
-.gis-uf-label,
-.gis-mun-label,
-.gis-legend-bar,
-.control-ribbon {
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
-}
-
-/* Barra Ultra-Compacta de Filtros e Interatividade do Mapa (~36px de altura) */
-.control-ribbon {
-  display: block !important;
-  background: var(--color-primary) !important;
-  border-bottom: 2px solid var(--color-secondary) !important;
-  padding: 4px 14px !important;
-}
-.control-ribbon .ribbon-inner {
-  max-width: 100% !important;
-  padding: 0 !important;
-}
-.control-ribbon .filters-bar {
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-}
-.control-ribbon .filter-field {
-  display: inline-flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 4px !important;
-  margin: 0 !important;
-}
-.control-ribbon .filter-field label {
-  font-size: 10.5px !important;
-  color: var(--color-accent) !important;
-  margin: 0 !important;
-  white-space: nowrap;
-}
-.control-ribbon select,
-.control-ribbon .btn,
-.control-ribbon .btn-gis-back,
-.control-ribbon .gis-crumb {
-  height: 26px !important;
-  min-height: 26px !important;
-  padding: 2px 8px !important;
-  font-size: 11px !important;
-  border-radius: var(--radius-none) !important;
-}
-.control-ribbon .gis-inline-controls {
-  display: inline-flex !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-  padding-left: 8px !important;
-  margin-left: 4px !important;
-  border-left: 1px solid var(--color-secondary) !important;
-}
-body[data-tab="visao"] .gis-ribbon-row,
-body[data-tab="dinamica"] .gis-ribbon-row,
-body[data-tab="estados"] .gis-ribbon-row,
-body[data-tab="trajetorias"] .gis-ribbon-row {
-  display: none !important;
-}
-
-@media (min-width: 1025px) {
-  .gis-canvas {
-    height: calc(100vh - 156px) !important;
-    max-height: calc(100vh - 156px) !important;
-    min-height: 420px !important;
-  }
-}
-
-/* Cabeçalho Editorial com a Foto Enviada (Lápis + Quadro-Negro) */
-.topbar {
-  background:
-    linear-gradient(90deg, rgba(44, 68, 86, 0.42) 0%, rgba(44, 68, 86, 0.72) 48%, rgba(44, 68, 86, 0.88) 100%),
-    url('./header_banner.jpg') left center / cover no-repeat !important;
-  border-top: 3px solid var(--color-secondary) !important;
-  border-bottom: 2px solid var(--color-secondary) !important;
-  color: var(--color-surface) !important;
-  box-shadow: none !important;
-  padding: 12px 18px !important;
-}
-.topbar-brand h1 {
-  font-size: clamp(1.2rem, 1.75vw, 1.55rem) !important;
-  color: var(--color-surface) !important;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6) !important;
-}
-.topbar h1 .title-highlight {
-  color: var(--color-accent) !important;
-}
-.topbar-menu .tab-btn {
-  border-radius: var(--radius-none) !important;
-  border: 1px solid var(--color-secondary) !important;
-  background: rgba(44, 68, 86, 0.68) !important;
-  color: var(--color-surface) !important;
-}
-.topbar-menu .tab-btn:hover {
-  background: var(--color-secondary) !important;
-  color: var(--color-accent) !important;
-}
-.topbar-menu .tab-btn.active {
-  background: var(--color-secondary) !important;
-  color: var(--color-accent) !important;
-  border-color: var(--color-accent) !important;
-}
-.btn-theme-toggle {
-  border-radius: var(--radius-none) !important;
-  border: 1px solid var(--color-secondary) !important;
-}
-.card,
-.kpi-card {
-  border-radius: var(--radius-none) !important;
-  border-color: var(--color-secondary) !important;
-}
-
-/* Tema Claro Editorial Educacional (Padrão) — Cores de Fontes & Superfícies */
-[data-theme="light"] {
-  --bg-canvas: #EDEDED;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #E3E8EC;
-  --bg-glass: rgba(255, 255, 255, 0.94);
-  --border-subtle: #2F6C7A;
-  --border-focus: #2F6C7A;
-  --text-primary: #2C4456;
-  --text-secondary: #544B47;
-  --text-muted: #544B47;
-  --ink: #2C4456;
-  --ink-2: #544B47;
-  --muted: #544B47;
-  --accent-brand: #2F6C7A;
-  --accent-brand-hover: #2C4456;
-}
-[data-theme="light"] .gis-dossier {
-  background: rgba(255, 255, 255, 0.92) !important;
-  color: #2C4456 !important;
-  border: 2px solid #2F6C7A !important;
-  border-top: 4px solid #2C4456 !important;
-}
-[data-theme="light"] .gis-dossier .gis-mini-kpi {
-  background: #EDEDED !important;
-  color: #2C4456 !important;
-  border: 1px solid #2F6C7A !important;
-}
-[data-theme="light"] .gis-dossier .k-lbl,
-[data-theme="light"] .gis-dossier .k-note,
-[data-theme="light"] .gis-dossier .gis-dossier-sub {
-  color: #544B47 !important;
-}
-[data-theme="light"] .gis-dossier .gis-dossier-title,
-[data-theme="light"] .gis-dossier .k-val {
-  color: #2C4456 !important;
-}
-[data-theme="light"] .gis-dossier .gis-rank-item {
-  background: #FFFFFF !important;
-  color: #2C4456 !important;
-  border: 1px solid rgba(47, 108, 122, 0.35) !important;
-}
-[data-theme="light"] .gis-dossier .gis-rank-item * {
-  color: #2C4456 !important;
-}
-[data-theme="light"] .gis-dossier .gis-rank-item:hover {
-  background: #2C4456 !important;
-  border-color: #2F6C7A !important;
-}
-[data-theme="light"] .gis-dossier .gis-rank-item:hover * {
-  color: #DFF2B6 !important;
-}
-[data-theme="dark"] .gis-dossier .gis-rank-item {
-  background: rgba(44, 68, 86, 0.92) !important;
-  color: #FFFFFF !important;
-  border: 1px solid rgba(47, 108, 122, 0.55) !important;
-}
-[data-theme="dark"] .gis-dossier .gis-rank-item * {
-  color: #FFFFFF !important;
-}
-[data-theme="dark"] .gis-dossier .gis-rank-item:hover {
-  background: #2F6C7A !important;
-}
-[data-theme="dark"] .gis-dossier .gis-rank-item:hover * {
-  color: #DFF2B6 !important;
-}
-.gis-level-tag,
-.gis-crumb.active {
-  background: #2C4456 !important;
-  color: #DFF2B6 !important;
-  border-color: #2F6C7A !important;
-}
-button, select, input, label, p, span, div, td, th {
-  font-family: var(--font-body);
-}
-@media (min-width: 1025px) {
-  .gis-dossier {
+  .tab-panel {
     display: flex !important;
-    flex-direction: column !important;
-    max-height: calc(100% - 76px) !important;
-    overflow: hidden !important;
+    page-break-inside: avoid;
   }
-  .gis-dossier .gis-rank-list {
-    flex: 1 1 auto !important;
-    min-height: 220px !important;
-    max-height: 360px !important;
-    overflow-y: auto !important;
-    padding-right: 4px;
-  }
-}
-
-/* ==========================================================================
-   REFINAMENTO FINAL — educacao_editorial_vintage
-   ========================================================================== */
-body {
-  border: 6px solid #2F6C7A;
-  min-height: 100vh;
-  box-sizing: border-box;
-}
-@media (max-width: 768px) {
   body {
-    border-width: 3px;
+    background: #FFFFFF;
+    color: #2C4456;
+    border: none;
   }
-}
-
-/* Serifa fina ST Marie / Crimson Pro em legendas, gráficos e controles */
-svg text,
-.gis-legend-bar,
-.control-ribbon,
-.card-sub,
-.k-lbl,
-.k-note {
-  font-family: var(--font-body) !important;
-}
-
-/* Legenda Cartográfica em Azul-Ardósia com borda Azul-Petróleo */
-.gis-legend-bar {
-  background: #2C4456 !important;
-  color: #FFFFFF !important;
-  border-top: 2px solid #2F6C7A !important;
-}
-.gis-legend-bar * {
-  color: #FFFFFF !important;
-}
-
-/* Modo Padrão: Ardósia Profundo (#2C4456) */
-[data-theme="dark"] {
-  --bg-canvas: #2C4456;
-  --bg-surface: #243847;
-  --bg-elevated: #2F6C7A;
-  --bg-glass: rgba(44, 68, 86, 0.86);
-  --border-subtle: #2F6C7A;
-  --text-primary: #FFFFFF;
-  --text-secondary: #DFF2B6;
-  --text-muted: #CBD5E1;
-  --ink: #FFFFFF;
-  --ink-2: #DFF2B6;
-  --muted: #CBD5E1;
-}
-[data-theme="dark"] .card-title,
-[data-theme="dark"] .gis-dossier-title {
-  color: #DFF2B6 !important;
-}
-[data-theme="dark"] .gis-dossier {
-  background: rgba(44, 68, 86, 0.86) !important;
-  border: 2px solid #2F6C7A !important;
-  border-top: 4px solid #DFF2B6 !important;
-  color: #FFFFFF !important;
-}
-.topbar h1,
-.topbar h1 .title-highlight {
-  font-family: var(--font-heading) !important;
-}
-.topbar h1 .title-highlight {
-  color: #DFF2B6 !important;
-}
-
-/* Proporções harmonizadas e animações interativas na aba Trajetórias */
-#tab-trajetorias .chart-box svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-#chartDurationBands .traj-infog-svg {
-  min-height: 290px;
-  max-height: 360px;
-}
-#chartTransitionsAnnual svg,
-#chartTrajByUF svg {
-  min-height: 260px;
-  max-height: 340px;
-}
-.traj-ring-seg {
-  transition: opacity 0.18s ease, stroke-width 0.18s ease, transform 0.2s ease;
-}
-.traj-ring-seg:hover {
-  stroke-width: 31;
-  filter: brightness(1.08);
-}
-@keyframes trajFadeScale {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-}
-.traj-infog-svg {
-  animation: trajFadeScale 0.45s ease-out both;
-}
-
-/* ==========================================================================
-   NÍVEL 3: PAINEL MAIS LARGO & PONTOS/AGRUPAMENTOS DE ESCOLAS NO MAPA
-   ========================================================================== */
-@media (min-width: 1025px) {
-  .gis-stage.gis-level-3 .gis-dossier {
-    width: 470px !important;
+  .card,
+  .kpi-card {
+    box-shadow: none;
+    break-inside: avoid;
   }
-}
-.gis-traj-pin {
-  background: transparent !important;
-  border: none !important;
-}
-.gis-traj-pin-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  background: rgba(44, 68, 86, 0.94);
-  color: #FFFFFF;
-  border: 2px solid var(--pin-color, #DFF2B6);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-.gis-traj-pin-pill:hover {
-  transform: scale(1.06);
-  background: #2C4456;
-}
-.gis-traj-pin-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--pin-color, #DFF2B6);
-  flex: 0 0 auto;
-}
-.gis-traj-pin-count {
-  padding: 1px 6px;
-  background: var(--pin-color, #DFF2B6);
-  color: #15222C;
-  font-weight: 800;
-  font-size: 10.5px;
-}
-.leaflet-popup.gis-school-popup .leaflet-popup-content-wrapper {
-  background: rgba(44, 68, 86, 0.96) !important;
-  color: #FFFFFF !important;
-  border: 2px solid #2F6C7A !important;
-  border-top: 3px solid #DFF2B6 !important;
-  border-radius: 0 !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
-}
-.leaflet-popup.gis-school-popup .leaflet-popup-tip {
-  background: #2C4456 !important;
-}
-.leaflet-popup.gis-school-popup .leaflet-popup-close-button {
-  color: #DFF2B6 !important;
 }

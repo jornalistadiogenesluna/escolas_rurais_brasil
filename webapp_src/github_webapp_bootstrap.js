@@ -21,7 +21,10 @@ function setBootStatus(msg, isError = false) {
   const el = document.getElementById("cloudBootStatus");
   if (el) {
     el.textContent = msg;
-    if (isError) el.style.color = "#fb7185";
+    if (isError) {
+      el.style.color = "#DFF2B6";
+      el.style.fontWeight = "700";
+    }
   }
 }
 
