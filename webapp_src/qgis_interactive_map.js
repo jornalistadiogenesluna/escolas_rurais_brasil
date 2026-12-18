@@ -31,6 +31,7 @@ export function registerQgisInteractiveMapEngine() {
   let munLayer = null;
   let schoolPointsLayer = null;
   let geocodedSchoolsMap = {};
+  const ufGeoSchoolsCache = {};
   let spatialIndex = null;
   let qgisSpec = null;
   let brasilUfsGeoJson = null;
@@ -810,7 +811,23 @@ export function registerQgisInteractiveMapEngine() {
 
         if (window.__SECURITY_VAULT__ && typeof window.__SECURITY_VAULT__.queryUfGranular === "function") {
           const requestedCode = String(vm.codarea);
-          window.__SECURITY_VAULT__.queryUfGranular(vm.uf).then((ufShard) => {
+          const loadUfGeo = (ufSig) => {
+            if (!ufSig) return Promise.resolve();
+            if (ufGeoSchoolsCache[ufSig]) return Promise.resolve();
+            return fetch(`./data/gis/escolas_geo_uf/GEO_${ufSig}.json`, { cache: "force-cache", credentials: "same-origin" })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((obj) => {
+                if (obj && typeof obj === "object") {
+                  Object.assign(geocodedSchoolsMap, obj);
+                  ufGeoSchoolsCache[ufSig] = true;
+                }
+              })
+              .catch(() => {});
+          };
+          Promise.all([
+            window.__SECURITY_VAULT__.queryUfGranular(vm.uf),
+            loadUfGeo(vm.uf)
+          ]).then(([ufShard]) => {
             if (GIS.level !== 3 || String(GIS.munCode) !== requestedCode) return;
             const box = document.getElementById("gisEncryptedMunBox");
             if (!box) return;
