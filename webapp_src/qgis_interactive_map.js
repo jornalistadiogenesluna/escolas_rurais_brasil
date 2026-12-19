@@ -723,7 +723,7 @@ export function registerQgisInteractiveMapEngine() {
   function refreshLayerStyles() {
     if (map && map.getContainer()) {
       map.getContainer().classList.toggle("gis-show-uf-labels", GIS.level === 1);
-      map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 2 || GIS.level === 3);
+      map.getContainer().classList.toggle("gis-show-mun-labels", GIS.level === 3);
       const mapCard = map.getContainer().closest(".gis-map-card");
       if (mapCard) mapCard.classList.remove("gis-level-1");
       const stageEl = map.getContainer().closest(".gis-stage");
