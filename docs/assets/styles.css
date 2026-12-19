@@ -1474,6 +1474,7 @@ footer.site-footer {
   border: 1px solid #2F6C7A;
 }
 
+.site-footer-credit .footer-accent-letter,
 .site-footer-credit .dabase-b {
   color: #f59a3d;
   font-weight: 700;
