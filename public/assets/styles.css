@@ -1461,6 +1461,24 @@ footer.site-footer {
   color: var(--muted);
 }
 
+.site-footer-credit {
+  color: #DFF2B6;
+  font-weight: 600;
+  text-align: right;
+}
+
+[data-theme="light"] .site-footer-credit {
+  background: #2C4456;
+  color: #DFF2B6;
+  padding: 3px 8px;
+  border: 1px solid #2F6C7A;
+}
+
+.site-footer-credit .dabase-b {
+  color: #f59a3d;
+  font-weight: 700;
+}
+
 /* ==========================================================================
    MAPA INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + LEAFLET + IBGE)
    ========================================================================== */
