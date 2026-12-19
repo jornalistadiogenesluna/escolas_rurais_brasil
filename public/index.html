@@ -2,7 +2,9 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2C4456" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com; connect-src 'self'; font-src 'self' data: https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -12,10 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="./assets/app.bundle.css" />
-  <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/app.bundle.css?v=20261219m" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261219m" />
 </head>
 <body>
+  <div id="srLiveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div class="cloud-boot-overlay" id="cloudBootOverlay" role="status" aria-live="polite">
     <div class="cloud-spinner" aria-hidden="true"></div>
     <div class="cloud-boot-title">Censo da educação rural no Brasil - 2016/2025</div>
@@ -29,20 +32,53 @@
       <h1>Censo da <span class="title-highlight">educação rural</span> no Brasil - 2016/2025</h1>
     </div>
     <nav class="tabs-nav topbar-menu" role="tablist" aria-label="Menu principal">
-      <button class="tab-btn active" data-tab="mapagis" role="tab" aria-selected="true" type="button">🗺️ Mapa</button>
-      <button class="tab-btn" data-tab="visao" role="tab" aria-selected="false" type="button">1. Sumário</button>
-      <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false" type="button">2. Dinâmica</button>
-      <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false" type="button">3. Estados</button>
-      <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false" type="button">4. Trajetórias</button>
+      <button class="tab-btn active" data-tab="mapagis" role="tab" aria-selected="true" type="button">
+        <span class="tab-ico" aria-hidden="true">🗺️</span>
+        <span class="tab-lbl-short">Mapa</span>
+        <span class="tab-lbl-full">🗺️ Mapa</span>
+      </button>
+      <button class="tab-btn" data-tab="visao" role="tab" aria-selected="false" type="button">
+        <span class="tab-ico" aria-hidden="true">📊</span>
+        <span class="tab-lbl-short">Sumário</span>
+        <span class="tab-lbl-full">1. Sumário</span>
+      </button>
+      <button class="tab-btn" data-tab="dinamica" role="tab" aria-selected="false" type="button">
+        <span class="tab-ico" aria-hidden="true">📈</span>
+        <span class="tab-lbl-short">Dinâmica</span>
+        <span class="tab-lbl-full">2. Dinâmica</span>
+      </button>
+      <button class="tab-btn" data-tab="estados" role="tab" aria-selected="false" type="button">
+        <span class="tab-ico" aria-hidden="true">🏛️</span>
+        <span class="tab-lbl-short">Estados</span>
+        <span class="tab-lbl-full">3. Estados</span>
+      </button>
+      <button class="tab-btn" data-tab="trajetorias" role="tab" aria-selected="false" type="button">
+        <span class="tab-ico" aria-hidden="true">🏫</span>
+        <span class="tab-lbl-short">Trajet.</span>
+        <span class="tab-lbl-full">4. Trajetórias</span>
+      </button>
     </nav>
-    <button class="btn-theme-toggle" id="btnThemeToggle" type="button" aria-label="Alternar entre Ardósia Profundo e Papel Off-White" title="Alternar entre Ardósia Profundo e Papel Off-White">📄 Papel Off-White</button>
+    <button class="btn-theme-toggle" id="btnThemeToggle" type="button" aria-label="Alternar entre Ardósia Profundo e Papel Off-White" title="Alternar entre Ardósia Profundo e Papel Off-White"><span class="theme-ico" aria-hidden="true">📄</span><span class="theme-txt">Papel Off-White</span></button>
   </div>
 </header>
 
-<nav class="control-ribbon" aria-label="Filtros e controles do mapa">
+<nav class="control-ribbon" id="controlRibbon" aria-label="Filtros e controles do mapa">
   <div class="ribbon-inner">
+    <div class="mobile-ribbon-bar">
+      <button class="btn-mobile-filters" id="btnMobileFiltersToggle" type="button" aria-expanded="false" aria-controls="ribbonFiltersBar">
+        <span aria-hidden="true">⚙</span>
+        <span>Filtros</span>
+        <span class="mobile-filter-badge" id="mobileFilterCountBadge" hidden>0</span>
+      </button>
+      <span class="mobile-scope-summary" id="mobileScopeSummary">Brasil · 2016–2025</span>
+      <button class="btn-mobile-back-quick" id="btnMobileBackQuick" type="button" hidden title="Voltar ao nível geográfico anterior">← Voltar</button>
+    </div>
     <div class="ribbon-top">
-      <div class="filters-bar">
+      <div class="filters-bar" id="ribbonFiltersBar">
+        <div class="mobile-filters-head">
+          <span class="mobile-filters-title">Filtros &amp; Camadas do Atlas</span>
+          <button class="btn btn-primary btn-sm" id="btnMobileFiltersClose" type="button">✓ Aplicar</button>
+        </div>
         <div class="filter-field">
           <label for="fRegiao">Região</label>
           <select id="fRegiao">
@@ -118,6 +154,7 @@
           <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
         </div>
         <div class="timeline-rail" id="timelineRail"></div>
+        <div class="mobile-scroll-cue" aria-hidden="true">⇄ Deslize os anos ou toque para inspecionar</div>
         <div class="year-detail-grid" id="yearDetailGrid"></div>
       </article>
 
@@ -276,7 +313,8 @@
             <button class="seg-btn" data-hm="novas" type="button">1ª Inativação (Únicas)</button>
           </div>
         </div>
-        <div class="chart-box" id="chartHeatmapUF"></div>
+        <div class="chart-box chart-scroll-mobile" id="chartHeatmapUF"></div>
+        <div class="mobile-scroll-cue" aria-hidden="true">⇄ Deslize horizontalmente para inspecionar todos os anos</div>
       </article>
 
       <article class="card col-12">
@@ -371,7 +409,7 @@
 
   <!-- MAPA INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + MALHA MUNICIPAL IBGE) -->
   <section class="tab-panel active" id="tab-mapagis" role="tabpanel">
-    <div class="gis-stage">
+    <div class="gis-stage" id="gisStage">
       <div class="gis-map-card">
         <div class="gis-floating-hud hidden" id="gisFloatingHud" role="status" aria-live="polite"></div>
         <div class="gis-loading-pill hidden" id="gisLoadingPill">Carregando camada municipal QGIS / IBGE...</div>
@@ -379,7 +417,21 @@
         <div class="gis-legend-bar" id="gisLegendBar"></div>
       </div>
 
-      <aside class="gis-dossier" id="gisDossierPanel" aria-label="Dossiê territorial e detalhes granulares"></aside>
+      <div class="gis-sheet-backdrop" id="gisSheetBackdrop" aria-hidden="true"></div>
+
+      <div class="gis-dossier-sheet" id="gisDossierSheet">
+        <div class="gis-sheet-handle-bar" id="gisDossierHandle" role="button" tabindex="0" aria-expanded="false" aria-controls="gisDossierPanel" aria-label="Arrastar ou tocar para expandir dossiê territorial">
+          <div class="gis-sheet-grabber-row" aria-hidden="true"><span class="gis-sheet-grabber"></span></div>
+          <div class="gis-sheet-peek-row">
+            <div class="gis-sheet-peek-text">
+              <strong class="gis-peek-title" id="gisPeekTitle">Brasil · 27 UFs</strong>
+              <span class="gis-peek-sub" id="gisPeekSub">Toque em um estado no mapa ou expanda o dossiê</span>
+            </div>
+            <button class="btn-gis-sheet-toggle" id="btnGisSheetToggle" type="button" aria-expanded="false" aria-controls="gisDossierPanel">▲ Dossiê</button>
+          </div>
+        </div>
+        <aside class="gis-dossier" id="gisDossierPanel" aria-label="Dossiê territorial e detalhes granulares"></aside>
+      </div>
     </div>
   </section>
 
@@ -391,8 +443,8 @@
 
 <div class="hud-tooltip" id="hudTooltip" role="status" aria-live="polite"></div>
 
-  <script src="./assets/dom_shield.js"></script>
-  <script src="./assets/viz_engine.js"></script>
-  <script type="module" src="./assets/app.bundle.js"></script>
+  <script src="./assets/dom_shield.js?v=20261219m"></script>
+  <script src="./assets/viz_engine.js?v=20261219m"></script>
+  <script type="module" src="./assets/app.bundle.js?v=20261219m"></script>
 </body>
 </html>

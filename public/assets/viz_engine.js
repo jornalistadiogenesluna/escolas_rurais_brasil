@@ -70,10 +70,12 @@ window.__mountDashboardEngine = function() {
   }
   function moveHud(evt) {
     const pad = 14;
+    const pt = evt && evt.touches && evt.touches[0] ? evt.touches[0] : (evt || { clientX: pad, clientY: pad });
     const rect = hud.getBoundingClientRect();
-    let x = evt.clientX + 14;
-    let y = evt.clientY - 12;
-    if (x + rect.width > window.innerWidth - pad) x = evt.clientX - rect.width - 14;
+    let x = (pt.clientX || pad) + 14;
+    let y = (pt.clientY || pad) - 12;
+    if (x + rect.width > window.innerWidth - pad) x = (pt.clientX || pad) - rect.width - 14;
+    if (x < pad) x = pad;
     if (y + rect.height > window.innerHeight - pad) y = window.innerHeight - rect.height - pad;
     if (y < pad) y = pad;
     hud.style.left = x + "px";
@@ -82,6 +84,12 @@ window.__mountDashboardEngine = function() {
   function hideHud() {
     hud.classList.remove("visible");
   }
+  document.addEventListener("pointerdown", (e) => {
+    if (!hud || !hud.classList.contains("visible")) return;
+    if (!e.target || !e.target.closest || !e.target.closest("svg, .chart-box, .hud-tooltip")) {
+      hideHud();
+    }
+  }, { passive: true });
 
   // =========================================================================
   // SELETORES DE DADOS FIÉIS AO FONT_OF_TRUTH (ZERO NOVAS ANÁLISES)
@@ -2394,9 +2402,33 @@ window.__mountDashboardEngine = function() {
     } catch (_) {}
   }
 
+  function syncMobileFilterSummary() {
+    const badge = document.getElementById("mobileFilterCountBadge");
+    const summary = document.getElementById("mobileScopeSummary");
+    const quickBack = document.getElementById("btnMobileBackQuick");
+    let cnt = 0;
+    if (STATE.regiao && STATE.regiao !== "TODAS") cnt++;
+    if (STATE.uf && STATE.uf !== "BRASIL") cnt++;
+    if (STATE.anoIni !== 2016 || STATE.anoFim !== 2025) cnt++;
+    if (badge) {
+      badge.textContent = String(cnt);
+      badge.hidden = cnt === 0;
+    }
+    if (summary) {
+      const scopeTxt = STATE.uf !== "BRASIL"
+        ? (UF_SIGLA_BY_NAME[STATE.uf] || STATE.uf)
+        : (STATE.regiao !== "TODAS" ? STATE.regiao : "Brasil");
+      summary.textContent = `${scopeTxt} · ${STATE.anoIni}–${STATE.anoFim}`;
+    }
+    if (quickBack && STATE.tab !== "mapagis") {
+      quickBack.hidden = true;
+    }
+  }
+
   function updateAll() {
     const data = getAnnualSeriesFiltered();
     syncUrlFromState();
+    syncMobileFilterSummary();
     renderScopePills();
     renderKPIs(data);
     renderContextBanner();
@@ -2525,6 +2557,33 @@ window.__mountDashboardEngine = function() {
       updateAll();
     });
     document.getElementById("btnResetFilters").addEventListener("click", resetAllFilters);
+
+    const ribbonEl = document.getElementById("controlRibbon");
+    const btnMobFilters = document.getElementById("btnMobileFiltersToggle");
+    const btnMobClose = document.getElementById("btnMobileFiltersClose");
+    const setMobileFiltersOpen = (open) => {
+      if (!ribbonEl || !btnMobFilters) return;
+      const next = Boolean(open);
+      ribbonEl.classList.toggle("filters-open", next);
+      btnMobFilters.setAttribute("aria-expanded", String(next));
+      setTimeout(() => {
+        updateGisTop();
+        window.dispatchEvent(new Event("resize"));
+      }, 80);
+    };
+    if (btnMobFilters && ribbonEl) {
+      btnMobFilters.addEventListener("click", () => {
+        setMobileFiltersOpen(!ribbonEl.classList.contains("filters-open"));
+      });
+    }
+    if (btnMobClose) {
+      btnMobClose.addEventListener("click", () => setMobileFiltersOpen(false));
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && ribbonEl && ribbonEl.classList.contains("filters-open")) {
+        setMobileFiltersOpen(false);
+      }
+    });
 
     document.querySelectorAll("#segMainChartMode .seg-btn").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("#segMainChartMode .seg-btn").forEach(x => x.classList.remove("active"));

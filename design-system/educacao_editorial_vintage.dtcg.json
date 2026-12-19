@@ -1,0 +1,69 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "name": "educacao_editorial_vintage — Escolas Rurais Brasil (2016–2025)",
+    "version": "3.1.0",
+    "wcag": "WCAG 2.2 AA/AAA",
+    "uxFrameworks": [
+      "Don Norman — The Design of Everyday Things",
+      "William W. Gaver (1991) — Technology Affordances (CHI '91, pp. 79-84)"
+    ],
+    "strictRules": {
+      "closedPaletteCount": 6,
+      "closedFontFamilyCount": 2,
+      "editorialSharpCornersPx": 0,
+      "touchTargetMinPx": 44,
+      "zeroHoverOnlyCriticalActions": true
+    }
+  },
+  "color": {
+    "primitive": {
+      "primary": { "$type": "color", "$value": "#2C4456", "$description": "Azul Ardósia Profundo" },
+      "secondary": { "$type": "color", "$value": "#2F6C7A", "$description": "Azul Petróleo" },
+      "accent": { "$type": "color", "$value": "#DFF2B6", "$description": "Verde-Lima Pastel" },
+      "bgLight": { "$type": "color", "$value": "#EDEDED", "$description": "Off-White Editorial" },
+      "surface": { "$type": "color", "$value": "#FFFFFF", "$description": "Branco Puro" },
+      "neutral": { "$type": "color", "$value": "#544B47", "$description": "Marrom Terra Fosco" }
+    },
+    "semantic": {
+      "dark": {
+        "canvas": { "$type": "color", "$value": "#2C4456" },
+        "border": { "$type": "color", "$value": "#2F6C7A" },
+        "borderStrong": { "$type": "color", "$value": "#DFF2B6" },
+        "textPrimary": { "$type": "color", "$value": "#FFFFFF" },
+        "textSecondary": { "$type": "color", "$value": "#DFF2B6" },
+        "statusActive": { "$type": "color", "$value": "#DFF2B6" },
+        "statusPaused": { "$type": "color", "$value": "#EDEDED" },
+        "statusExtinct": { "$type": "color", "$value": "#544B47" }
+      },
+      "light": {
+        "canvas": { "$type": "color", "$value": "#EDEDED" },
+        "surface": { "$type": "color", "$value": "#FFFFFF" },
+        "border": { "$type": "color", "$value": "#2F6C7A" },
+        "borderStrong": { "$type": "color", "$value": "#2C4456" },
+        "textPrimary": { "$type": "color", "$value": "#2C4456" },
+        "textSecondary": { "$type": "color", "$value": "#2F6C7A" },
+        "textMuted": { "$type": "color", "$value": "#544B47" }
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "heading": { "$type": "fontFamily", "$value": "'Archistico', 'Fredericka the Great'" },
+      "body": { "$type": "fontFamily", "$value": "'ST Marie', 'St. Marie', 'Crimson Pro'" }
+    }
+  },
+  "radius": {
+    "none": { "$type": "dimension", "$value": "0px" }
+  },
+  "affordance": {
+    "touchTargetMin": { "$type": "dimension", "$value": "44px" },
+    "bottomNavHeight": { "$type": "dimension", "$value": "60px" },
+    "sheetPeekHeight": { "$type": "dimension", "$value": "66px" },
+    "sheetGrabberWidth": { "$type": "dimension", "$value": "46px" },
+    "sheetGrabberHeight": { "$type": "dimension", "$value": "4px" },
+    "breakpointTablet": { "$type": "dimension", "$value": "1024px" },
+    "breakpointMobile": { "$type": "dimension", "$value": "820px" },
+    "breakpointCompact": { "$type": "dimension", "$value": "480px" }
+  }
+}

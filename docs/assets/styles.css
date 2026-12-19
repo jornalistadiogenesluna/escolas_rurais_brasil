@@ -104,6 +104,15 @@
   /* Sombras Sutis Derivadas de #2C4456 */
   --shadow-sm: 0 2px 6px rgba(44, 68, 86, 0.28);
   --shadow-md: 0 10px 26px rgba(44, 68, 86, 0.45);
+
+  /* Technology Affordances & Ergonomia Touch Mobile (William W. Gaver, 1991) */
+  --touch-min: 44px;
+  --bottom-nav-h: 60px;
+  --sheet-peek-h: 66px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 [data-theme="light"] {
@@ -2601,6 +2610,662 @@ body[data-tab="visao"] #legendMainSeries {
   }
   .gis-mini-kpis {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   TECHNOLOGY AFFORDANCES & RESPONSIVIDADE TOUCH MOBILE (William W. Gaver, 1991)
+   100% aderente ao Design System educacao_editorial_vintage:
+   - Exclusivamente 6 cores (#2C4456, #2F6C7A, #DFF2B6, #EDEDED, #FFFFFF, #544B47)
+   - Exclusivamente 2 famílias tipográficas (--font-heading e --font-body)
+   - Geometria editorial com cantos retos (--radius-none: 0px)
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button, a, select, input {
+  touch-action: manipulation;
+}
+
+.tab-btn .tab-ico,
+.tab-btn .tab-lbl-short,
+.mobile-ribbon-bar,
+.mobile-filters-head,
+.gis-sheet-handle-bar,
+.gis-sheet-backdrop,
+.gis-legend-mobile-toggle,
+.mobile-scroll-cue {
+  display: none;
+}
+
+.tab-btn .tab-lbl-full {
+  display: inline;
+}
+
+.gis-legend-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gis-legend-mini-ramp {
+  display: inline-block;
+  width: 42px;
+  height: 8px;
+  border: 1px solid #FFFFFF;
+}
+
+@media (min-width: 1025px) {
+  .gis-dossier-sheet {
+    display: contents;
+  }
+}
+
+@keyframes gisPeekPulse {
+  0% { border-top-color: #DFF2B6; box-shadow: 0 -4px 14px rgba(44, 68, 86, 0.35); }
+  50% { border-top-color: #FFFFFF; box-shadow: 0 -8px 24px rgba(223, 242, 182, 0.45); }
+  100% { border-top-color: #DFF2B6; box-shadow: var(--shadow-md); }
+}
+
+.gis-dossier-sheet.peek-pulse {
+  animation: gisPeekPulse 0.65s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ergonomia Touch em Telas Capacitivas (Zero False Affordances de hover-only) */
+@media (hover: none), (pointer: coarse) {
+  .leaflet-bar a {
+    width: 42px !important;
+    height: 42px !important;
+    line-height: 42px !important;
+    font-size: 20px !important;
+  }
+  .leaflet-popup.gis-school-popup .leaflet-popup-close-button {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 34px !important;
+    font-size: 22px !important;
+    padding: 0 !important;
+  }
+  .gis-traj-pin-pill {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+  .gis-rank-item:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   MOBILE TOUCH-FIRST ARCHITECTURE (<= 820px)
+   1. Bottom Navigation Bar fixa na zona do polegar (5 abas, >= 48px)
+   2. Cabeçalho compacto + botão tema 44x44px
+   3. Faixa de filtros recolhível com badge de contagem e rótulos visíveis
+   4. Mapa em tela cheia + Bottom Sheet Editorial arrastável com alça nômica
+   5. Legenda colapsável + linha do tempo deslizável + matriz rolável com pista
+   ========================================================================== */
+@media (max-width: 820px) {
+  body {
+    border-width: 3px;
+    padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom));
+  }
+
+  /* Cabeçalho compacto em linha única */
+  .topbar {
+    padding: max(8px, var(--safe-top)) max(10px, var(--safe-right)) 8px max(10px, var(--safe-left));
+  }
+  .topbar-inner {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .topbar-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .eyebrow-row {
+    display: none;
+  }
+  .topbar-brand h1 {
+    font-size: 1.04rem;
+    line-height: 1.2;
+  }
+  .btn-theme-toggle {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    padding: 0 10px;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .btn-theme-toggle .theme-txt {
+    display: none;
+  }
+
+  /* Navegação Principal Fixa na Zona do Polegar (Bottom Tab Bar Editorial 0px) */
+  .tabs-nav.topbar-menu {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1250;
+    width: 100%;
+    height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+    padding: 4px max(4px, var(--safe-right)) calc(4px + var(--safe-bottom)) max(4px, var(--safe-left));
+    background: #2C4456;
+    border-top: 2px solid #2F6C7A;
+    box-shadow: 0 -4px 16px rgba(44, 68, 86, 0.45);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    overflow: visible;
+  }
+  .tab-btn {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    min-height: 50px;
+    padding: 4px 2px;
+    font-size: 10.5px;
+    line-height: 1.1;
+    border: 1px solid rgba(47, 108, 122, 0.55);
+    background: rgba(44, 68, 86, 0.92);
+    position: relative;
+  }
+  .tab-btn .tab-ico {
+    display: block;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .tab-btn .tab-lbl-short {
+    display: block;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .tab-btn .tab-lbl-full {
+    display: none;
+  }
+  .tab-btn.active {
+    background: #2F6C7A;
+    color: #DFF2B6;
+    border-color: #DFF2B6;
+    border-bottom: 1px solid #DFF2B6;
+  }
+  .tab-btn.active::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 12%;
+    right: 12%;
+    height: 3px;
+    background: #DFF2B6;
+  }
+  .tab-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Barra Compacta Mobile + Gaveta de Filtros Rotulada (Zero Hidden Affordances) */
+  .control-ribbon {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    padding: 6px max(10px, var(--safe-right)) 6px max(10px, var(--safe-left));
+  }
+  .mobile-ribbon-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .btn-mobile-filters {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--touch-min);
+    padding: 0 12px;
+    background: rgba(47, 108, 122, 0.35);
+    color: #FFFFFF;
+    border: 1px solid #2F6C7A;
+    border-radius: var(--radius-none);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .control-ribbon.filters-open .btn-mobile-filters {
+    background: #2F6C7A;
+    color: #DFF2B6;
+    border-color: #DFF2B6;
+  }
+  .mobile-filter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    background: #DFF2B6;
+    color: #2C4456;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .mobile-scope-summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #DFF2B6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  .btn-mobile-back-quick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-min);
+    padding: 0 10px;
+    background: #2F6C7A;
+    color: #DFF2B6;
+    border: 1px solid #DFF2B6;
+    border-radius: var(--radius-none);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-mobile-back-quick[hidden] {
+    display: none;
+  }
+
+  .control-ribbon .ribbon-top {
+    display: none;
+  }
+  .control-ribbon.filters-open .ribbon-top {
+    display: flex;
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid #2F6C7A;
+    max-height: 56dvh;
+    overflow-y: auto;
+  }
+  .mobile-filters-head {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #2F6C7A;
+  }
+  .mobile-filters-title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    color: #DFF2B6;
+  }
+  .control-ribbon .filters-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .control-ribbon .filter-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    min-width: 0;
+  }
+  .control-ribbon select,
+  .control-ribbon .btn,
+  .control-ribbon .btn-gis-back,
+  .control-ribbon .gis-crumb {
+    height: auto;
+    min-height: var(--touch-min);
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+  .control-ribbon .gis-breadcrumb {
+    width: 100%;
+  }
+  .control-ribbon .gis-crumb {
+    width: auto;
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 12.5px;
+  }
+  #btnResetFilters,
+  .control-ribbon .gis-inline-controls {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  /* Mapa Interativo 3 Níveis em Tela Cheia + Bottom Sheet Arrastável */
+  body[data-tab="mapagis"] {
+    overflow: hidden;
+  }
+  body[data-tab="mapagis"] #tab-mapagis.active {
+    height: calc(100dvh - var(--gis-top, 112px) - var(--bottom-nav-h) - var(--safe-bottom));
+    min-height: 320px;
+    overflow: hidden;
+  }
+  body[data-tab="mapagis"] #tab-mapagis .gis-stage {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  body[data-tab="mapagis"] #tab-mapagis .gis-map-card,
+  body[data-tab="mapagis"] #tab-mapagis .gis-canvas {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* Legenda Cartográfica Colapsável acima da Alça do Dossiê (Zero Colisão) */
+  .gis-legend-bar {
+    bottom: calc(var(--sheet-peek-h) + 24px);
+    left: 10px;
+    right: auto;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    gap: 0;
+    flex-direction: column;
+    align-items: stretch;
+    z-index: 600;
+  }
+  .gis-legend-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 10px;
+    background: #2C4456;
+    color: #DFF2B6;
+    border: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .gis-legend-body {
+    display: none;
+    padding: 8px 10px;
+    border-top: 1px solid #2F6C7A;
+    font-size: 11.5px;
+  }
+  .gis-legend-bar.legend-expanded .gis-legend-body {
+    display: flex;
+  }
+  .leaflet-bottom.leaflet-right .leaflet-control-attribution {
+    margin-bottom: calc(var(--sheet-peek-h) + 2px) !important;
+    max-width: 58vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 9.5px !important;
+  }
+
+  /* Backdrop & Bottom Sheet Editorial do Dossiê Territorial */
+  .gis-sheet-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 630;
+    background: rgba(44, 68, 86, 0.54);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .gis-sheet-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .gis-dossier-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 78%;
+    z-index: 660;
+    display: flex;
+    flex-direction: column;
+    background: rgba(44, 68, 86, 0.97);
+    border-top: 4px solid #DFF2B6;
+    border-left: 2px solid #2F6C7A;
+    border-right: 2px solid #2F6C7A;
+    box-shadow: var(--shadow-md);
+    transform: translate3d(0, calc(100% - var(--sheet-peek-h)), 0);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  [data-theme="light"] .gis-dossier-sheet {
+    background: rgba(255, 255, 255, 0.98);
+    border-top: 4px solid #2C4456;
+  }
+  .gis-dossier-sheet.is-dragging {
+    transition: none;
+  }
+  .gis-dossier-sheet.sheet-open {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .gis-sheet-handle-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--sheet-peek-h);
+    padding: 5px 10px 7px;
+    background: #2C4456;
+    border-bottom: 1px solid #2F6C7A;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+  [data-theme="light"] .gis-sheet-handle-bar {
+    background: #EDEDED;
+    border-bottom: 1px solid #2F6C7A;
+  }
+  .gis-sheet-grabber-row {
+    display: flex;
+    justify-content: center;
+    padding-bottom: 5px;
+  }
+  .gis-sheet-grabber {
+    width: 46px;
+    height: 4px;
+    background: #DFF2B6;
+  }
+  [data-theme="light"] .gis-sheet-grabber {
+    background: #2F6C7A;
+  }
+  .gis-sheet-peek-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .gis-sheet-peek-text {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .gis-peek-title {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    line-height: 1.15;
+    color: #DFF2B6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-theme="light"] .gis-peek-title {
+    color: #2C4456;
+  }
+  .gis-peek-sub {
+    font-size: 11.5px;
+    color: #EDEDED;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-theme="light"] .gis-peek-sub {
+    color: #544B47;
+  }
+  .btn-gis-sheet-toggle {
+    min-height: 40px;
+    padding: 6px 12px;
+    background: #2F6C7A;
+    color: #DFF2B6;
+    border: 1px solid #DFF2B6;
+    border-radius: var(--radius-none);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  [data-theme="light"] .btn-gis-sheet-toggle {
+    background: #2C4456;
+    color: #FFFFFF;
+    border-color: #2C4456;
+  }
+
+  .gis-dossier-sheet .gis-dossier {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 12px 12px 24px;
+  }
+  .gis-rank-item {
+    min-height: var(--touch-min);
+    padding: 9px 10px;
+    font-size: 13.5px;
+  }
+  .gis-search-input {
+    min-height: var(--touch-min);
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+
+  /* Adaptação Touch das Abas Analíticas (Sumário, Dinâmica, Estados, Trajetórias) */
+  .container {
+    padding: 12px 12px 28px;
+    margin: 0 auto 24px;
+  }
+  .timeline-rail {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    touch-action: pan-x;
+    gap: 6px !important;
+    padding-bottom: 6px;
+  }
+  .timeline-rail .t-node {
+    flex: 0 0 auto;
+    min-width: 72px;
+    min-height: 48px;
+    scroll-snap-align: start;
+    padding: 6px 8px !important;
+  }
+  .seg-group {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .seg-btn {
+    min-height: var(--touch-min);
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .btn,
+  .btn-sm,
+  #selDumbbellSort,
+  #selVarSemAcumPeriodo,
+  #fTrajTipo,
+  #txtSearchSchool {
+    min-height: var(--touch-min);
+    font-size: 15px;
+  }
+  #txtSearchSchool {
+    font-size: 16px;
+  }
+  .chart-scroll-mobile {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+  .chart-scroll-mobile svg {
+    min-width: 640px;
+  }
+  .mobile-scroll-cue {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+  }
+  .pagination-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .pagination-bar > div {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  footer.site-footer {
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .control-ribbon .filters-bar {
+    grid-template-columns: 1fr;
+  }
+  .topbar-brand h1 {
+    font-size: 0.96rem;
   }
 }
 

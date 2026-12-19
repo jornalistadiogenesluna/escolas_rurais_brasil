@@ -40,6 +40,185 @@ export function registerQgisInteractiveMapEngine() {
   let fotMunsByUf = {};
   let ufStatsBySigla = {};
   let initializingPromise = null;
+  let mobileSheetOpen = false;
+  let mobileLegendOpen = false;
+  let mobileSheetBound = false;
+
+  function isTouchPointer() {
+    return Boolean(
+      (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) ||
+      "ontouchstart" in window ||
+      (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)
+    );
+  }
+
+  function isMobileViewport() {
+    return window.innerWidth <= 820;
+  }
+
+  function announceA11y(msg) {
+    const live = document.getElementById("srLiveRegion");
+    if (!live) return;
+    live.textContent = "";
+    requestAnimationFrame(() => {
+      live.textContent = String(msg || "");
+    });
+  }
+
+  function setMobileSheetOpen(open) {
+    mobileSheetOpen = Boolean(open);
+    const sheet = document.getElementById("gisDossierSheet");
+    const backdrop = document.getElementById("gisSheetBackdrop");
+    const handle = document.getElementById("gisDossierHandle");
+    const toggleBtn = document.getElementById("btnGisSheetToggle");
+
+    if (sheet) {
+      sheet.style.transform = "";
+      sheet.classList.remove("is-dragging");
+      sheet.classList.toggle("sheet-open", mobileSheetOpen);
+    }
+    if (backdrop) {
+      backdrop.classList.toggle("visible", mobileSheetOpen);
+    }
+    if (handle) {
+      handle.setAttribute("aria-expanded", String(mobileSheetOpen));
+    }
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-expanded", String(mobileSheetOpen));
+      toggleBtn.textContent = mobileSheetOpen ? "▼ Mapa" : "▲ Dossiê";
+    }
+  }
+
+  function pulseMobileSheetPeek() {
+    if (!isMobileViewport() || mobileSheetOpen) return;
+    const sheet = document.getElementById("gisDossierSheet");
+    if (!sheet) return;
+    sheet.classList.remove("peek-pulse");
+    void sheet.offsetWidth;
+    sheet.classList.add("peek-pulse");
+  }
+
+  function syncMobileSheetPeek(pulse = false) {
+    const titleEl = document.getElementById("gisPeekTitle");
+    const subEl = document.getElementById("gisPeekSub");
+    const quickBack = document.getElementById("btnMobileBackQuick");
+
+    if (quickBack) {
+      const showQuick = GIS.level > 1 && document.body.getAttribute("data-tab") === "mapagis";
+      quickBack.hidden = !showQuick;
+      if (GIS.level === 3 && GIS.uf) {
+        quickBack.textContent = `← ${GIS.uf}`;
+      } else if (GIS.level === 2) {
+        quickBack.textContent = "← Brasil";
+      }
+    }
+
+    if (titleEl && subEl) {
+      if (GIS.level === 1) {
+        titleEl.textContent = "Brasil · 27 UFs";
+        subEl.textContent = "Toque em um estado no mapa ou arraste para ranking";
+      } else if (GIS.level === 2 && GIS.uf) {
+        const st = ufStatsBySigla[GIS.uf] || {};
+        titleEl.textContent = `${st.nome || GIS.uf} (${GIS.uf})`;
+        subEl.textContent = `${fmtInt(st.inat25)} inativas em 2025 · Toque em um município`;
+      } else if (GIS.level === 3 && GIS.munProps) {
+        const vm = getCanonicalMunicipioViewModel(GIS.munProps.codarea, GIS.munProps);
+        titleEl.textContent = `${vm.nome} (${vm.uf})`;
+        subEl.textContent = `${fmtInt(vm.ativas2025)} ativas · ${fmtInt(vm.paralisadas2025)} paral. · ${fmtInt(vm.extintasTotal)} ext.`;
+      }
+    }
+    if (pulse) pulseMobileSheetPeek();
+  }
+
+  function initMobileDossierSheet() {
+    if (mobileSheetBound) return;
+    const sheet = document.getElementById("gisDossierSheet");
+    const handle = document.getElementById("gisDossierHandle");
+    const toggleBtn = document.getElementById("btnGisSheetToggle");
+    const backdrop = document.getElementById("gisSheetBackdrop");
+    if (!sheet || !handle) return;
+    mobileSheetBound = true;
+
+    let dragging = false;
+    let startY = 0;
+    let deltaY = 0;
+    let startOpen = false;
+    let peekOffset = 0;
+
+    const onStart = (clientY, target) => {
+      if (!isMobileViewport()) return;
+      if (target && target.closest && target.closest("button")) return;
+      dragging = true;
+      startY = clientY;
+      deltaY = 0;
+      startOpen = mobileSheetOpen;
+      const sheetH = sheet.getBoundingClientRect().height || 440;
+      const peekH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-peek-h")) || 66;
+      peekOffset = Math.max(0, sheetH - peekH);
+      sheet.classList.add("is-dragging");
+    };
+
+    const onMove = (clientY, evt) => {
+      if (!dragging) return;
+      deltaY = clientY - startY;
+      const base = startOpen ? 0 : peekOffset;
+      const nextY = Math.max(0, Math.min(peekOffset, base + deltaY));
+      sheet.style.transform = `translate3d(0, ${nextY}px, 0)`;
+      if (evt && evt.cancelable) evt.preventDefault();
+    };
+
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove("is-dragging");
+      sheet.style.transform = "";
+      const threshold = 50;
+      if (Math.abs(deltaY) < 8) {
+        setMobileSheetOpen(!startOpen);
+      } else if (startOpen) {
+        setMobileSheetOpen(deltaY <= threshold);
+      } else {
+        setMobileSheetOpen(deltaY <= -threshold);
+      }
+    };
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      onStart(e.clientY, e.target);
+      if (dragging && handle.setPointerCapture) {
+        try { handle.setPointerCapture(e.pointerId); } catch {}
+      }
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      onMove(e.clientY, e);
+    });
+    handle.addEventListener("pointerup", onEnd);
+    handle.addEventListener("pointercancel", onEnd);
+
+    handle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setMobileSheetOpen(!mobileSheetOpen);
+      }
+    });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setMobileSheetOpen(!mobileSheetOpen);
+      });
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", () => setMobileSheetOpen(false));
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mobileSheetOpen) setMobileSheetOpen(false);
+    });
+    window.addEventListener("resize", () => {
+      if (!isMobileViewport() && mobileSheetOpen) setMobileSheetOpen(false);
+    });
+  }
 
   const BASEMAP_TILES = {
     qgis_dark: {
@@ -293,10 +472,12 @@ export function registerQgisInteractiveMapEngine() {
     if (!map || !Array.isArray(bbox) || bbox.length !== 4) return;
     // bbox: [minLng, minLat, maxLng, maxLat] -> Leaflet LatLngBounds: [[minLat, minLng], [maxLat, maxLng]]
     const bounds = L.latLngBounds([bbox[1], bbox[0]], [bbox[3], bbox[2]]);
+    const mobile = isMobileViewport();
     const padRight = window.innerWidth > 1024 ? (GIS.level === 3 ? 495 : 365) : padPx;
+    const padBottom = mobile ? 92 : padPx;
     map.fitBounds(bounds, {
       paddingTopLeft: [padPx, padPx],
-      paddingBottomRight: [padRight, padPx],
+      paddingBottomRight: [padRight, padBottom],
       maxZoom: GIS.level === 3 ? 15 : 11,
       animate: true
     });
@@ -340,17 +521,35 @@ export function registerQgisInteractiveMapEngine() {
     if (!el) return;
     const [cLow, cHigh] = getRampColors(GIS.level === 1 ? GIS.metricL1 : GIS.metricL2);
     const fmt = (n) => (isPercentOrDec ? fmtDec(n, 1) : fmtInt(n));
+    el.classList.toggle("legend-expanded", mobileLegendOpen);
     el.innerHTML = `
-      <strong style="color:#DFF2B6">${escHtml(metricLabel)}:</strong>
-      <span class="mono">${fmt(minVal)}</span>
-      <span class="gis-grad-Ramp" style="flex:1 1 auto;min-width:120px;background:linear-gradient(90deg, ${cLow}, ${cHigh})"></span>
-      <span class="mono">${fmt(maxVal)}</span>
-      ${
-        showZeroChip
-          ? `<span class="gis-zero-chip"><span class="swatch" style="background:rgba(237,237,237,0.25);border:1px solid #EDEDED"></span>Sem inativas rurais</span>`
-          : ""
-      }
+      <button type="button" class="gis-legend-mobile-toggle" id="btnGisLegendToggle" aria-expanded="${String(mobileLegendOpen)}" aria-controls="gisLegendBody">
+        <span class="gis-legend-mini-ramp" style="background:linear-gradient(90deg, ${cLow}, ${cHigh})" aria-hidden="true"></span>
+        <span>Legenda</span>
+        <span aria-hidden="true">${mobileLegendOpen ? "▾" : "▴"}</span>
+      </button>
+      <div class="gis-legend-body" id="gisLegendBody">
+        <strong style="color:#DFF2B6">${escHtml(metricLabel)}:</strong>
+        <span class="mono">${fmt(minVal)}</span>
+        <span class="gis-grad-Ramp" style="flex:1 1 auto;min-width:110px;background:linear-gradient(90deg, ${cLow}, ${cHigh})"></span>
+        <span class="mono">${fmt(maxVal)}</span>
+        ${
+          showZeroChip
+            ? `<span class="gis-zero-chip"><span class="swatch" style="background:rgba(237,237,237,0.25);border:1px solid #EDEDED"></span>Sem inativas rurais</span>`
+            : ""
+        }
+      </div>
     `;
+    const toggleBtn = el.querySelector("#btnGisLegendToggle");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        mobileLegendOpen = !mobileLegendOpen;
+        el.classList.toggle("legend-expanded", mobileLegendOpen);
+        toggleBtn.setAttribute("aria-expanded", String(mobileLegendOpen));
+        const chev = toggleBtn.lastElementChild;
+        if (chev) chev.textContent = mobileLegendOpen ? "▾" : "▴";
+      });
+    }
   }
 
   function syncToolbarControls() {
@@ -633,8 +832,12 @@ export function registerQgisInteractiveMapEngine() {
       `;
 
       panel.querySelectorAll(".gis-rank-item[data-uf]").forEach((item) => {
-        item.addEventListener("click", () => goToLevel2(item.getAttribute("data-uf")));
+        item.addEventListener("click", () => {
+          if (isMobileViewport()) setMobileSheetOpen(false);
+          goToLevel2(item.getAttribute("data-uf"));
+        });
       });
+      syncMobileSheetPeek(false);
       return;
     }
 
@@ -729,9 +932,13 @@ export function registerQgisInteractiveMapEngine() {
           const feat = (ufGeoJsonCache[GIS.uf]?.features || []).find(
             (f) => String(f.properties.codarea) === cod
           );
-          if (feat) goToLevel3(feat.properties);
+          if (feat) {
+            if (isMobileViewport()) setMobileSheetOpen(false);
+            goToLevel3(feat.properties);
+          }
         });
       });
+      syncMobileSheetPeek(false);
       return;
     }
 
@@ -873,7 +1080,13 @@ export function registerQgisInteractiveMapEngine() {
       }
 
       const bBack = document.getElementById("btnDossierBackUf");
-      if (bBack) bBack.addEventListener("click", () => goToLevel2(GIS.uf));
+      if (bBack) {
+        bBack.addEventListener("click", () => {
+          if (isMobileViewport()) setMobileSheetOpen(false);
+          goToLevel2(GIS.uf);
+        });
+      }
+      syncMobileSheetPeek(false);
     }
   }
 
@@ -922,6 +1135,15 @@ export function registerQgisInteractiveMapEngine() {
     };
     const grouped = { ativas: [], inativas: [], extintas: [] };
 
+    const touchDevice = isTouchPointer() || isMobileViewport();
+    const popupMaxW = Math.min(300, Math.max(220, window.innerWidth - 48));
+    const popupPanOpts = {
+      maxWidth: popupMaxW,
+      className: "gis-school-popup",
+      autoPanPaddingTopLeft: L.point(14, 16),
+      autoPanPaddingBottomRight: L.point(14, isMobileViewport() ? 94 : 24)
+    };
+
     munSchools.forEach((s) => {
       const code = String(s[0] || "").trim();
       const traj = classifySchoolTrajectory(s);
@@ -930,7 +1152,7 @@ export function registerQgisInteractiveMapEngine() {
         stats.geocodedCount++;
         const meta = trajMeta[traj];
         const marker = L.circleMarker([geo[0], geo[1]], {
-          radius: 6.5,
+          radius: touchDevice ? 10 : 6.5,
           fillColor: meta.color,
           color: meta.border,
           weight: 2,
@@ -962,7 +1184,7 @@ export function registerQgisInteractiveMapEngine() {
             <div style="display:flex;gap:2px">${buildSchoolTimelineHtml(s[5])}</div>
           </div>
         `;
-        marker.bindPopup(popupHtml, { maxWidth: 310, className: "gis-school-popup" });
+        marker.bindPopup(popupHtml, popupPanOpts);
         marker.addTo(schoolPointsLayer);
       } else {
         stats.groupedCount++;
@@ -991,8 +1213,8 @@ export function registerQgisInteractiveMapEngine() {
         icon: L.divIcon({
           className: "gis-traj-pin",
           html: `<div class="gis-traj-pin-pill" style="--pin-color:${meta.color};--pin-border:${meta.border};--pin-count-ink:${meta.countInk}"><span class="gis-traj-pin-dot"></span><span>${meta.symbol} ${meta.label}</span><span class="gis-traj-pin-count">${fmtInt(list.length)}</span></div>`,
-          iconSize: [130, 28],
-          iconAnchor: [65, 14]
+          iconSize: touchDevice ? [146, 38] : [130, 28],
+          iconAnchor: touchDevice ? [73, 19] : [65, 14]
         })
       });
 
@@ -1015,15 +1237,15 @@ export function registerQgisInteractiveMapEngine() {
 
       const uid = `trajPop_${traj}_${String(munProps?.codarea || "m")}`;
       pin.bindPopup(() => `
-        <div style="min-width:270px;max-width:320px;font-size:12px">
+        <div style="min-width:220px;max-width:${popupMaxW}px;font-size:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
             <strong style="color:#DFF2B6;font-size:13px">${meta.symbol} Escolas ${meta.label} (${fmtInt(list.length)})</strong>
             <span style="font-size:10px;color:#EDEDED">Agrupadas no município</span>
           </div>
-          <input id="${uid}_inp" type="text" placeholder="Filtrar escola neste grupo..." style="width:100%;box-sizing:border-box;padding:5px 8px;margin-bottom:6px;font-size:11.5px;background:#2C4456;color:#FFFFFF;border:1px solid #2F6C7A"/>
+          <input id="${uid}_inp" type="text" placeholder="Filtrar escola neste grupo..." style="width:100%;box-sizing:border-box;min-height:38px;padding:6px 8px;margin-bottom:6px;font-size:14px;background:#2C4456;color:#FFFFFF;border:1px solid #2F6C7A"/>
           <div id="${uid}_lst" style="max-height:220px;overflow-y:auto;padding-right:2px">${renderGroupList("")}</div>
         </div>
-      `, { maxWidth: 340, className: "gis-school-popup" });
+      `, popupPanOpts);
 
       pin.on("popupopen", () => {
         const inp = document.getElementById(`${uid}_inp`);
@@ -1063,7 +1285,7 @@ export function registerQgisInteractiveMapEngine() {
       }
 
       const onMunHighlight = () => {
-        if (GIS.level < 2) return;
+        if (GIS.level < 2 || isTouchPointer()) return;
         GIS.hoveredId = cod;
         refreshLayerStyles();
         if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
@@ -1096,12 +1318,8 @@ export function registerQgisInteractiveMapEngine() {
       lyr.on("mouseover", onMunHighlight);
       lyr.on("mousedown", onMunHighlight);
 
-      const el = lyr.getElement && lyr.getElement();
-      if (el) {
-        el.addEventListener("touchstart", onMunHighlight, { passive: true });
-      }
-
       lyr.on("mouseout", () => {
+        if (isTouchPointer()) return;
         if (GIS.level === 2) {
           GIS.hoveredId = null;
           refreshLayerStyles();
@@ -1131,10 +1349,11 @@ export function registerQgisInteractiveMapEngine() {
     hideFloatingHud();
 
     if (map) {
+      const mobile = isMobileViewport();
       const padRight = window.innerWidth > 1024 ? 365 : 8;
       map.fitBounds([[-32.5, -72.8], [4.6, -35.2]], {
         paddingTopLeft: [4, 4],
-        paddingBottomRight: [padRight, 8],
+        paddingBottomRight: [padRight, mobile ? 92 : 8],
         maxZoom: 6.5,
         animate: true
       });
@@ -1142,6 +1361,8 @@ export function registerQgisInteractiveMapEngine() {
     syncToolbarControls();
     refreshLayerStyles();
     renderDossierPanel();
+    syncMobileSheetPeek(false);
+    announceA11y("Nível 1: Brasil com 27 Unidades da Federação");
   }
 
   (function initThemeSwitcher() {
@@ -1150,7 +1371,11 @@ export function registerQgisInteractiveMapEngine() {
     const applyTheme = (mode) => {
       const next = mode === "light" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
-      if (btn) btn.textContent = next === "dark" ? "📄 Papel Off-White" : "🌑 Ardósia Profundo";
+      if (btn) {
+        btn.innerHTML = next === "dark"
+          ? `<span class="theme-ico" aria-hidden="true">📄</span><span class="theme-txt">Papel Off-White</span>`
+          : `<span class="theme-ico" aria-hidden="true">🌑</span><span class="theme-txt">Ardósia Profundo</span>`;
+      }
       try { localStorage.setItem("er_theme_v3", next); } catch (_) {}
       refreshLayerStyles();
     };
@@ -1210,6 +1435,8 @@ export function registerQgisInteractiveMapEngine() {
     syncToolbarControls();
     refreshLayerStyles();
     renderDossierPanel();
+    syncMobileSheetPeek(true);
+    announceA11y(`Nível 2: ${ufStatsBySigla[sg]?.nome || sg} selecionado. Arraste ou toque no dossiê inferior para ver municípios.`);
 
     const ufNome = ufStatsBySigla[sg]?.nome;
     if (ufNome && window.__DASHBOARD_API__) {
@@ -1233,6 +1460,8 @@ export function registerQgisInteractiveMapEngine() {
     syncToolbarControls();
     refreshLayerStyles();
     renderDossierPanel();
+    syncMobileSheetPeek(true);
+    announceA11y(`Nível 3: município ${munProps.nome || ""} selecionado. Expanda o dossiê inferior ou toque nos marcadores escolares.`);
 
     const vm = getCanonicalMunicipioViewModel(munProps.codarea, munProps);
     const ufNome = ufStatsBySigla[vm.uf]?.nome;
@@ -1275,8 +1504,13 @@ export function registerQgisInteractiveMapEngine() {
         minZoom: 3,
         maxZoom: 20,
         zoomControl: true,
+        tap: true,
+        tapTolerance: 18,
+        bounceAtZoomLimits: true,
         preferCanvas: false
       });
+
+      initMobileDossierSheet();
 
       applyBasemapStyle();
 
@@ -1332,7 +1566,7 @@ export function registerQgisInteractiveMapEngine() {
           }).addTo(ufLabelLayer);
         }
         const onUfHighlight = () => {
-          if (GIS.level !== 1) return;
+          if (GIS.level !== 1 || isTouchPointer()) return;
           GIS.hoveredId = sg;
           refreshLayerStyles();
           if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
@@ -1343,7 +1577,7 @@ export function registerQgisInteractiveMapEngine() {
         lyr.on("mousedown", onUfHighlight);
 
         lyr.on("mouseout", () => {
-          if (GIS.level !== 1) return;
+          if (GIS.level !== 1 || isTouchPointer()) return;
           GIS.hoveredId = null;
           refreshLayerStyles();
           hideFloatingHud();
@@ -1357,31 +1591,39 @@ export function registerQgisInteractiveMapEngine() {
       });
 
       const backBtn = document.getElementById("btnGisBackLevel");
-      if (backBtn) {
-        backBtn.addEventListener("click", () => {
-          if (GIS.level === 3 && GIS.uf) {
-            GIS.level = 2;
-            GIS.munCode = null;
-            GIS.munProps = null;
-            GIS.hoveredId = null;
-            clearSchoolPointsLayer();
-            hideFloatingHud();
-            const ufMeta = spatialIndex?.ufs?.[GIS.uf];
-            if (ufMeta?.bbox) fitBbox(ufMeta.bbox, 28);
-            const ufNome = ufStatsBySigla[GIS.uf]?.nome;
-            if (ufNome && window.__DASHBOARD_API__) {
-              window.__DASHBOARD_API__.setScopeUF(ufNome, null);
-            }
-            syncToolbarControls();
-            refreshLayerStyles();
-            renderDossierPanel();
-          } else if (GIS.level === 2) {
-            if (window.__DASHBOARD_API__) {
-              window.__DASHBOARD_API__.setScopeUF("BRASIL", null);
-            }
-            goToLevel1();
+      const handleGoBackLevel = () => {
+        if (isMobileViewport()) setMobileSheetOpen(false);
+        if (GIS.level === 3 && GIS.uf) {
+          GIS.level = 2;
+          GIS.munCode = null;
+          GIS.munProps = null;
+          GIS.hoveredId = null;
+          clearSchoolPointsLayer();
+          hideFloatingHud();
+          const ufMeta = spatialIndex?.ufs?.[GIS.uf];
+          if (ufMeta?.bbox) fitBbox(ufMeta.bbox, 28);
+          const ufNome = ufStatsBySigla[GIS.uf]?.nome;
+          if (ufNome && window.__DASHBOARD_API__) {
+            window.__DASHBOARD_API__.setScopeUF(ufNome, null);
           }
-        });
+          syncToolbarControls();
+          refreshLayerStyles();
+          renderDossierPanel();
+          syncMobileSheetPeek(false);
+        } else if (GIS.level === 2) {
+          if (window.__DASHBOARD_API__) {
+            window.__DASHBOARD_API__.setScopeUF("BRASIL", null);
+          }
+          goToLevel1();
+        }
+      };
+      if (backBtn) {
+        backBtn.addEventListener("click", handleGoBackLevel);
+      }
+      const quickBackBtn = document.getElementById("btnMobileBackQuick");
+      if (quickBackBtn && !quickBackBtn.dataset.bound) {
+        quickBackBtn.dataset.bound = "1";
+        quickBackBtn.addEventListener("click", handleGoBackLevel);
       }
 
       const metricSel = document.getElementById("gisMetricSelect");
