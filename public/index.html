@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="./assets/app.bundle.css?v=20261219m4" />
-  <link rel="stylesheet" href="./assets/styles.css?v=20261219m4" />
+  <link rel="stylesheet" href="./assets/app.bundle.css?v=20261219m5" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261219m5" />
 </head>
 <body>
   <div id="srLiveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -145,37 +145,22 @@
         <div class="legend-row" id="legendMainSeries"></div>
       </article>
 
-      <article class="card col-12">
+      <article class="card col-12 storyline-card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Linha do Tempo Interativa: Inspeção de Marcos Anuais</h2>
-            <p class="card-sub">Selecione qualquer marco da série para inspecionar o retrato completo do ano</p>
+            <h2 class="card-title">Linha do Tempo Interativa (2016–2025)</h2>
+            <p class="card-sub">Toque em qualquer ano ou use os botões para percorrer os marcos anuais da série</p>
           </div>
-          <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
+          <div class="storyline-nav-controls">
+            <button class="btn btn-sm" id="btnStoryPrev" type="button" aria-label="Ano anterior">← Anterior</button>
+            <span class="badge badge-scope mono" id="badgeSelectedYear">Ano: 2025</span>
+            <button class="btn btn-sm" id="btnStoryNext" type="button" aria-label="Próximo ano">Próximo →</button>
+          </div>
         </div>
+        <div class="storyline-chart-wrap" id="storylineChart"></div>
         <div class="timeline-rail" id="timelineRail"></div>
         <div class="mobile-scroll-cue" aria-hidden="true">⇄ Deslize os anos ou toque para inspecionar</div>
         <div class="year-detail-grid" id="yearDetailGrid"></div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Infográfico Decenal: Ativas vs. Inativas por Ano</h2>
-            <p class="card-sub">Proporção visual anual da rede rural no recorte ativo</p>
-          </div>
-        </div>
-        <div class="annual-infog-stack" id="chartRedeAnualInfographic"></div>
-      </article>
-
-      <article class="card col-6">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Infográfico de Estoque Único (Sem Dupla Contagem)</h2>
-            <p class="card-sub">Novas escolas únicas inativas a cada ano e acumulado histórico</p>
-          </div>
-        </div>
-        <div class="annual-infog-stack" id="chartUnicasEstoqueInfographic"></div>
       </article>
     </div>
   </section>
@@ -240,7 +225,7 @@
       <article class="card col-6">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Infográfico: Razão Alunos por Docente no Campo</h2>
+            <h2 class="card-title">Razão Alunos por Docente no Campo</h2>
             <p class="card-sub">Evolução da densidade de atendimento por professor nas escolas rurais</p>
           </div>
         </div>
@@ -320,7 +305,7 @@
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Infográfico: Variação Anual e Percentual entre UFs (1ª Inativação · 2016–2025)</h2>
+            <h2 class="card-title">Variação Anual e Percentual entre UFs (1ª Inativação · 2016–2025)</h2>
           </div>
           <select id="selVarSemAcumPeriodo" aria-label="Período de variação entre UFs">
             <option value="saldo_2016_2025">Saldo Geral (2016 → 2025)</option>
@@ -377,7 +362,7 @@
       <article class="card col-12">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Fichário Infográfico de Escolas Rurais (Linha do Tempo 2016–2025)</h2>
+            <h2 class="card-title">Fichário de Escolas Rurais (Linha do Tempo 2016–2025)</h2>
             <p class="card-sub">Selecione uma UF no topo para descriptografar todas as escolas do estado com linha do tempo visual ano a ano</p>
           </div>
         </div>
@@ -444,8 +429,8 @@
 
 <div class="hud-tooltip" id="hudTooltip" role="status" aria-live="polite"></div>
 
-  <script src="./assets/dom_shield.js?v=20261219m"></script>
-  <script src="./assets/viz_engine.js?v=20261219m"></script>
-  <script type="module" src="./assets/app.bundle.js?v=20261219m"></script>
+  <script src="./assets/dom_shield.js?v=20261219m5"></script>
+  <script src="./assets/viz_engine.js?v=20261219m5"></script>
+  <script type="module" src="./assets/app.bundle.js?v=20261219m5"></script>
 </body>
 </html>

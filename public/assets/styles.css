@@ -3294,6 +3294,33 @@ button, a, select, input {
   }
 }
 
+/* Storyline Interactive Timeline & High-Contrast Dark Mode Bars */
+.storyline-nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.storyline-chart-wrap {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .chart-box svg rect[fill="#544B47"],
+[data-theme="dark"] .chart-box svg rect[fill="var(--c-ext)"] {
+  stroke: #EDEDED;
+  stroke-width: 1px;
+}
+
+[data-theme="dark"] .chart-box svg rect[fill="#2F6C7A"],
+[data-theme="dark"] .chart-box svg rect[fill="var(--c-total)"] {
+  stroke: #DFF2B6;
+  stroke-width: 1px;
+}
+
 @media print {
   .control-ribbon,
   .header-actions,

@@ -622,6 +622,77 @@ window.__mountDashboardEngine = function() {
     const rail = document.getElementById("timelineRail");
     rail.style.gridTemplateColumns = `repeat(${data.length}, minmax(66px, 1fr))`;
 
+    // KnightLab Storyline-inspired interactive SVG chart
+    const storyChartEl = document.getElementById("storylineChart");
+    if (storyChartEl) {
+      const w = 780, h = 150, padL = 44, padR = 24, padT = 18, padB = 26;
+      const iw = w - padL - padR, ih = h - padT - padB;
+      const maxV = Math.max(1, ...data.map(d => Math.max(d.escolas_rurais_ativas || 0, d.escolas_rurais_inativas || 0)));
+      const px = (i) => data.length > 1 ? padL + (i / (data.length - 1)) * iw : padL + iw / 2;
+      const py = (v) => padT + ih - ((v || 0) / maxV) * ih;
+      const ptsAct = data.map((d, i) => `${px(i).toFixed(1)},${py(d.escolas_rurais_ativas).toFixed(1)}`).join(" ");
+      const ptsInat = data.map((d, i) => `${px(i).toFixed(1)},${py(d.escolas_rurais_inativas).toFixed(1)}`).join(" ");
+      const selIdx = Math.max(0, data.findIndex(d => d.ano === STATE.selectedYear));
+      const selX = px(selIdx).toFixed(1);
+
+      const nodesSvg = data.map((d, i) => {
+        const x = px(i).toFixed(1);
+        const yA = py(d.escolas_rurais_ativas).toFixed(1);
+        const yI = py(d.escolas_rurais_inativas).toFixed(1);
+        const isSel = d.ano === STATE.selectedYear;
+        return `
+          <g class="story-node-g" data-story-year="${d.ano}" style="cursor:pointer">
+            <rect x="${(Number(x) - 22).toFixed(1)}" y="${padT}" width="44" height="${ih + padB}" fill="transparent"></rect>
+            <circle cx="${x}" cy="${yA}" r="${isSel ? 6.5 : 4}" fill="${isSel ? "#DFF2B6" : "#2F6C7A"}" stroke="#FFFFFF" stroke-width="${isSel ? 2 : 1.2}"></circle>
+            <circle cx="${x}" cy="${yI}" r="${isSel ? 5.5 : 3.5}" fill="${isSel ? "#f59a3d" : "#EDEDED"}" stroke="#2C4456" stroke-width="1.2"></circle>
+            <text x="${x}" y="${h - 6}" text-anchor="middle" font-size="11" font-weight="${isSel ? "700" : "500"}" fill="${isSel ? "#DFF2B6" : "var(--muted)"}">${d.ano}</text>
+          </g>`;
+      }).join("");
+
+      storyChartEl.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Linha do tempo interativa de escolas ativas e inativas">
+          <line x1="${padL}" y1="${padT + ih}" x2="${w - padR}" y2="${padT + ih}" stroke="var(--c-grid)" stroke-width="1"></line>
+          <line x1="${selX}" y1="${padT}" x2="${selX}" y2="${padT + ih}" stroke="#DFF2B6" stroke-width="1.6" stroke-dasharray="4 3"></line>
+          <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="10" fill="var(--muted)">${fmtShort(maxV)}</text>
+          <text x="${padL - 6}" y="${padT + ih}" text-anchor="end" font-size="10" fill="var(--muted)">0</text>
+          <polyline fill="none" stroke="#DFF2B6" stroke-width="2.6" points="${ptsAct}"></polyline>
+          <polyline fill="none" stroke="#f59a3d" stroke-width="2.2" stroke-dasharray="5 3" points="${ptsInat}"></polyline>
+          ${nodesSvg}
+        </svg>`;
+
+      storyChartEl.querySelectorAll(".story-node-g[data-story-year]").forEach(g => {
+        g.addEventListener("click", () => {
+          STATE.selectedYear = Number(g.getAttribute("data-story-year"));
+          renderTimelineScrubber(data);
+          renderMainSeriesChart(data);
+        });
+      });
+    }
+
+    const prevBtn = document.getElementById("btnStoryPrev");
+    const nextBtn = document.getElementById("btnStoryNext");
+    const curIdx = data.findIndex(d => d.ano === STATE.selectedYear);
+    if (prevBtn) {
+      prevBtn.disabled = curIdx <= 0;
+      prevBtn.onclick = () => {
+        if (curIdx > 0) {
+          STATE.selectedYear = data[curIdx - 1].ano;
+          renderTimelineScrubber(data);
+          renderMainSeriesChart(data);
+        }
+      };
+    }
+    if (nextBtn) {
+      nextBtn.disabled = curIdx < 0 || curIdx >= data.length - 1;
+      nextBtn.onclick = () => {
+        if (curIdx >= 0 && curIdx < data.length - 1) {
+          STATE.selectedYear = data[curIdx + 1].ano;
+          renderTimelineScrubber(data);
+          renderMainSeriesChart(data);
+        }
+      };
+    }
+
     rail.innerHTML = data.map(d => {
       const active = d.ano === STATE.selectedYear;
       const pct = d.variacao_percentual_total;
@@ -2436,8 +2507,8 @@ window.__mountDashboardEngine = function() {
     if (STATE.tab === "visao") {
       renderMainSeriesChart(data);
       renderTimelineScrubber(data);
-      renderRawAnnualTable(data);
-      renderUnicasAcumuladosTable();
+      if (document.getElementById("chartRedeAnualInfographic")) renderRawAnnualTable(data);
+      if (document.getElementById("chartUnicasEstoqueInfographic")) renderUnicasAcumuladosTable();
     } else if (STATE.tab === "dinamica") {
       renderYoYChart(data);
       renderInatCompositionChart(data);
