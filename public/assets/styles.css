@@ -1457,14 +1457,19 @@ footer.site-footer {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
 .site-footer-credit {
-  color: #DFF2B6;
+  color: var(--muted);
   font-weight: 600;
   text-align: right;
+}
+
+.site-footer-credit .footer-olive {
+  color: #DFF2B6;
+  font-weight: 600;
 }
 
 [data-theme="light"] .site-footer-credit {
@@ -2261,7 +2266,8 @@ body[data-tab="mapagis"] {
 }
 
 body[data-tab="mapagis"] footer.site-footer {
-  display: none;
+  display: flex;
+  margin-bottom: 12px;
 }
 
 body[data-tab="mapagis"] #tab-mapagis.active {
