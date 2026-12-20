@@ -1485,6 +1485,26 @@ footer.site-footer {
   font-weight: 700;
 }
 
+.footer-dabase-logo {
+  height: 22px;
+  width: auto;
+  vertical-align: middle;
+  display: inline-block;
+  margin: 0 2px;
+}
+
+.footer-dabase-logo-light {
+  display: none;
+}
+
+[data-theme="light"] .footer-dabase-logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .footer-dabase-logo-light {
+  display: inline-block;
+}
+
 /* ==========================================================================
    MAPA INTERATIVO EM 3 NÍVEIS (QGIS 3.44 + LEAFLET + IBGE)
    ========================================================================== */
