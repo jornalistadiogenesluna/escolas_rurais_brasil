@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg data-bbox="40.102 11 299.797 98" height="120" width="380" viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg" data-type="ugc">
+    <g>
+        <style>
+            @import url(https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,700;0,900;1,700&amp;display=swap);
+        </style>
+        <text font-weight="900" font-size="78" text-anchor="middle" y="88" x="50%" font-family="&quot;Merriweather&quot;,serif">
+                    <tspan fill="#f97316">da</tspan><tspan fill="#0f172a">Base</tspan><tspan fill="#f97316">.</tspan>
+                </text>
+    </g>
+</svg>
