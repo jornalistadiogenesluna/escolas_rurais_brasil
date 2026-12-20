@@ -1486,11 +1486,15 @@ footer.site-footer {
 }
 
 .footer-dabase-logo {
-  height: 22px;
+  height: 20px;
   width: auto;
-  vertical-align: middle;
+  vertical-align: -4px;
   display: inline-block;
-  margin: 0 2px;
+  margin: 0 3px;
+}
+
+.footer-dabase-logo-dark {
+  mix-blend-mode: lighten;
 }
 
 .footer-dabase-logo-light {
